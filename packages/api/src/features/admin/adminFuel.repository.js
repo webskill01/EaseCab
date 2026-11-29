@@ -56,8 +56,10 @@ function createAdminFuelRepository({ prisma }) {
      * @returns {Promise<object|null>} the updated station, or null if the id doesn't exist.
      */
     async decide(id, data) {
-      const { count } = await prisma.fuelStation.updateMany({ where: { id }, data });
-      if (count === 0) return null;
+      // Dismiss sends {} — Prisma's updateMany with empty data runs nothing and reports
+      // count 0, so check existence separately instead of trusting the update count.
+      if (!(await prisma.fuelStation.findUnique({ where: { id }, select: { id: true } }))) return null;
+      if (Object.keys(data).length > 0) await prisma.fuelStation.update({ where: { id }, data });
       await prisma.fuelStationReport.updateMany({ where: { stationId: id, ...OPEN }, data: { resolvedAt: new Date() } });
       return prisma.fuelStation.findUnique({ where: { id }, select: STATION_SELECT });
     },

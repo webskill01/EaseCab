@@ -10,6 +10,7 @@ import { PhoneLink } from '@/features/shell/components/PhoneLink'
 import { UserLink } from '@/features/shell/components/UserLink'
 import { pill } from '@/lib/ui'
 import { MonthlyTable } from '@/features/trackRecord/components/MonthlyTable'
+import { RenewalSummary } from '@/features/renewals/components/RenewalSummary'
 
 const when = (iso) => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })
 const inr = (paise) => `₹${(paise / 100).toLocaleString('en-IN')}`
@@ -28,9 +29,11 @@ export default function RenewalsPage() {
       <PageHeader
         icon={RefreshCw}
         title="Renewals"
-        description="Every payment from a driver who had paid before, newest first, since launch. Test accounts and free members are left out."
+        description="Who renewed, who left and who is still deciding, from app payments since launch. Test accounts and free members are left out. The list at the bottom shows every renewal payment, newest first."
         actions={<span className={pill({ tone: 'blue' })}>{r.total} renewals</span>}
       />
+
+      <RenewalSummary />
 
       <MonthlyTable />
 

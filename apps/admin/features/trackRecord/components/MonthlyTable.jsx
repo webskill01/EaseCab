@@ -13,8 +13,8 @@ const COLS = [
   { key: 'payers', label: 'Total paid', tip: 'New + renewed (each driver once)' },
   { key: 'revenue', label: 'Revenue', fmt: (n) => `₹${num(n)}` },
   { key: 'plansEnded', label: 'Plans ended', tip: 'Paid plans that ran out this month (so far)' },
-  { key: 'churned', label: 'Left', tip: 'Plan ended, 3-day grace over, never paid again' },
-  { key: 'pending', label: 'In grace', tip: 'Plan ended under 3 days ago, may still renew' },
+  { key: 'churned', label: 'Left', tip: 'Plan ended over 7 days ago, never paid again' },
+  { key: 'pending', label: 'In grace', tip: 'Plan ended in the last 7 days, may still renew' },
   { key: 'churnRate', label: 'Churn', fmt: (n) => `${n}%` },
   { key: 'activeEnd', label: 'Active at end', tip: 'Drivers with a paid plan running at month end (or now)' },
 ]

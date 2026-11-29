@@ -28,8 +28,10 @@ function fakePrisma(log) {
     fuelStation: {
       async findMany(args) { log.findMany = args; return [{ id: SID, name: 'Sandhu CNG', status: 'pending' }]; },
       async count({ where }) { return where.status === 'pending' ? 3 : 2; },
-      async updateMany(args) { log.update = args; return { count: args.where.id === SID ? 1 : 0 }; },
-      async findUnique() { return { id: SID, ...log.update.data }; },
+      // Like Prisma: updateMany with empty data runs nothing → count 0 (the Dismiss bug).
+      async updateMany(args) { log.update = args; return { count: args.where.id === SID && Object.keys(args.data).length ? 1 : 0 }; },
+      async update(args) { log.update = args; return { id: SID, ...args.data }; },
+      async findUnique({ where }) { return where.id === SID ? { id: SID, ...log.update?.data } : null; },
     },
     fuelStationReport: { async updateMany(args) { log.resolved = args; return { count: 1 }; } },
   };
@@ -83,4 +85,13 @@ test('PATCH /admin/fuel/stations/:id approves + turns CNG on, closes open report
   assert.deepStrictEqual(log.resolved.where, { stationId: SID, resolvedAt: null });
   assert.strictEqual((await agent.patch('/api/v1/admin/fuel/stations/33333333-3333-4333-8333-333333333333').send({})).status, 404);
   assert.strictEqual((await agent.patch(`/api/v1/admin/fuel/stations/${SID}`).send({ status: 'gone' })).status, 422);
+});
+
+test('PATCH /admin/fuel/stations/:id {} (Dismiss) → 200, closes reports, changes nothing', async () => {
+  const log = {};
+  const agent = await adminAgent(log);
+  const res = await agent.patch(`/api/v1/admin/fuel/stations/${SID}`).send({});
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(log.update, undefined);
+  assert.deepStrictEqual(log.resolved.where, { stationId: SID, resolvedAt: null });
 });

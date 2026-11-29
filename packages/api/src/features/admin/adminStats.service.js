@@ -1,6 +1,9 @@
 'use strict';
 
 const { ADMIN_STATISTICS, SUBSCRIPTION_PLAN, SUBSCRIPTION_PLANS } = require('@easecab/shared');
+const { summarizeRenewals } = require('./renewalSummary');
+
+const PLAN_DAYS = Object.freeze(Object.fromEntries(SUBSCRIPTION_PLANS.map((pl) => [pl.pricePaise, pl.days])));
 
 const PRICE = SUBSCRIPTION_PLAN.PRICE_PAISE / 100;
 /** Percent rounded to 1 decimal; null when there is nothing to divide by. */
@@ -96,6 +99,17 @@ function createAdminStatsService({ repo }) {
         member: { id: r.userId, name: r.name, phone: r.phone },
       }));
       return { items, page, limit, total: rows[0]?.total ?? 0 };
+    },
+
+    /**
+     * Renewals tab summary: renewal rate + churn (settled plans only), drivers running /
+     * deciding / left, and how long after expiry renewals come in.
+     */
+    async renewalSummary() {
+      return summarizeRenewals(await repo.capturedPayments(), {
+        now: new Date(), graceDays: ADMIN_STATISTICS.RENEWAL_GRACE_DAYS,
+        planDays: PLAN_DAYS, fallbackDays: SUBSCRIPTION_PLAN.PERIOD_DAYS,
+      });
     },
 
     /**

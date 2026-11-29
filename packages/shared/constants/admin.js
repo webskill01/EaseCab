@@ -75,7 +75,7 @@ const ADMIN_STATISTICS = Object.freeze({
   // Track Record tab: a ride is "liquid" if someone contacted it within this window.
   LIQUIDITY_WINDOW_MIN: 30,
   // A payment counts as renewed if the same user pays again by expiry + this grace.
-  RENEWAL_GRACE_DAYS: 3,
+  RENEWAL_GRACE_DAYS: 7, // 73 of the first 74 renewals came within 7 days of expiry (2026-11-28 check)
   // Monthly view: billing months run 16th → 16th IST (boundary at 00:00 on the 16th); the first one also takes launch day.
   MONTH_CYCLE_START: '2026-10-16',
   // Health targets (percent) the Track Record tab colours against.

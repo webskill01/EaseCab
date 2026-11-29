@@ -28,6 +28,11 @@ function createAdminStatsRouter({ service, requireAdmin }) {
     sendSuccess(res, { data: { growth } });
   });
 
+  router.get('/renewals/summary', async (_req, res) => {
+    const summary = await service.renewalSummary();
+    sendSuccess(res, { data: { summary } });
+  });
+
   router.get('/renewals', validate(adminRenewalsQuerySchema, 'query'), async (req, res) => {
     const { items, page, limit, total } = await service.renewals(req.valid.query);
     sendSuccess(res, { data: { renewals: items }, meta: { page, limit, total } });

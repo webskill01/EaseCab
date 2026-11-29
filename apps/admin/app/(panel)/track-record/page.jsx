@@ -28,7 +28,7 @@ const METRICS = [
     good: 'Should keep rising week after week.' },
   { key: 'renewalRate', label: 'Renewal', fmt: pct, unit: 'pct', card: true, color: 'bg-sky-500',
     hint: 'Out of 100 plans that ended, how many paid again',
-    explain: 'Of the drivers whose 30-day plan ended this week, the share who paid again (within 3 days). Low renewal means drivers did not get enough value from the app.',
+    explain: 'Of the drivers whose 30-day plan ended this week, the share who paid again (within 7 days of it running out). Low renewal means drivers did not get enough value from the app.',
     good: '70% or more is healthy, 80%+ is excellent.' },
   { key: 'conversion', label: 'Free → paid', fmt: pct, unit: 'pct', card: true, color: 'bg-amber-500',
     hint: 'Out of 100 sign-ups, how many have ever paid',

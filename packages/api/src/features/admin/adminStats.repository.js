@@ -242,6 +242,24 @@ function createAdminStatsRepository({ prisma }) {
     },
 
     /**
+     * Every captured payment since launch, oldest first, credited to the member it paid for
+     * (same member rules as growthDaily: excluded phones + free members left out).
+     * @returns {Promise<{ uid: string, amount: number, at: Date }[]>}
+     */
+    async capturedPayments() {
+      const { LAUNCH_DATE, TIMEZONE, EXCLUDED_PHONES } = ADMIN_STATISTICS;
+      const phones = [...EXCLUDED_PHONES];
+      return prisma.$queryRaw`
+        SELECT COALESCE(pm.on_behalf_of_user_id, pm.user_id) AS uid, pm.amount, pm.updated_at AS at
+        FROM payments pm JOIN users u ON u.id = COALESCE(pm.on_behalf_of_user_id, pm.user_id)
+        WHERE pm.status::text = ${PAYMENT_STATUS.CAPTURED}
+          AND (pm.updated_at AT TIME ZONE ${TIMEZONE})::date >= ${LAUNCH_DATE}::date
+          AND u.phone <> ALL(${phones})
+          AND NOT EXISTS (SELECT 1 FROM complimentary_members cm WHERE cm.user_id = u.id)
+        ORDER BY pm.updated_at, pm.id`;
+    },
+
+    /**
      * Members with time left right now who joined since launch OR paid since launch
      * (pre-launch signups who pay are real customers, same as growthDaily's paidAccounts),
      * excluding reviewer phones + free members.

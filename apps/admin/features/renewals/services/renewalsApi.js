@@ -5,3 +5,9 @@ export async function fetchRenewals({ page }) {
   const { data, meta } = await apiFetch(`/admin/stats/renewals?page=${page}`)
   return { renewals: data.renewals, meta }
 }
+
+/** GET /admin/stats/renewals/summary → renewal rate, churn, driver split, renewal timing. */
+export async function fetchRenewalSummary() {
+  const { data } = await apiFetch('/admin/stats/renewals/summary')
+  return data.summary
+}
