@@ -1,0 +1,262 @@
+{
+ "getSelectedState": {
+  "req": "HR",
+  "res": {
+   "code": "HR",
+   "descr": "HARYANA",
+   "active": true,
+   "applStartDate": 1768252380000,
+   "testAmount": "1",
+   "newCheckpostLive": "N",
+   "online": false
+  }
+ },
+ "getExclDriverDtls": {
+  "req": "HR",
+  "res": {
+   "exDriverCondt": "0",
+   "manualEntryRequired": "YES",
+   "rtoPayOnline": "C",
+   "newPgiLiveDate": 1768293736000,
+   "odcFileFlow": false,
+   "countersignEntryAllowed": "N",
+   "pgiType": "N"
+  }
+ },
+ "showFormAllField": {
+  "req": {
+   "stateCd": "HR",
+   "checkpostModule": "NON NCR"
+  },
+  "res": {
+   "stateCd": "HR",
+   "dateTime": true,
+   "permitNo": false,
+   "tempVehicleAllowed": false
+  }
+ },
+ "getAll/districts": {
+  "req": "HR",
+  "res": [
+   {
+    "rtoCode": "1",
+    "rtoName": "AMBALA",
+    "stateName": "HR"
+   }
+  ]
+ },
+ "rpt/VahanDtls": {
+  "req": null,
+  "res": {
+   "stateCd": "PB",
+   "chasiNo": "MA3XXXXXXXX1*****",
+   "chasiNoTemp": "MA3XXXXXXXX1*****",
+   "ownerName": "TEST OWNER",
+   "ownerNameTemp": "TEST OWNER",
+   "regnType": null,
+   "fuel": 3,
+   "mobileNo": "9000000000",
+   "mobileNoTemp": "9000000000",
+   "regnDt": 1653935400000,
+   "vchCatg": "LPV",
+   "vhClass": 71,
+   "ldWt": 1500,
+   "unldWt": 1050,
+   "seatCap": 5,
+   "sleeperCap": 0,
+   "rtoCd": 1,
+   "regnNo": "PB01XX1234",
+   "insUpto": 1798396200000,
+   "taxValidity": 1798655400000,
+   "standCap": 0,
+   "cubicCap": 0,
+   "offName": "PUNJAB STA(RAC)/(AITP)",
+   "ownerCd": 0,
+   "classType": 1,
+   "purCd": 0,
+   "pmtType": 103,
+   "pmtCatg": 0,
+   "serviceType": 0,
+   "descr": null,
+   "taxClearTo": null,
+   "fitValid": 1803148200000,
+   "permitNo": "PB0000TEST",
+   "permitUpto": null,
+   "permitAuthNo": null,
+   "permitAuthValidity": 1795545000000,
+   "status": "Success",
+   "puccValidity": 1801333800000,
+   "grossCombinationWt": 0,
+   "aitpStatus": null,
+   "aitpStatusDesc": null,
+   "checkType": null,
+   "fitnessRqrd": "(<46> = 1) OR (<33> IN (8,9,10,11,12,16,17,20,21,22,24,26,29))",
+   "counterSignFrom": null,
+   "counterSignUpto": null,
+   "permitFromDate": 1752085800000,
+   "permitUptoDate": 1909765800000,
+   "vehLength": "0",
+   "vehWidth": "0",
+   "vehHeight": "0",
+   "counterSignNo": "",
+   "lifeTimeTax": null,
+   "permitAuthFrom": null,
+   "permitAuthUpto": null,
+   "tempPermitFromDate": null,
+   "tempPermitUptoDate": null,
+   "tempPermitPurCd": 0,
+   "tempPermitCode": 0,
+   "acFitted": null
+  }
+ },
+ "getAll/checkpostDistrictWise": {
+  "req": {
+   "stateCd": "HR",
+   "disctCode": "1"
+  },
+  "res": [
+   {
+    "code": "1",
+    "descr": "AMBALA",
+    "distCode": "1",
+    "stateCd": "HR"
+   }
+  ]
+ },
+ "tax/fee/CalculationForPayment": {
+  "req": null,
+  "res": {
+   "msg": "",
+   "totalAmount": 100,
+   "taxList": [
+    {
+     "srNo": 1,
+     "amount": 100,
+     "fine": 0,
+     "descr": "MV Tax",
+     "purCd": 58,
+     "taxFrom": "2026-12-01T18:30:00.000+00:00",
+     "taxUpto": "2026-12-02T18:29:00.000+00:00",
+     "height": 0,
+     "width": 0,
+     "length": 0
+    }
+   ]
+  }
+ },
+ "submitTaxPaymentDetails1": {
+  "req": {
+   "stateCd": "HR",
+   "rtoCode": "1",
+   "rtoCodePayment": "1",
+   "rtoName": "AMBALA",
+   "paymentId": "NA",
+   "purCdDto": 58,
+   "regnNo": "PB01XX1234",
+   "ownerName": "TEST OWNER",
+   "mobileNo": "9000000000",
+   "fromDate": "2026-12-02 00:00:00",
+   "uptoDate": "2026-12-02 23:59:00",
+   "amount": 100,
+   "opDt": "",
+   "fees": "0",
+   "fine": "0",
+   "checkpostModule": "NON NCR",
+   "vehicleCategory": "LPV",
+   "taxModeDto": "1",
+   "vchTypeDto": 1,
+   "vchClass": 71,
+   "convertedVchClass": "",
+   "heightAmt": "0",
+   "widthAmt": "0",
+   "lengthAmt": "0",
+   "creditAmt": "0",
+   "debitAmt": "0",
+   "frontAmt": "0",
+   "userId": "",
+   "active": true,
+   "testAmount": "1",
+   "chassisNo": "MA3XXXXXXXX1*****",
+   "serviceType": "0",
+   "distanceTravelled": "70",
+   "seatingCap": 5,
+   "rcptDate": "2026-11-30T22:01:15+0530",
+   "vchUlWt": 1050,
+   "vchWt": 1500,
+   "fromState": "PB",
+   "permitType": "0",
+   "permitCategory": "",
+   "sleeperCap": 0,
+   "ownerType": "",
+   "makerStatus": "",
+   "bankCode": "ONLINE",
+   "paymentMode": "I",
+   "checkpostName": "1",
+   "issuingAuthority": "",
+   "permitValidity": null,
+   "basePermitValidity": "2030-07-09 00:00:00",
+   "permitNo": "0",
+   "insValidity": "2026-12-28 00:00:00",
+   "fitnessValidity": "2027-02-21 00:00:00",
+   "puccValidity": "2027-01-31 00:00:00",
+   "permitAuthNo": "0",
+   "permitAuthValidity": null,
+   "greenTaxUpto": null,
+   "cessUpto": null,
+   "entryExitStatus": "NO",
+   "uptoDateString": "0",
+   "fromDateString": "0",
+   "destinationName": "0",
+   "vehRegnDate": "2022-05-31",
+   "stateName": "HARYANA",
+   "dlNumber": "0",
+   "driverName": "0",
+   "dlValidity": "null",
+   "route": "0",
+   "ordinarySeats": "0",
+   "pushbackSeats": "0",
+   "permit": "0",
+   "floorArea": "0",
+   "cubicCap": "0",
+   "registrationType": "0",
+   "saleAmount": "0",
+   "goodsDescription": "0",
+   "tipperBody": "NA",
+   "roadTaxValidity": "2026-12-31 00:00:00",
+   "fuel": 3,
+   "boarderEnteringName": "0",
+   "checkpostDescr": "0",
+   "permitTypeName": "0",
+   "servicetypeName": "0",
+   "taxModeName": "0",
+   "vehicleTypeName": "0",
+   "vehicleClassName": "0",
+   "rtoOnlinePay": "C",
+   "tempVehicleAllowed": false,
+   "standingCap": "0",
+   "grossCombWt": "0",
+   "noOfWheelers": "0",
+   "projectName": "0",
+   "projectAddress": "0",
+   "vehicleFileProcess": false,
+   "acfitted": "N",
+   "permitFrom": null,
+   "status": "S",
+   "eduBus": false,
+   "taxList": [
+    {
+     "srNo": 1,
+     "amount": 100,
+     "fine": 0,
+     "descr": "MV Tax",
+     "purCd": 58,
+     "taxFrom": "2026-12-01T18:30:00.000+00:00",
+     "taxUpto": "2026-12-02T18:29:00.000+00:00",
+     "height": 0,
+     "width": 0,
+     "length": 0
+    }
+   ]
+  }
+ }
+}

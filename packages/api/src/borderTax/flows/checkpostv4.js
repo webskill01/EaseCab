@@ -278,7 +278,7 @@ async function fileCheckpost(page, job, io) {
   const probed = cfg?.probe && page.context().respawn ? pickSession(page.context(), cfg, page.context().respawn, io) : null;
   probed?.catch(() => {}); // its error surfaces when bankHandoff awaits it
   // io.progress(n) = steps done, the app's checklist ticks on these (real progress, not a timer)
-  watchApi(page, io); // payload shapes for the HTTP filing (30 Nov) — masked, no values
+  watchApi(page, io, job); // payload shapes for the HTTP filing (30 Nov) — masked, no values
   await vahanLookup(page, job, io);
   io.progress?.(2); // vehicle details + checkpost accepted
   const quote = await taxStep(page, job);
