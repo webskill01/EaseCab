@@ -44,4 +44,5 @@ test('shape: no vehicle no., name, mobile or amount-sized number survives; codes
   for (const pii of ['HR26AB1234', 'Ram', '9876543210', 'MA3EWDE1S00123456']) assert.ok(!s.includes(pii), pii);
   assert.match(s, /"stateCd":"HR".*"permit":"35".*"taxFrom":"9999-99-99a99:99".*"amount":100.*"rows":\["2x",\{"chassis":"aa9aaaa9a99999999"\}\]/);
   assert.match(s, /"mobileNo":"N10"/);
+  assert.strictEqual(shape({ imageData: 'x'.repeat(5000) }).imageData, '<str 5000>'); // captcha image: length only
 });

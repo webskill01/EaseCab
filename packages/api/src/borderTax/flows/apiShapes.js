@@ -18,7 +18,8 @@ const CIPHERS = Object.freeze({
   'checkpostPayment/paymentApi': ['payment-checkpost-req', 'payment-checkpost-res', 'sha'],
   'checkpostAdministration/adminServiceApi': ['admin-checkpost-req', 'admin-checkpost-res', 'sha'],
 });
-const MAX_LOG = 1500;
+const MAX_LOG = 4000; // submitTaxPaymentDetails1 has ~70 fields: 1500 cut its answer off (30 Nov)
+const LONG = 200; // captcha images, encrypted blobs: length only
 
 const aes = (key, iv, data) => {
   const d = crypto.createDecipheriv('aes-256-cbc', key, iv);
@@ -57,19 +58,20 @@ function decryptBody(base, text, isResponse) {
   }
 }
 
-/** Value → its shape. Strings > 4 chars masked; numbers ≥ 100000 → digit count; arrays → [count, first item]. */
+/** Value → its shape. Strings > LONG → <str N>; > 4 chars masked; numbers ≥ 100000 → digit count; arrays → [count, first item]. */
 function shape(v, depth = 0) {
   if (Array.isArray(v)) return v.length ? [`${v.length}x`, shape(v[0], depth + 1)] : [];
   if (v && typeof v === 'object') {
     if (depth > 4) return '{..}';
     return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, shape(x, depth + 1)]));
   }
+  if (typeof v === 'string' && v.length > LONG) return `<str ${v.length}>`;
   if (typeof v === 'string') return v.length <= 4 ? v : v.replace(/[A-Za-z]/g, 'a').replace(/\d/g, '9');
   if (typeof v === 'number') return Math.abs(v) < 100000 ? v : `N${String(Math.trunc(Math.abs(v))).length}`;
   return v;
 }
 
-/** Logs `api <base>/<path> <status> req=<shape> res=<shape>` for each checkpost API call on `page`. */
+/** Logs `api <base>/<path> <status> req=<shape>` then `… res=<shape>` (own lines: each gets MAX_LOG) per checkpost API call. */
 function watchApi(page, io) {
   page.on('requestfinished', async (req) => {
     try {
@@ -78,8 +80,9 @@ function watchApi(page, io) {
       const res = await req.response();
       const reqBody = decryptBody(m[1], req.postData(), false);
       const resBody = res ? decryptBody(m[1], await res.text().catch(() => ''), true) : null;
-      const line = `api ${m[1]}/${m[2]} ${res?.status()} req=${JSON.stringify(shape(reqBody))} res=${JSON.stringify(shape(resBody))}`;
-      io.log(line.slice(0, MAX_LOG));
+      const at = `api ${m[1]}/${m[2]} ${res?.status()}`;
+      io.log(`${at} req=${JSON.stringify(shape(reqBody))}`.slice(0, MAX_LOG));
+      io.log(`${at} res=${JSON.stringify(shape(resBody))}`.slice(0, MAX_LOG));
     } catch (e) {
       io.log(`api shape failed: ${e.message.slice(0, 80)}`); // diagnostics only — never stops a filing
     }
