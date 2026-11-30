@@ -85,7 +85,30 @@ async function findQr(page) {
     const upi = shot && decodeQr(shot);
     if (upi) return { shot, upi };
   }
-  return null;
+  // HP 9e3f62a3 (30 Nov): QR plainly on screen 19s, no candidate decoded (not a plain img/canvas/svg) → read
+  // the viewport itself and crop the QR jsQR found, so the driver still gets just the code
+  return cropQr(await page.screenshot({ timeout: 3000 }).catch(() => null));
+}
+
+/** The upi:// QR anywhere in a screenshot, cropped to it (+10% margin). @returns {?{ shot: Buffer, upi: string }} */
+function cropQr(png) {
+  try {
+    const img = PNG.sync.read(png);
+    const hit = jsQR(new Uint8ClampedArray(img.data), img.width, img.height);
+    if (!hit || !UPI_RE.test(hit.data)) return null;
+    const pts = Object.values(hit.location).filter((v) => v && typeof v.x === 'number');
+    const [xs, ys] = [pts.map((v) => v.x), pts.map((v) => v.y)];
+    const pad = (Math.max(...xs) - Math.min(...xs)) * 0.1;
+    const x = Math.max(0, Math.floor(Math.min(...xs) - pad));
+    const y = Math.max(0, Math.floor(Math.min(...ys) - pad));
+    const w = Math.min(img.width, Math.ceil(Math.max(...xs) + pad)) - x;
+    const h = Math.min(img.height, Math.ceil(Math.max(...ys) + pad)) - y;
+    const out = new PNG({ width: w, height: h });
+    PNG.bitblt(img, out, x, y, w, h, 0, 0);
+    return { shot: PNG.sync.write(out), upi: hit.data };
+  } catch {
+    return null; // no screenshot / not a PNG
+  }
 }
 
 /**

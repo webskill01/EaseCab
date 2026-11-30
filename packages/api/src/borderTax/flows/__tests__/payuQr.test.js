@@ -55,6 +55,23 @@ test('findQr: skips a bigger square logo, takes the QR that decodes; logo only â
   assert.strictEqual(await findQr(page), null);
 });
 
+test('findQr: a QR no img/canvas/svg holds (CSS background) is read off the viewport, cropped (HP 9e3f62a3)', async (t) => {
+  let chromium;
+  try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
+  let browser;
+  try { browser = await chromium.launch(); } catch { return t.skip('chromium not launchable (CI)'); }
+  t.after(() => browser.close());
+  const { findQr } = require('../payuQr');
+  const { PNG } = require('pngjs');
+  const png = require('fs').readFileSync(require('path').join(__dirname, 'fixtures/upi-qr.png')).toString('base64');
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  await page.setContent(`<body><div style="margin:200px 0 0 600px;width:220px;height:220px;background:url(data:image/png;base64,${png}) 0 0/cover"></div></body>`);
+  const found = await findQr(page);
+  assert.strictEqual(found?.upi, 'upi://pay?pa=test@payu&am=100.00&tr=TEST1&mode=04');
+  const { width } = PNG.sync.read(found.shot);
+  assert.ok(width < 400, `cropped to the QR, not the page (${width}px)`);
+});
+
 test('openQr: HP webcheckoutpro â€” dummy QR until "Generate QR" is pressed', async (t) => {
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
