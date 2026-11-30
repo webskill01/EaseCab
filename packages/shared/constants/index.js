@@ -33,4 +33,5 @@ module.exports = {
   ...require('./support'),
   ...require('./fuel'),
   ...require('./vehicleDocs'),
+  ...require('./challans'),
 };

@@ -31,12 +31,15 @@ test('nextLookupAfter: far dates → monthly', () => {
 });
 
 function fakeRepo() {
-  const calls = { saved: [], queued: [], alerts: [] };
+  const calls = { saved: [], queued: [], alerts: [], tools: [], removed: [] };
   return {
     calls,
     async countForUser() { return 0; },
+    async hasForUser() { return false; },
     async saveForUser() { return { vehicleId: 'v1', isNew: true }; },
-    async findForUser(_u, id) { return id === 'v1' ? { userVehicleId: 'uv1', alerts: {}, id: 'v1', documents: [] } : null; },
+    async setTools(...a) { calls.tools.push(a); },
+    async removeForUser(...a) { calls.removed.push(a); },
+    async findForUser(_u, id) { return id === 'v1' ? { userVehicleId: 'uv1', alerts: {}, id: 'v1', documents: [], papersOn: true, challanOn: true } : null; },
     async queueLookup(id, at) { calls.queued.push([id, at]); },
     async setAlerts(id, a) { calls.alerts.push([id, a]); },
     async saveLookup(id, data) { calls.saved.push([id, data]); },
@@ -119,4 +122,44 @@ test('remove: free user → SUBSCRIPTION_EXPIRED; member removes', async () => {
   await assert.rejects(free.remove('u1', 'v1'), (e) => e.code === 'SUBSCRIPTION_EXPIRED');
   const member = createVehiclesService({ repo: withCount(1), lookup: {}, isMember: async () => true, incr: fakeRedisCounter() });
   await member.remove('u1', 'v1');
+});
+
+test('add passes ticks + VAHAN regn date to the repo', async () => {
+  const repo = fakeRepo(); let saved;
+  repo.saveForUser = async (...a) => { saved = a; return { vehicleId: 'v1' }; };
+  const svc = createVehiclesService({ repo, lookup: { chassis: async () => ({ match: true, regnDate: '2022-05-31' }) }, isMember: async () => false, incr: async () => 1, onChallanOff: async () => {} });
+  await svc.add('u1', { regnNo: 'PB01C9079', chassis5: '20897', papers: true, challan: false }, NOW);
+  assert.deepStrictEqual(saved, ['u1', 'PB01C9079', NOW, { papers: true, challan: false, regnDate: '2022-05-31' }]);
+});
+
+test('add: a vehicle already saved skips the limit', async () => {
+  const repo = fakeRepo();
+  repo.countForUser = async () => 99; repo.hasForUser = async () => true;
+  const svc = createVehiclesService({ repo, lookup: { chassis: async () => ({ match: true }) }, isMember: async () => false, incr: async () => 1, onChallanOff: async () => {} });
+  await svc.add('u1', { regnNo: 'PB01C9079', chassis5: '20897', papers: false, challan: true }, NOW); // no throw
+});
+
+test('setTools: one off is free and fires onChallanOff; last off needs membership', async () => {
+  const repo = fakeRepo(); const off = [];
+  const svc = createVehiclesService({ repo, lookup: {}, isMember: async () => false, incr: async () => 1, onChallanOff: async (id) => off.push(id) });
+  await svc.setTools('u1', 'v1', { challan: false }, NOW);
+  assert.deepStrictEqual(repo.calls.tools[0], ['uv1', { papersOn: true, challanOn: false }, 'v1', null]);
+  assert.deepStrictEqual(off, ['v1']);
+  repo.findForUser = async () => ({ userVehicleId: 'uv1', id: 'v1', alerts: {}, documents: [], papersOn: true, challanOn: false });
+  await assert.rejects(svc.setTools('u1', 'v1', { papers: false }, NOW), { code: 'SUBSCRIPTION_EXPIRED' });
+});
+
+test('setTools: Challan back on queues a check (passes now)', async () => {
+  const repo = fakeRepo();
+  repo.findForUser = async () => ({ userVehicleId: 'uv1', id: 'v1', alerts: {}, documents: [], papersOn: true, challanOn: false });
+  const svc = createVehiclesService({ repo, lookup: {}, isMember: async () => false, incr: async () => 1 });
+  assert.deepStrictEqual(await svc.setTools('u1', 'v1', { challan: true }, NOW), { papersOn: true, challanOn: true });
+  assert.deepStrictEqual(repo.calls.tools[0], ['uv1', { papersOn: true, challanOn: true }, 'v1', NOW]);
+});
+
+test('remove fires onChallanOff', async () => {
+  const repo = fakeRepo(); const off = [];
+  const svc = createVehiclesService({ repo, lookup: {}, isMember: async () => true, incr: async () => 1, onChallanOff: async (id) => off.push(id) });
+  await svc.remove('u1', 'v1');
+  assert.deepStrictEqual(off, ['v1']);
 });

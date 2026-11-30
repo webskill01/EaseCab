@@ -35,7 +35,7 @@ function nextLookupAfter(dates, now) {
 function present(v, now = new Date()) {
   const documents = v.documents.map((d) => { const left = daysLeft(d.validUpto, now); return { ...d, daysLeft: left, tone: docTone(left) }; });
   const dueCount = documents.filter((d) => d.tone === VEHICLE_DOC_TONE.EXPIRED || d.tone === VEHICLE_DOC_TONE.SOON).length;
-  return { id: v.id, regnNo: v.regnNo, lookupStatus: v.lookupStatus, lastLookupAt: v.lastLookupAt, alerts: v.alerts, documents, dueCount };
+  return { id: v.id, regnNo: v.regnNo, lookupStatus: v.lookupStatus, lastLookupAt: v.lastLookupAt, alerts: v.alerts, papersOn: v.papersOn, challanOn: v.challanOn, documents, dueCount };
 }
 
 /** Store one node result + schedule. @returns {Promise<{ found: boolean }>} found = insurance appeared after a miss. */
@@ -60,9 +60,9 @@ function present(v, now = new Date()) {
 
 /**
  * Vehicle papers (Phase 32).
- * @param {{ repo: object, lookup: object, isMember: (userId: string) => Promise<boolean>, incr: (key: string[], windowSec: number) => Promise<number> }} deps
+ * @param {{ repo: object, lookup: object, isMember: (userId: string) => Promise<boolean>, incr: (key: string[], windowSec: number) => Promise<number>, onChallanOff?: (vehicleId: string) => Promise<void> }} deps
  */
-function createVehiclesService({ repo, lookup, isMember, incr }) {
+function createVehiclesService({ repo, lookup, isMember, incr, onChallanOff = async () => {} }) {
   async function mustOwn(userId, vehicleId) {
     const v = await repo.findForUser(userId, vehicleId);
     if (!v) throw AppError.fromCode(ERROR_CODES.NOT_FOUND);
@@ -73,10 +73,11 @@ function createVehiclesService({ repo, lookup, isMember, incr }) {
     async list(userId) { return (await repo.listForUser(userId)).map((v) => present(v)); },
     async get(userId, vehicleId) { return present(await mustOwn(userId, vehicleId)); },
 
-    /** Verify chassis last 5 on VAHAN, then save + queue the Checkpost read. */
-    async add(userId, { regnNo, chassis5 }, now = new Date()) {
+    /** Verify chassis last 5 on VAHAN, then save with the ticked tools + queue the reads. */
+    async add(userId, { regnNo, chassis5, papers = true, challan = true }, now = new Date()) {
       const member = await isMember(userId);
-      if (await repo.countForUser(userId) >= (member ? VEHICLE_LOOKUP.MEMBER_MAX_VEHICLES : VEHICLE_LOOKUP.FREE_MAX_VEHICLES)) {
+      const saved = await repo.hasForUser(userId, regnNo); // re-adding for the other tool is not a new vehicle
+      if (!saved && await repo.countForUser(userId) >= (member ? VEHICLE_LOOKUP.MEMBER_MAX_VEHICLES : VEHICLE_LOOKUP.FREE_MAX_VEHICLES)) {
         if (!member) throw AppError.fromCode(ERROR_CODES.SUBSCRIPTION_EXPIRED); // web shows the membership gate
         throw new AppError(ERROR_CODES.VALIDATION_ERROR, 'Vehicle limit reached', 422);
       }
@@ -85,7 +86,7 @@ function createVehiclesService({ repo, lookup, isMember, incr }) {
       if (res.status === LOOKUP_RESULT.BLOCKED) throw new AppError(ERROR_CODES.INTERNAL_ERROR, 'Govt portal not responding', 503);
       if (res.notFound) throw new AppError(ERROR_CODES.VALIDATION_ERROR, 'Vehicle not found on Vahan', 422);
       if (!res.match) throw new AppError(ERROR_CODES.VALIDATION_ERROR, 'Chassis number does not match', 422);
-      const { vehicleId } = await repo.saveForUser(userId, regnNo, now);
+      const { vehicleId } = await repo.saveForUser(userId, regnNo, now, { papers, challan, regnDate: res.regnDate || null });
       return this.get(userId, vehicleId);
     },
 
@@ -94,6 +95,17 @@ function createVehiclesService({ repo, lookup, isMember, incr }) {
       if (!(await isMember(userId))) throw AppError.fromCode(ERROR_CODES.SUBSCRIPTION_EXPIRED);
       await mustOwn(userId, vehicleId);
       await repo.removeForUser(userId, vehicleId);
+      await onChallanOff(vehicleId);
+    },
+
+    /** Switch RC Details / Challan for one saved vehicle. Last tool off = remove (member-only, like remove). */
+    async setTools(userId, vehicleId, { papers, challan }, now = new Date()) {
+      const v = await mustOwn(userId, vehicleId);
+      const next = { papersOn: papers ?? v.papersOn, challanOn: challan ?? v.challanOn };
+      if (!next.papersOn && !next.challanOn) { await this.remove(userId, vehicleId); return next; }
+      await repo.setTools(v.userVehicleId, next, vehicleId, !v.challanOn && next.challanOn ? now : null);
+      if (v.challanOn && !next.challanOn) await onChallanOff(vehicleId);
+      return next;
     },
 
     /** Manual Refresh: 1/hour per vehicle per user, queued for the pump. */

@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { Road, Whatsapp, Timer, Gift, GasStation, CalendarCheck } from '@/components/ui/icons'
+import { Road, Whatsapp, Gift, GasStation, CalendarCheck, Receipt } from '@/components/ui/icons'
 import { WaGroupSheet } from './WaGroupSheet'
 import { SevaGateSheet } from './SevaGateSheet'
 import { useDueCount } from '@/features/papers/hooks/useVehicles'
@@ -12,7 +12,7 @@ import { useSevaActions } from '../hooks/useSevaActions'
  * [sectionKey, [[tileKey, Icon, action (useSevaActions key) | null, badgeKey], ...]]
  */
 const SECTIONS = [
-  ['services', [['borderTax', Road, 'openBorderTax', 'free'], ['waGroup', Whatsapp, 'openWaGroup', 'new'], ['refer', Gift, 'openRefer', 'new'], ['fuel', GasStation, 'openFuel', 'new'], ['papers', CalendarCheck, 'openPapers', 'new'], ['soon', Timer, null, null]]],
+  ['services', [['borderTax', Road, 'openBorderTax', 'free'], ['waGroup', Whatsapp, 'openWaGroup', 'new'], ['refer', Gift, 'openRefer', 'new'], ['fuel', GasStation, 'openFuel', 'new'], ['papers', CalendarCheck, 'openPapers', 'new'], ['challan', Receipt, 'openChallan', 'new']]],
 ]
 
 function Tile({ label, badge, danger, Icon, onClick }) {

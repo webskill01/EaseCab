@@ -1,7 +1,7 @@
 'use strict';
 
 const express = require('express');
-const { HTTP_STATUS, vehicleAddSchema, vehicleAlertsSchema, vehicleIdParamSchema } = require('@easecab/shared');
+const { HTTP_STATUS, vehicleCreateSchema, vehicleToolsSchema, vehicleAlertsSchema, vehicleIdParamSchema } = require('@easecab/shared');
 const { validate } = require('../../middleware/validate');
 const { sendSuccess } = require('../../http/respond');
 
@@ -13,6 +13,7 @@ const { sendSuccess } = require('../../http/respond');
  *   DELETE /api/v1/vehicles/:id          — remove from my list
  *   POST   /api/v1/vehicles/:id/refresh  — queue a re-read (1/hour)
  *   PATCH  /api/v1/vehicles/:id/alerts   — member-only alert prefs for one paper
+ *   PATCH  /api/v1/vehicles/:id/tools    — switch RC Details / Challan for one vehicle
  *
  * @param {{ service: ReturnType<import('./vehicles.service').createVehiclesService>, requireAuth: import('express').RequestHandler }} deps
  * @returns {import('express').Router}
@@ -26,7 +27,7 @@ function createVehiclesRouter({ service, requireAuth }) {
     sendSuccess(res, { data: { vehicles: await service.list(req.user.id) } });
   });
 
-  router.post('/', validate(vehicleAddSchema), async (req, res) => {
+  router.post('/', validate(vehicleCreateSchema), async (req, res) => {
     const vehicle = await service.add(req.user.id, req.valid.body);
     sendSuccess(res, { data: { vehicle }, status: HTTP_STATUS.CREATED });
   });
@@ -42,6 +43,10 @@ function createVehiclesRouter({ service, requireAuth }) {
 
   router.post('/:id/refresh', idParam, async (req, res) => {
     sendSuccess(res, { data: await service.refresh(req.user.id, req.valid.params.id) });
+  });
+
+  router.patch('/:id/tools', idParam, validate(vehicleToolsSchema), async (req, res) => {
+    sendSuccess(res, { data: await service.setTools(req.user.id, req.valid.params.id, req.valid.body) });
   });
 
   router.patch('/:id/alerts', idParam, validate(vehicleAlertsSchema), async (req, res) => {

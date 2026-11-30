@@ -14,7 +14,9 @@
     "refer": "Refer & kamao",
     "fuel": "Fuel / CNG",
     "papers": "RC Details",
-    "due": "{count} baaki"
+    "due": "{count} baaki",
+    "challan": "Challan",
+    "waShort": "WhatsApp"
   },
   "wa": {
     "title": "Humara WhatsApp Group",
@@ -444,7 +446,11 @@
         "rate": "Aaj bahut baar try ho gaya. Kal phir try karo.",
         "down": "Sarkari portal abhi busy hai. Kuch minute baad try karo.",
         "generic": "Gaadi add nahi hui. Phir try karo."
-      }
+      },
+      "alsoChallan": "Is gaadi ke challan bhi check karo",
+      "alsoPapers": "Is gaadi ki RC details bhi track karo",
+      "subChallan": "Hum sarkari eChallan site pe is gaadi ke baaki challan check karenge.",
+      "submitChallan": "Challan check karo"
     },
     "countFree": "{max} mein se {count} free gaadiyan save",
     "countMember": "{max} mein se {count} gaadiyan save",
@@ -454,5 +460,45 @@
       "removeTitle": "Membership lo, gaadiyan hatao",
       "body": "Free account mein 2 gaadiyan save hoti hain. Members 5 tak save kar sakte hain aur koi bhi hata sakte hain."
     }
+  },
+  "tools": {
+    "name": {
+      "papers": "RC Details",
+      "challan": "Challan"
+    },
+    "removeTitle": "Gaadi hatani hai?",
+    "removeBody": "Sirf {here} se hatani hai ya RC Details aur Challan dono se?",
+    "removeHere": "Sirf {here} se hatao",
+    "removeBoth": "Dono se hatao",
+    "removeLast": "Gaadi aapki list se hat jayegi.",
+    "remove": "Hatao",
+    "cancel": "Rehne do",
+    "otherTitle": "Aapki baaki gaadiyan, tap karke jodo"
+  },
+  "challan": {
+    "title": "Challan",
+    "sub": "Challan seedha sarkari eChallan site se aate hain",
+    "emptyTitle": "Abhi koi gaadi nahi",
+    "empty": "Gaadi jodo aur uske baaki challan free mein check karo.",
+    "totalAll": "Sab gaadiyon pe baaki",
+    "totalPending": "Baaki challan",
+    "pendingList": "Baaki challan",
+    "pending": "Baaki",
+    "noPending": "Koi challan baaki nahi",
+    "checking": "Sarkari site pe challan check ho rahe hain… lagbhag 1 minute",
+    "checkingShort": "Check ho raha hai…",
+    "busy": "Sarkari challan site abhi jawab nahi de rahi. Thodi der baad Dobara check karo dabao.",
+    "checkAgain": "Dobara check karo",
+    "refreshLimited": "Ek ghante baad dobara check kar sakte ho",
+    "checked": "Check kiya {when}",
+    "closed": "Bhare hue / band",
+    "count": "{count, plural, one {# challan} other {# challan}}",
+    "section": "Dhara {section}",
+    "no": "No. {no}",
+    "stateUnknown": "State pata nahi",
+    "offenceUnknown": "Galti nahi dikhi",
+    "photos": "Challan photos",
+    "photoAlt": "Photo {n}",
+    "close": "Band karo"
   }
 }

@@ -11,3 +11,5 @@ export async function addVehicle(body) { return (await apiFetch('/vehicles', jso
 export async function removeVehicle(id) { await apiFetch(`/vehicles/${id}`, { method: 'DELETE' }) }
 export async function refreshVehicle(id) { await apiFetch(`/vehicles/${id}/refresh`, { method: 'POST' }) }
 export async function setAlerts(id, body) { return (await apiFetch(`/vehicles/${id}/alerts`, json('PATCH', body))).data }
+/** RC Details / Challan switches for one saved vehicle; both off removes it. */
+export async function setTools(id, body) { return (await apiFetch(`/vehicles/${id}/tools`, json('PATCH', body))).data }

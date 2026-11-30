@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { Road, Whatsapp, Gift, GasStation, CalendarCheck } from '@/components/ui/icons'
+import { Road, Whatsapp, Gift, GasStation, CalendarCheck, Receipt } from '@/components/ui/icons'
 import { useDueCount } from '@/features/papers/hooks/useVehicles'
 import { WaGroupSheet } from './WaGroupSheet'
 import { SevaGateSheet } from './SevaGateSheet'
@@ -12,6 +12,7 @@ const ACTIONS = Object.freeze([
   ['borderTax', Road, 'openBorderTax', 'from-ec-blue to-ec-blueInk', 'free'],
   ['fuel', GasStation, 'openFuel', 'from-[#F59E0B] to-[#EA580C]', 'new'],
   ['papers', CalendarCheck, 'openPapers', 'from-[#0EA5E9] to-[#0369A1]', 'new'],
+  ['challan', Receipt, 'openChallan', 'from-[#EF4444] to-[#B91C1C]', 'new'],
   ['waGroup', Whatsapp, 'openWaGroup', 'from-ec-wa to-[#128C7E]', null],
   ['refer', Gift, 'openRefer', 'from-[#8B5CF6] to-[#6D28D9]', null],
 ])
@@ -22,20 +23,20 @@ function Action({ onClick, Icon, label, tone, badge, badgeKey }) {
   return (
     <button type="button" onClick={onClick}
       className="group flex min-w-0 flex-col items-center gap-1.5 rounded-xl pb-0.5 pt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ec-blue">
-      <span className={`relative flex h-12 w-12 items-center justify-center rounded-[15px] bg-gradient-to-br text-white shadow-ec-card transition-transform duration-150 group-active:scale-[0.92] motion-reduce:transition-none ${tone}`}>
-        <Icon size={24} />
+      <span className={`relative flex h-11 w-11 items-center justify-center rounded-[15px] bg-gradient-to-br text-white shadow-ec-card transition-transform duration-150 group-active:scale-[0.92] motion-reduce:transition-none ${tone}`}>
+        <Icon size={22} />
         {badge && (
           <span className={`absolute -right-2.5 -top-1.5 rounded-full px-1.5 text-[9px] font-extrabold uppercase leading-4 tracking-wide ring-2 ring-ec-bg ${BADGE_TONE[badgeKey]}`}>{badge}</span>
         )}
       </span>
-      <span className="line-clamp-2 w-full px-0.5 text-center text-[11.5px] font-bold leading-[1.2] text-ec-ink">{label}</span>
+      <span className="line-clamp-2 w-full text-center text-[10.5px] font-bold leading-[1.2] tracking-[-0.02em] text-ec-ink">{label}</span>
     </button>
   )
 }
 
 /**
  * Feed's Seva row (between the filter row and the Rides tabs): a "Seva" heading over all
- * five live services in one 5-column grid, so every one is on screen without swiping.
+ * six live services in one 6-column grid, so every one is on screen without swiping.
  * Papers swaps its NEW tag for a red "N DUE" when papers need action.
  * The same services are tiles on the Seva tab.
  */
@@ -46,11 +47,11 @@ export function SevaStrip() {
   return (
     <div className="bg-ec-bg px-4 pt-1.5">
       <h2 className="text-[13px] font-extrabold tracking-tight text-ec-ink">{t('title')}</h2>
-      <div className="mt-1.5 grid grid-cols-5 gap-1">
+      <div className="mt-1.5 grid grid-cols-6 gap-1">
         {ACTIONS.map(([key, Icon, action, tone, tag]) => {
           const badgeKey = key === 'papers' && due > 0 ? 'due' : tag
           const badge = badgeKey === 'due' ? t('tiles.due', { count: due }) : badgeKey ? t(`tiles.${badgeKey}`) : null
-          return <Action key={key} onClick={seva[action]} Icon={Icon} label={t(`tiles.${key}`)} tone={tone} badgeKey={badgeKey} badge={badge} />
+          return <Action key={key} onClick={seva[action]} Icon={Icon} label={t(`tiles.${key === 'waGroup' ? 'waShort' : key}`)} tone={tone} badgeKey={badgeKey} badge={badge} />
         })}
       </div>
       {seva.sheet === 'wa' && <WaGroupSheet onClose={seva.close} />}

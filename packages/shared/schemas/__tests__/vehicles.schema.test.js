@@ -23,3 +23,28 @@ test('vehicleAlertsSchema: known doc, subset of reminder days', () => {
   assert.ok(!vehicleAlertsSchema.safeParse({ doc: 'ins', on: true, days: [5] }).success);
   assert.ok(!vehicleAlertsSchema.safeParse({ doc: 'xyz', on: true, days: [] }).success);
 });
+
+const { vehicleCreateSchema, vehicleToolsSchema, challanNodeSchema, isPendingChallan } = require('../../index');
+
+test('create: ticks default on, at least one tool', () => {
+  assert.deepStrictEqual(vehicleCreateSchema.parse({ regnNo: 'pb01c9079', chassis5: '20897' }), { regnNo: 'PB01C9079', chassis5: '20897', papers: true, challan: true });
+  assert.strictEqual(vehicleCreateSchema.safeParse({ regnNo: 'PB01C9079', chassis5: '20897', papers: false, challan: false }).success, false);
+});
+
+test('tools: needs one key, strict', () => {
+  assert.strictEqual(vehicleToolsSchema.safeParse({}).success, false);
+  assert.strictEqual(vehicleToolsSchema.safeParse({ challan: false }).success, true);
+  assert.strictEqual(vehicleToolsSchema.safeParse({ challan: true, x: 1 }).success, false);
+});
+
+test('node body: regn date ISO, skip list capped', () => {
+  assert.strictEqual(challanNodeSchema.safeParse({ regnNo: 'PB01C9079', regnDate: '2022-05-31' }).success, true);
+  assert.strictEqual(challanNodeSchema.safeParse({ regnNo: 'PB01C9079', regnDate: '31-05-2022' }).success, false);
+  assert.deepStrictEqual(challanNodeSchema.parse({ regnNo: 'PB01C9079', regnDate: '2022-05-31' }).skipPhotos, []);
+});
+
+test('isPendingChallan', () => {
+  assert.strictEqual(isPendingChallan('Pending'), true);
+  assert.strictEqual(isPendingChallan('Pending at Virtual Court'), true);
+  assert.strictEqual(isPendingChallan('Disposed'), false);
+});

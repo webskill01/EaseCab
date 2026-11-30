@@ -26,3 +26,16 @@ test('stub mode returns plausible dates without network', async () => {
   assert.match(r.dates.ins, /^\d{4}-\d{2}-\d{2}$/);
   assert.strictEqual((await c.chassis('PB01C9079', '20897')).match, true);
 });
+
+test('challan: posts regn + date + skip list with the long timeout', async () => {
+  let seen;
+  const fetch = async (url, init) => { seen = { url, body: JSON.parse(init.body) }; return { ok: true, status: 200, json: async () => ({ status: 'ok', challans: [] }) }; };
+  const c = createLookupClient({ nodes: ['http://n1'], secret: 's', fetch });
+  assert.deepStrictEqual(await c.challan('PB01C9079', '2022-05-31', ['A1']), { status: 'ok', challans: [] });
+  assert.deepStrictEqual(seen, { url: 'http://n1/challan', body: { regnNo: 'PB01C9079', regnDate: '2022-05-31', skipPhotos: ['A1'] } });
+});
+
+test('challan stub: one pending + one disposed, no photos', async () => {
+  const r = await createLookupClient({ stub: true }).challan('PB01C9079', '2022-05-31', []);
+  assert.deepStrictEqual(r.challans.map((c) => c.status), ['Pending', 'Disposed']);
+});

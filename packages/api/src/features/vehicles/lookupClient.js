@@ -1,6 +1,6 @@
 'use strict';
 
-const { VEHICLE_LOOKUP, LOOKUP_RESULT, istToday } = require('@easecab/shared');
+const { VEHICLE_LOOKUP, LOOKUP_RESULT, CHALLAN, istToday } = require('@easecab/shared');
 
 class NodeDownError extends Error {}
 
@@ -10,12 +10,17 @@ function stubDates() {
   return { ins: plus(12), fit: plus(200), puc: plus(-3), tax: plus(40), pmt: plus(900) };
 }
 
+const STUB_CHALLANS = Object.freeze([
+  { challanNo: 'PB0000000000000000001', issuedOn: '2026-11-20', state: 'Punjab', amount: 1500, status: 'Pending', offence: 'Over speeding', section: '183 MVA', location: 'NH-7 Rajpura', photos: [] },
+  { challanNo: 'PB0000000000000000002', issuedOn: '2026-08-02', state: 'Punjab', amount: 500, status: 'Disposed', offence: 'No seat belt', section: '194B MVA', location: 'Patiala', photos: [] },
+]);
+
 /**
  * Root → lookup node client.
  * @param {{ nodes?: string[], secret?: string, stub?: boolean, fetch?: typeof fetch }} cfg
  */
 function createLookupClient({ nodes = [], secret, stub = false, fetch = globalThis.fetch }) {
-  async function call(nodeIdx, path, body) {
+  async function call(nodeIdx, path, body, timeoutMs = VEHICLE_LOOKUP.NODE_TIMEOUT_MS) {
     const base = nodes[nodeIdx % nodes.length];
     let r;
     try {
@@ -23,7 +28,7 @@ function createLookupClient({ nodes = [], secret, stub = false, fetch = globalTh
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-lookup-secret': secret },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(VEHICLE_LOOKUP.NODE_TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (err) {
       throw new NodeDownError(err.message);
@@ -44,6 +49,11 @@ function createLookupClient({ nodes = [], secret, stub = false, fetch = globalTh
     async chassis(regnNo, chassis5) {
       if (stub) return { match: true };
       return call(0, '/chassis', { regnNo, chassis5 });
+    },
+    /** eChallan check on the node (~11 s + details/photos). @returns {Promise<{ status: string, challans?: object[] }>} */
+    async challan(regnNo, regnDate, skipPhotos = []) {
+      if (stub) return { status: LOOKUP_RESULT.OK, challans: STUB_CHALLANS.map((c) => ({ ...c })) };
+      return call(0, '/challan', { regnNo, regnDate, skipPhotos }, CHALLAN.NODE_TIMEOUT_MS);
     },
   };
 }

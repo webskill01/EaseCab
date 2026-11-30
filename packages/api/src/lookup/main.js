@@ -1,9 +1,11 @@
 'use strict';
 
-const { lookupEnvSchema, VEHICLE_LOOKUP } = require('@easecab/shared');
+const { chromium } = require('playwright');
+const { lookupEnvSchema, VEHICLE_LOOKUP, CHALLAN } = require('@easecab/shared');
 const { readCaptcha, stopOcr } = require('../borderTax/ocr');
 const { createProxiedCheckpost } = require('./checkpost');
 const { createVahanChassis } = require('./vahanChassis');
+const { createEchallan } = require('./echallan');
 const { buildLookupApp } = require('./app');
 
 const env = lookupEnvSchema.safeParse(process.env);
@@ -18,6 +20,8 @@ const app = buildLookupApp({
   gapMs: env.data.LOOKUP_PROXY_URL ? 0 : VEHICLE_LOOKUP.GAP_SEC * 1000, // proxy: new IP per lookup, no per-IP gap
   checkpost: createProxiedCheckpost({ proxyUrl: env.data.LOOKUP_PROXY_URL, readCaptcha }),
   chassis: createVahanChassis(),
+  echallan: createEchallan({ chromium, readCaptcha }),
+  challanGapMs: CHALLAN.GAP_SEC * 1000,
 });
 const server = app.listen(env.data.LOOKUP_PORT);
 const stop = () => { stopOcr(); server.close(() => process.exit(0)); };

@@ -14,15 +14,16 @@ const CHASSIS_LEN = 5
 const DONE_MS = 700
 const INPUT = 'h-14 w-full rounded-xl border-[1.5px] border-ec-line bg-white px-3.5 text-[20px] font-extrabold uppercase tracking-[0.08em] text-ec-ink focus:border-ec-blue focus:outline-none focus:ring-4 focus:ring-ec-sky'
 
-function Form({ onSubmit, error, busy, draft }) {
+function Form({ onSubmit, error, busy, draft, tool }) {
   const t = useTranslations('seva.papers.addSheet')
   const [regn, setRegn] = useState(draft ? formatPlateInput(draft.regnNo) : '')
   const [chassis, setChassis] = useState(draft?.chassis5 ?? '')
+  const [also, setAlso] = useState(true) // the other tool's tick, on by default (user 2026-11-30)
   const ok = isValidRegn(regn) && chassis.length === CHASSIS_LEN
   return (
-    <form onSubmit={(e) => { e.preventDefault(); if (ok) onSubmit({ regnNo: normalisePlate(regn), chassis5: chassis }) }}>
+    <form onSubmit={(e) => { e.preventDefault(); if (ok) onSubmit({ regnNo: normalisePlate(regn), chassis5: chassis, papers: tool === 'papers' || also, challan: tool === 'challan' || also }) }}>
       <h2 className="text-[19px] font-extrabold tracking-tight text-ec-ink">{t('title')}</h2>
-      <p className="mb-3.5 mt-1 text-[13px] font-medium leading-snug text-ec-ink60">{t('sub')}</p>
+      <p className="mb-3.5 mt-1 text-[13px] font-medium leading-snug text-ec-ink60">{t(tool === 'challan' ? 'subChallan' : 'sub')}</p>
       <label className="mb-3.5 grid gap-1.5 text-[13px] font-bold text-ec-ink">
         {t('plate')}
         <input className={INPUT} value={regn} maxLength={13} autoComplete="off" autoCapitalize="characters" placeholder={t('platePlaceholder')} onChange={(e) => setRegn(formatPlateInput(e.target.value))} />
@@ -33,7 +34,11 @@ function Form({ onSubmit, error, busy, draft }) {
         <span className="rounded-xl bg-ec-bg p-2.5 text-[11.5px] font-semibold leading-snug text-ec-ink60">{t('chassisHint')}</span>
       </label>
       {error && <p role="alert" className="mb-3 text-[13px] font-semibold text-ec-danger">{t(`error.${error}`)}</p>}
-      <Button type="submit" size="lg" disabled={!ok || busy} className="w-full">{t('submit')}</Button>
+      <label className="mb-3 flex items-center gap-2.5 text-[13.5px] font-bold text-ec-ink">
+        <input type="checkbox" checked={also} onChange={(e) => setAlso(e.target.checked)} className="h-5 w-5 accent-ec-blue" />
+        {t(tool === 'papers' ? 'alsoChallan' : 'alsoPapers')}
+      </label>
+      <Button type="submit" size="lg" disabled={!ok || busy} className="w-full">{t(tool === 'challan' ? 'submitChallan' : 'submit')}</Button>
       <p className="mt-2.5 text-center text-[11.5px] font-bold text-ec-successTx">{t('free')}</p>
     </form>
   )
@@ -68,8 +73,11 @@ function Steps({ regn, stage }) {
   )
 }
 
-/** Add a vehicle: form → steps → vehicle page. Closing mid-way is fine, the server keeps going. */
-export function AddVehicleSheet({ onClose, onGate }) {
+/**
+ * Add a vehicle: form → steps → vehicle page. Closing mid-way is fine, the server keeps going.
+ * `tool` = the screen it opened from; Challan skips the papers steps (its page shows "Checking…").
+ */
+export function AddVehicleSheet({ onClose, onGate, tool = 'papers' }) {
   const router = useRouter()
   const add = useAddVehicle()
   const [draft, setDraft] = useState(null) // last submitted body, so a failed try keeps what was typed
@@ -83,7 +91,7 @@ export function AddVehicleSheet({ onClose, onGate }) {
     setDraft(body)
     setStage('chassis')
     add.mutate(body, {
-      onSuccess: (v) => { setId(v.id); setStage('fetch') },
+      onSuccess: (v) => { if (tool === 'challan') return router.replace(`/seva/challan/${v.id}`); setId(v.id); return setStage('fetch') },
       onError: (e) => { if (e.code === 'SUBSCRIPTION_EXPIRED') return onGate?.(); setError(addErrorKey(e)); setStage('form') },
     })
   }
@@ -95,7 +103,7 @@ export function AddVehicleSheet({ onClose, onGate }) {
   }, [shown, id, router])
   return (
     <BottomSheet onClose={onClose} label={draft?.regnNo}>
-      {shown === 'form' ? <Form onSubmit={submit} error={error} busy={add.isPending} draft={draft} /> : <Steps regn={draft.regnNo} stage={shown} />}
+      {shown === 'form' ? <Form onSubmit={submit} error={error} busy={add.isPending} draft={draft} tool={tool} /> : <Steps regn={draft.regnNo} stage={shown} />}
     </BottomSheet>
   )
 }

@@ -11,6 +11,7 @@ import { TONE, vehicleLimit, worstTone } from '../lib/papersView'
 import { useIsMember } from '../hooks/useIsMember'
 import { SevaGateSheet } from '@/features/seva/components/SevaGateSheet'
 import { AddVehicleSheet } from './AddVehicleSheet'
+import { OtherVehicles } from './OtherVehicles'
 import { PapersHeader, SectionTitle } from './PapersHeader'
 import { Plate } from './Plate'
 
@@ -77,9 +78,10 @@ export function PapersScreen() {
   const member = useIsMember()
   const [adding, setAdding] = useState(false)
   const [gate, setGate] = useState(false)
-  const vehicles = q.data ?? []
+  const saved = q.data ?? []
+  const vehicles = saved.filter((v) => v.papersOn) // the limit counts every saved vehicle, Challan-only ones too
   const max = vehicleLimit(member)
-  const full = vehicles.length >= max
+  const full = saved.length >= max
   const onAdd = () => (full ? setGate(true) : setAdding(true)) // member at 5: button is disabled
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-ec-bg">
@@ -90,11 +92,12 @@ export function PapersScreen() {
         {q.data && vehicles.length === 0 && <Empty />}
         {vehicles.length > 0 && <SectionTitle title={t('vehicles')} count={vehicles.length} />}
         <div className="space-y-3">{vehicles.map((v) => <VehicleCard key={v.id} vehicle={v} />)}</div>
+        <OtherVehicles vehicles={saved} tool="papers" />
         <button type="button" onClick={onAdd} disabled={member && full} className="mt-3 flex h-[54px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ec-skyDeep bg-ec-sky text-[14.5px] font-extrabold text-ec-blueInk disabled:opacity-50">
           <Plus size={20} />
           {t('add')}
         </button>
-        {q.data && <p className="mt-2 text-center text-[12px] font-bold text-ec-ink60">{t(member ? 'countMember' : 'countFree', { count: vehicles.length, max })}</p>}
+        {q.data && <p className="mt-2 text-center text-[12px] font-bold text-ec-ink60">{t(member ? 'countMember' : 'countFree', { count: saved.length, max })}</p>}
         <p className="mt-1 text-center text-[11.5px] font-medium text-ec-ink60">{t('sub')}</p>
       </div>
       {adding && <AddVehicleSheet onClose={() => setAdding(false)} onGate={() => { setAdding(false); setGate(true) }} />}

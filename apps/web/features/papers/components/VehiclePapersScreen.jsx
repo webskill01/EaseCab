@@ -5,9 +5,8 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { VEHICLE_DOC, VEHICLE_REMINDER, VEHICLE_LOOKUP_STATUS } from '@easecab/shared'
 import { Bar, SkeletonCard } from '@/components/ui/Skeleton'
-import { ConfirmSheet } from '@/features/rides/components/ConfirmSheet'
 import { SevaGateSheet } from '@/features/seva/components/SevaGateSheet'
-import { useVehicle, useRefreshVehicle, useRemoveVehicle, useSetAlerts } from '../hooks/useVehicles'
+import { useVehicle, useRefreshVehicle, useRemoveVehicle, useSetAlerts, useSetTools } from '../hooks/useVehicles'
 import { useIsMember } from '../hooks/useIsMember'
 import { useToast } from '../hooks/useToast'
 import { alertOf, groupDocs, formatPlate } from '../lib/papersView'
@@ -16,6 +15,7 @@ import { PapersHeader, SectionTitle } from './PapersHeader'
 import { PapersToast } from './PapersToast'
 import { VehicleHero } from './VehicleHero'
 import { RemoveVehicleButton } from './RemoveVehicleButton'
+import { RemoveVehicleSheet } from './RemoveVehicleSheet'
 
 const LIST_PATH = '/seva/papers'
 
@@ -89,6 +89,7 @@ export function VehiclePapersScreen({ id }) {
   const member = useIsMember()
   const refresh = useRefreshVehicle()
   const remove = useRemoveVehicle()
+  const tools = useSetTools()
   const [toastMsg, toast] = useToast()
   const [gate, setGate] = useState(false)
   const [confirm, setConfirm] = useState(false)
@@ -96,12 +97,19 @@ export function VehiclePapersScreen({ id }) {
     onSuccess: () => toast(t('refreshQueued')),
     onError: (e) => toast(t(e.status === 429 ? 'refreshLimited' : 'error')),
   })
-  // Leave at once; the list already lacks the vehicle (optimistic) and gets it back if the delete fails.
-  const onRemove = () => { setConfirm(false); router.replace(LIST_PATH); remove.mutate(id) }
   const v = q.data
+  // Leave at once; the list already reflects it (optimistic) and rolls back if the call fails.
+  // Removing from RC Details only is free; removing the vehicle itself is members-only.
+  const onPick = (mode) => {
+    setConfirm(false)
+    if (mode === 'both' && !member) return setGate('remove')
+    router.replace(LIST_PATH)
+    return mode === 'tool' ? tools.mutate({ id, papers: false }) : remove.mutate(id)
+  }
+  const onTrash = () => (member || v.challanOn ? setConfirm(true) : setGate('remove'))
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-ec-bg">
-      <PapersHeader title={v ? formatPlate(v.regnNo) : t('title')} back={LIST_PATH} right={v && <RemoveVehicleButton locked={!member} onRemove={() => (member ? setConfirm(true) : setGate('remove'))} />} />
+      <PapersHeader title={v ? formatPlate(v.regnNo) : t('title')} back={LIST_PATH} right={v && <RemoveVehicleButton locked={!member && !v.challanOn} onRemove={onTrash} />} />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-3.5">
         {q.isLoading && <SkeletonCard><Bar className="h-32 w-full" /></SkeletonCard>}
         {q.isError && <p className="py-10 text-center text-[13.5px] font-semibold text-ec-danger">{t('loadError')}</p>}
@@ -109,7 +117,7 @@ export function VehiclePapersScreen({ id }) {
       </div>
       <PapersToast msg={toastMsg} />
       {gate && <SevaGateSheet title={gate === 'remove' ? t('gate.removeTitle') : undefined} body={gate === 'remove' ? t('gate.body') : undefined} onClose={() => setGate(false)} />}
-      {confirm && <ConfirmSheet danger title={t('removeTitle')} body={t('removeConfirm')} confirmLabel={t('remove')} onConfirm={onRemove} onClose={() => setConfirm(false)} />}
+      {confirm && <RemoveVehicleSheet tool="papers" otherOn={v.challanOn} onPick={onPick} onClose={() => setConfirm(false)} />}
     </div>
   )
 }

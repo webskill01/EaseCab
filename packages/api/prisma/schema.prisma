@@ -876,14 +876,40 @@ model Vehicle {
   lookupFails  Int       @default(0) @map("lookup_fails")
   lastLookupAt DateTime? @map("last_lookup_at") @db.Timestamptz(6)
   nextLookupAt DateTime? @map("next_lookup_at") @db.Timestamptz(6)
+  challanStatus    String    @default("never") @map("challan_status") // CHALLAN_CHECK
+  challanCheckedAt DateTime? @map("challan_checked_at") @db.Timestamptz(6)
+  challanNextAt    DateTime? @map("challan_next_at") @db.Timestamptz(6)
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 
   documents VehicleDocument[]
+  challans  Challan[]
   owners    UserVehicle[]
 
   @@index([nextLookupAt])
   @@index([lookupStatus])
+  @@index([challanNextAt])
   @@map("vehicles")
+}
+
+/// Phase 33 — one row per challan seen on eChallan for a vehicle. Never the owner name.
+model Challan {
+  id        String    @id @default(uuid()) @db.Uuid
+  vehicleId String    @map("vehicle_id") @db.Uuid
+  challanNo String    @unique @map("challan_no")
+  issuedOn  DateTime? @map("issued_on") @db.Date
+  state     String?
+  amount    Int? // rupees
+  status    String // portal text, isPendingChallan() decides "to pay"
+  offence   String?
+  section   String?
+  location  String?
+  photoKeys String[]  @default([]) @map("photo_keys") // R2 keys, pending challans only
+  fetchedAt DateTime  @map("fetched_at") @db.Timestamptz(6)
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([vehicleId, status]) // FK + "pending for this vehicle"
+  @@map("challans")
 }
 
 model VehicleDocument {
@@ -907,6 +933,8 @@ model UserVehicle {
   userId            String    @map("user_id") @db.Uuid
   vehicleId         String    @map("vehicle_id") @db.Uuid
   alerts            Json      @default("{}")
+  papersOn          Boolean   @default(true) @map("papers_on")
+  challanOn         Boolean   @default(true) @map("challan_on")
   chassisVerifiedAt DateTime  @map("chassis_verified_at") @db.Timestamptz(6)
   createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
 

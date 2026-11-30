@@ -21,7 +21,7 @@ export function useVehicle(id) {
 }
 
 /** Papers needing action across all vehicles (Seva tile badge). */
-export const useDueCount = () => dueTotals(useVehicles().data).due
+export const useDueCount = () => dueTotals(useVehicles().data?.filter((v) => v.papersOn)).due
 
 function useInvalidating(fn) {
   const qc = useQueryClient()
@@ -45,3 +45,19 @@ export function useRemoveVehicle() {
 }
 export const useRefreshVehicle = () => useInvalidating(api.refreshVehicle)
 export const useSetAlerts = () => useInvalidating(({ id, ...body }) => api.setAlerts(id, body))
+
+/** Switch RC Details / Challan for a saved vehicle; both off drops it from the list. */
+export function useSetTools() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, ...body }) => api.setTools(id, body),
+    onMutate: async ({ id, papers, challan }) => {
+      await qc.cancelQueries({ queryKey: KEY, exact: true })
+      const prev = qc.getQueryData(KEY)
+      qc.setQueryData(KEY, (list) => list?.map((v) => (v.id === id ? { ...v, papersOn: papers ?? v.papersOn, challanOn: challan ?? v.challanOn } : v)).filter((v) => v.papersOn || v.challanOn))
+      return { prev }
+    },
+    onError: (_e, _b, ctx) => qc.setQueryData(KEY, ctx?.prev),
+    onSettled: () => { qc.invalidateQueries({ queryKey: KEY, exact: true }); qc.invalidateQueries({ queryKey: ['challans'] }) },
+  })
+}

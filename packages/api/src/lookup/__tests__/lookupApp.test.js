@@ -10,6 +10,7 @@ const deps = (over = {}) => ({
   gapMs: 0,
   checkpost: { lookup: async () => ({ status: 'ok', dates: { ins: '2026-12-28' }, regnDate: '2022-05-31' }) },
   chassis: { check: async () => ({ match: true, taxUpto: null, fitUpto: null, regnDate: '2022-05-31' }) },
+  echallan: { check: async (b) => ({ status: 'ok', challans: [], got: b }) },
   ...over,
 });
 
@@ -40,4 +41,24 @@ test('portal throw → 502 with no detail', async () => {
   const chassis = { check: async () => { throw new Error('vahan: no redirect'); } };
   const res = await request(buildLookupApp(deps({ chassis }))).post('/chassis').set('x-lookup-secret', SECRET).send({ regnNo: 'PB01C9079', chassis5: '20897' }).expect(502);
   assert.deepStrictEqual(res.body, { error: 'portal_error' });
+});
+
+test('challan: validates, passes skip list, returns result', async () => {
+  const app = buildLookupApp(deps());
+  await request(app).post('/challan').set('x-lookup-secret', SECRET).send({ regnNo: 'PB01C9079', regnDate: 'x' }).expect(400);
+  const res = await request(app).post('/challan').set('x-lookup-secret', SECRET).send({ regnNo: 'PB01C9079', regnDate: '2022-05-31', skipPhotos: ['A1'] }).expect(200);
+  assert.deepStrictEqual(res.body.got, { regnNo: 'PB01C9079', regnDate: '2022-05-31', skipPhotos: ['A1'] });
+});
+
+test('challan: a full skip list (200 challan nos) fits the body limit', async () => {
+  const skipPhotos = Array.from({ length: 200 }, (_, i) => `HP${String(i).padStart(19, '0')}`);
+  await request(buildLookupApp(deps())).post('/challan').set('x-lookup-secret', SECRET).send({ regnNo: 'PB01C9079', regnDate: '2022-05-31', skipPhotos }).expect(200);
+});
+
+test('challan runs one browser at a time, separate from checkpost', async () => {
+  let live = 0; let peak = 0;
+  const echallan = { check: async () => { live += 1; peak = Math.max(peak, live); await new Promise((r) => setTimeout(r, 20)); live -= 1; return { status: 'ok', challans: [] }; } };
+  const app = buildLookupApp(deps({ echallan }));
+  await Promise.all([1, 2, 3].map(() => request(app).post('/challan').set('x-lookup-secret', SECRET).send({ regnNo: 'PB01C9079', regnDate: '2022-05-31' })));
+  assert.strictEqual(peak, 1);
 });

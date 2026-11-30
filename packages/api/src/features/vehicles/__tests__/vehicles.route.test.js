@@ -58,3 +58,10 @@ test('DELETE removes for the caller and refresh passes through', async () => {
   const ref = await request(app).post(`/api/v1/vehicles/${ID}/refresh`).expect(200);
   assert.deepStrictEqual(ref.body.data, { queued: true });
 });
+
+test('PATCH /:id/tools validates and returns tools', async () => {
+  const app = appWith({ setTools: async () => ({ papersOn: true, challanOn: false }) });
+  await request(app).patch(`/api/v1/vehicles/${ID}/tools`).send({}).expect(422);
+  const res = await request(app).patch(`/api/v1/vehicles/${ID}/tools`).send({ challan: false }).expect(200);
+  assert.deepStrictEqual(res.body.data, { papersOn: true, challanOn: false });
+});

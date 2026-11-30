@@ -6,7 +6,7 @@ const { serverEnv } = require('../config/serverEnv');
 const { PrismaClient } = require('@prisma/client');
 const Redis = require('ioredis');
 const pino = require('pino');
-const { PAYMENT_RECONCILE, RENEWAL_REMINDER, VEHICLE_LOOKUP, VEHICLE_REMINDER } = require('@easecab/shared');
+const { CHALLAN, PAYMENT_RECONCILE, RENEWAL_REMINDER, VEHICLE_LOOKUP, VEHICLE_REMINDER } = require('@easecab/shared');
 const { buildApp } = require('./app');
 const { createFirebaseIdentity } = require('./lib/firebaseAdmin');
 const { createChatStore } = require('./lib/firestoreChat');
@@ -196,7 +196,16 @@ async function main() {
       logger.error({ err }, 'vehicle reminder sweep failed');
     }
   }
+  // Challan check (Phase 33): one due vehicle per tick → lookup node /challan.
+  async function pumpChallans() {
+    try {
+      await app.locals.challanPump.tick();
+    } catch (err) {
+      logger.error({ err }, 'challan pump failed');
+    }
+  }
   const vehiclePumpTimer = setInterval(pumpVehicleLookups, VEHICLE_LOOKUP.PUMP_INTERVAL_MS);
+  const challanPumpTimer = setInterval(pumpChallans, CHALLAN.PUMP_INTERVAL_MS);
   const vehicleReminderTimer = setInterval(remindVehicleDocs, VEHICLE_REMINDER.SWEEP_INTERVAL_MS);
 
   const shutdown = (signal) => {
@@ -204,6 +213,7 @@ async function main() {
     if (reconcileTimer) clearInterval(reconcileTimer);
     clearInterval(renewalTimer);
     clearInterval(vehiclePumpTimer);
+    clearInterval(challanPumpTimer);
     clearInterval(vehicleReminderTimer);
     server.close(async () => {
       await app.locals.rideFeed?.close().catch(() => {});

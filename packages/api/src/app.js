@@ -63,6 +63,10 @@ const { createVehiclesRouter } = require('./features/vehicles/vehicles.route');
 const { createLookupClient } = require('./features/vehicles/lookupClient');
 const { createVehicleLookupPump } = require('./features/vehicles/vehicleLookupPump');
 const { createVehicleReminderService, notifyPapersReady } = require('./features/vehicles/vehicleReminder.service');
+const { createChallansRepository } = require('./features/challans/challans.repository');
+const { createChallansService } = require('./features/challans/challans.service');
+const { createChallansRouter } = require('./features/challans/challans.route');
+const { createChallanPump } = require('./features/challans/challanPump');
 const { fixedWindowIncr } = require('./lib/rateLimit');
 const { createPushRouter } = require('./features/push/push.route');
 const { createPushDispatcher } = require('./features/push/pushDispatcher');
@@ -495,8 +499,12 @@ function buildApp({ prisma, redis, logger, config, identity, smsOtp = null, test
   const lookupClient = createLookupClient({ nodes: config.vehicleLookup?.nodes, secret: config.vehicleLookup?.secret, stub: config.vehicleLookup?.stub ?? true });
   const isMember = async (userId) => (await subscriptionService.getStatus(userId)).isActive;
   const incr = (parts, windowSec) => fixedWindowIncr(redis, redisKey('rl', ...parts), windowSec);
-  const vehiclesService = createVehiclesService({ repo: vehiclesRepo, lookup: lookupClient, isMember, incr });
+  const challansRepo = createChallansRepository(prisma);
+  const challansService = createChallansService({ repo: challansRepo, r2: uploads || null, incr });
+  const vehiclesService = createVehiclesService({ repo: vehiclesRepo, lookup: lookupClient, isMember, incr, onChallanOff: (id) => challansService.dropIfUnwatched(id) });
   v1.use('/vehicles', createVehiclesRouter({ service: vehiclesService, requireAuth }));
+  v1.use('/challans', createChallansRouter({ service: challansService, requireAuth }));
+  app.locals.challanPump = createChallanPump({ repo: challansRepo, lookup: lookupClient, service: challansService, logger });
   app.locals.vehicleLookupPump = createVehicleLookupPump({
     repo: vehiclesRepo, lookup: lookupClient, service: vehiclesService, logger,
     notifyFound: (userIds, regnNo) => (pushSender ? notifyPapersReady({ userIds, regnNo, pushRepo, pushSender }) : Promise.resolve()),

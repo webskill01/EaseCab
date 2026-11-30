@@ -4,17 +4,17 @@ import userEvent from '@testing-library/user-event'
 import { renderWithIntl } from '@/test/intl'
 import { SevaStrip } from '../SevaStrip'
 
-const seva = vi.hoisted(() => ({ openBorderTax: vi.fn(), openFuel: vi.fn(), openWaGroup: vi.fn(), openRefer: vi.fn(), openPapers: vi.fn(), sheet: null, close: vi.fn() }))
+const seva = vi.hoisted(() => ({ openBorderTax: vi.fn(), openFuel: vi.fn(), openWaGroup: vi.fn(), openRefer: vi.fn(), openPapers: vi.fn(), openChallan: vi.fn(), sheet: null, close: vi.fn() }))
 const papers = vi.hoisted(() => ({ due: 0 }))
 vi.mock('../../hooks/useSevaActions', () => ({ useSevaActions: () => seva }))
 vi.mock('@/features/papers/hooks/useVehicles', () => ({ useDueCount: () => papers.due }))
 
 describe('SevaStrip', () => {
-  it('shows all five services in one non-scrolling row; Fuel is tagged new and opens the finder', async () => {
+  it('shows all six services in one non-scrolling row; Fuel is tagged new and opens the finder', async () => {
     renderWithIntl(<SevaStrip />)
     const buttons = screen.getAllByRole('button')
-    expect(buttons.map((b) => b.textContent)).toEqual(['FreeBorder Tax', 'NewFuel / CNG', 'NewRC Details', 'WhatsApp Group', 'Refer & Earn'])
-    expect(buttons[0].parentElement.className).toContain('grid-cols-5')
+    expect(buttons.map((b) => b.textContent)).toEqual(['FreeBorder Tax', 'NewFuel / CNG', 'NewRC Details', 'NewChallan', 'WhatsApp', 'Refer & Earn'])
+    expect(buttons[0].parentElement.className).toContain('grid-cols-6')
     expect(buttons[0].parentElement.className).not.toContain('overflow-x')
     await userEvent.setup().click(buttons[1])
     expect(seva.openFuel).toHaveBeenCalled()
@@ -28,5 +28,11 @@ describe('SevaStrip', () => {
     await userEvent.setup().click(tile)
     expect(seva.openPapers).toHaveBeenCalled()
     papers.due = 0
+  })
+
+  it('Challan opens the challan check', async () => {
+    renderWithIntl(<SevaStrip />)
+    await userEvent.setup().click(screen.getByRole('button', { name: /challan/i }))
+    expect(seva.openChallan).toHaveBeenCalled()
   })
 })
