@@ -11,16 +11,16 @@ function ExpiryChip({ doc }) {
   const t = useTranslations('seva.papers')
   const s = TONE[doc.tone] ?? TONE.unknown
   return (
-    <span className={`mt-[7px] inline-flex items-center gap-[5px] rounded-ec-chip py-1 pl-2 pr-2.5 text-[13px] font-extrabold tabular-nums ring-[1.5px] ring-inset ring-current ${s.chip}`}>
-      <Calendar size={14} />
-      {doc.validUpto ? (
-        <>
-          <em className="font-semibold not-italic opacity-85">{t(doc.daysLeft < 0 ? 'expired' : 'expires')}</em>
-          {expiryDate(doc.validUpto)}
-        </>
-      ) : (
-        <em className="font-semibold not-italic">{t('noDate')}</em>
-      )}
+    <span className={`mt-[7px] inline-flex max-w-full items-center gap-1 whitespace-nowrap rounded-ec-chip py-1 pl-2 pr-2.5 text-[12.5px] font-extrabold tabular-nums ring-[1.5px] ring-inset ring-current ${s.chip}`}>
+      <Calendar size={14} className="shrink-0" />
+      {/* one text run so label + date stay on the icon's line */}
+      <span className="truncate">
+        {doc.validUpto ? (
+          <><em className="font-semibold not-italic opacity-85">{t(doc.daysLeft < 0 ? 'expired' : 'expires')}</em> {expiryDate(doc.validUpto)}</>
+        ) : (
+          <em className="font-semibold not-italic">{t('noDate')}</em>
+        )}
+      </span>
     </span>
   )
 }

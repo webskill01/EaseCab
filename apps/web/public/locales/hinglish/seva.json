@@ -375,7 +375,8 @@
     "refresh": "Refresh",
     "refreshQueued": "Sarkari site check ho rahi hai. Nayi dates jaldi yahan dikhengi.",
     "refreshLimited": "Ghante mein ek baar hi refresh kar sakte ho",
-    "portalBusy": "Sarkari portal abhi nahi dikha raha. Hum try karte rahenge aur aapko batayenge.",
+    "portalBusy": "Sarkari portal se details abhi nahi mil rahi. Hum try karte rahenge aur milte hi aapko batayenge.",
+    "portalMissing": "{paper} ki date abhi sarkari portal pe nahi dikh rahi. Hum check karte rahenge aur milte hi aapko batayenge.",
     "loadError": "Aapke papers load nahi hue. Phir try karo.",
     "error": "Kuch gadbad ho gayi. Phir try karo.",
     "menu": "Aur",
@@ -401,8 +402,8 @@
       "today": "aaj",
       "expired": "khatam"
     },
-    "expires": "Khatam hoga",
-    "expired": "Khatam hua",
+    "expires": "Valid till",
+    "expired": "Khatam",
     "noDate": "Date abhi available nahi",
     "bell": {
       "label": "{doc} ke reminders",

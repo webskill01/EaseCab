@@ -4,14 +4,14 @@ const { VEHICLE_REMINDER, daysLeft, istToday, istAt, DAY_MS, IST_MS } = require(
 
 const DOC_LABEL = Object.freeze({ ins: 'Insurance', fit: 'Fitness', puc: 'PUC', tax: 'Road tax', pmt: 'Permit' });
 const istHour = (now) => new Date(now.getTime() + IST_MS).getUTCHours();
-const PAPERS_READY_TITLE = 'Papers found';
+const PAPERS_READY_TITLE = 'Papers mil gaye';
 
-/** Push copy (English, like the renewal push). */
+/** Push copy in Hinglish (user 2026-11-30); phrased without gendered verbs so it fits every paper. */
 function copy(docType, regnNo, left) {
-  const what = `${DOC_LABEL[docType]} of ${regnNo}`;
+  const label = DOC_LABEL[docType];
   return left === 0
-    ? { title: `${DOC_LABEL[docType]} expires today`, body: `${what} expires today. Renew it to stay on the road.` }
-    : { title: `${DOC_LABEL[docType]} expires in ${left} ${left === 1 ? 'day' : 'days'}`, body: `${what} expires in ${left} ${left === 1 ? 'day' : 'days'}.` };
+    ? { title: `${label}: aaj aakhri din`, body: `${regnNo} — ${label} aaj khatam. Renew karwa lo taaki gaadi chalti rahe.` }
+    : { title: `${label}: ${left} din baaki`, body: `${regnNo} — ${label} ${left} din mein khatam. Time pe renew karwa lo.` };
 }
 
 /** Is `left` one of this owner's chosen days for this doc? Missing prefs = on, all days. */
@@ -43,7 +43,7 @@ async function notifyPapersReady({ userIds, regnNo, pushRepo, pushSender }) {
     source: VEHICLE_REMINDER.SOURCE,
     url: VEHICLE_REMINDER.URL,
     title: PAPERS_READY_TITLE,
-    body: `Insurance and other papers for ${regnNo} are ready.`,
+    body: `${regnNo} — Insurance aur baaki papers ki dates aa gayi. Dekhne ke liye tap karo.`,
   };
   for (const userId of userIds) await pushToUser(userId, data, { pushRepo, pushSender });
 }

@@ -376,6 +376,7 @@
     "refreshQueued": "Checking the govt site. New dates show here soon.",
     "refreshLimited": "You can refresh once an hour",
     "portalBusy": "Govt portal not showing it right now. We'll keep trying and tell you.",
+    "portalMissing": "{paper} date isn't showing on the govt portal yet. We'll keep checking and tell you as soon as it shows.",
     "loadError": "Couldn't load your papers. Try again.",
     "error": "Something went wrong. Try again.",
     "menu": "More",

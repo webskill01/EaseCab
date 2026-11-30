@@ -38,7 +38,7 @@ test('7 days left + fresh read → one push, deduped on a second sweep', async (
   await svc.sweep(AT_9_IST);
   await svc.sweep(AT_9_IST);
   assert.strictEqual(sent.length, 1);
-  assert.match(sent[0].data.body, /7 days/);
+  assert.match(sent[0].data.body, /7 din/);
 });
 
 test('stale read → no push, vehicle queued for recheck', async () => {
@@ -78,7 +78,7 @@ test('notifyPapersReady → one push per user with tokens, stale tokens pruned',
     pushSender: { sendToTokens: async (m) => { sent.push(m); return { successCount: 1, staleTokens: ['t1'] }; } },
   });
   assert.strictEqual(sent.length, 1);
-  assert.strictEqual(sent[0].data.title, 'Papers found');
+  assert.strictEqual(sent[0].data.title, 'Papers mil gaye');
   assert.strictEqual(sent[0].data.url, '/seva/papers');
   assert.deepStrictEqual(pruned, ['t1']);
 });

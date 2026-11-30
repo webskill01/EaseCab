@@ -28,6 +28,20 @@ function useInvalidating(fn) {
   return useMutation({ mutationFn: fn, onSuccess: () => qc.invalidateQueries({ queryKey: KEY }) })
 }
 export const useAddVehicle = () => useInvalidating(api.addVehicle)
-export const useRemoveVehicle = () => useInvalidating(api.removeVehicle)
+/** Optimistic: drop it from the list now, roll back on error. Only the list refetches (the detail would 404). */
+export function useRemoveVehicle() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: api.removeVehicle,
+    onMutate: async (id) => {
+      await qc.cancelQueries({ queryKey: KEY, exact: true })
+      const prev = qc.getQueryData(KEY)
+      qc.setQueryData(KEY, (list) => list?.filter((v) => v.id !== id))
+      return { prev }
+    },
+    onError: (_e, _id, ctx) => qc.setQueryData(KEY, ctx?.prev),
+    onSettled: () => qc.invalidateQueries({ queryKey: KEY, exact: true }),
+  })
+}
 export const useRefreshVehicle = () => useInvalidating(api.refreshVehicle)
 export const useSetAlerts = () => useInvalidating(({ id, ...body }) => api.setAlerts(id, body))
