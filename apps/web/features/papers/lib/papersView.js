@@ -16,15 +16,6 @@ export const TONE = Object.freeze({
   unknown: { stripe: 'bg-ec-line', fill: 'fill-ec-bg', stroke: 'stroke-ec-line', tx: 'text-ec-ink60', chip: 'bg-ec-bg text-ec-ink60' },
 })
 
-/** Where "Renew" goes per paper (parivahan.gov.in; insurance has no govt portal). */
-export const RENEW_URL = Object.freeze({
-  ins: 'https://www.policybazaar.com/motor-insurance/',
-  fit: 'https://vahan.parivahan.gov.in/vahanservice/vahan/ui/statevalidation/homepage.xhtml',
-  puc: 'https://puc.parivahan.gov.in/puc/',
-  tax: 'https://vahan.parivahan.gov.in/vahanservice/vahan/ui/statevalidation/homepage.xhtml',
-  pmt: 'https://vahan.parivahan.gov.in/onlinepermit/',
-})
-
 /** 'PB01C9079' → 'PB 01 C 9079'; BH series '22BH1234AB' → '22 BH 1234 AB'. */
 export function formatPlate(regn) {
   const bh = regn.match(/^(\d{2})(BH)(\d{4})([A-Z]{1,2})$/)

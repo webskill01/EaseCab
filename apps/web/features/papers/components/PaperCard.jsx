@@ -55,7 +55,7 @@ export function PaperCard({ doc, alert, member, open, lastLookupAt, onOpen, onBe
         </button>
         <Bell44 on={member && alert.on} label={t('bell.label', { doc: name })} onClick={onBell} />
       </div>
-      {open && <PaperMore doc={doc} alert={alert} member={member} urgent={doc.tone === 'red' || doc.tone === 'amber'} lastLookupAt={lastLookupAt} onToggleDay={onToggleDay} />}
+      {open && <PaperMore alert={alert} member={member} lastLookupAt={lastLookupAt} onToggleDay={onToggleDay} />}
     </div>
   )
 }

@@ -24,7 +24,8 @@ test('service: specs, paper tones, member flag and totals; due cut-off = IST tod
   const out = await createAdminVehiclesService({ repo }).list({ page: 1, limit: 25 }, NOW);
   assert.strictEqual(args.soonIso, '2026-12-30');
   const [x] = out.items;
-  assert.deepStrictEqual([x.user.member, x.alertsOn, x.vehicle.category, x.vehicle.regnDate, x.vehicle.dueCount], [true, 1, 'LPV', '2022-05-31', 1]);
+  // alertsOn: ins saved on + fit with no saved pref (default on); puc is off but has no paper
+  assert.deepStrictEqual([x.user.member, x.alertsOn, x.vehicle.category, x.vehicle.regnDate, x.vehicle.dueCount], [true, 2, 'LPV', '2022-05-31', 1]);
   assert.deepStrictEqual(x.vehicle.documents.map((p) => [p.type, p.validUpto, p.tone]), [['ins', '2026-12-10', 'amber'], ['fit', '2028-01-01', 'green']]);
   assert.deepStrictEqual(out.summary, { links: 3, vehicles: 2, drivers: 2, due: 1 });
 });

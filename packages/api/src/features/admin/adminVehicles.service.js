@@ -24,7 +24,7 @@ function createAdminVehiclesService({ repo, r2 }) {
           id: r.id,
           addedAt: r.createdAt,
           chassisVerifiedAt: r.chassisVerifiedAt,
-          alertsOn: Object.values(r.alerts || {}).filter((a) => a.on).length,
+          alertsOn: v.documents.filter((d) => r.alerts?.[d.type]?.on !== false).length, // no saved pref = on (reminder default)
           user: {
             id: r.user.id, name: r.user.name ?? null, phone: r.user.phone ?? null, baseCity: r.user.baseCity ?? null,
             avatarUrl: await presign(r.user.profilePicUrl),

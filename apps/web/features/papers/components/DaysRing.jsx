@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { ringLabel, TONE } from '../lib/papersView'
 
 const NO_DATE = '—'
+const LEFT_UNITS = new Set(['day', 'days', 'months', 'years']) // '7 din baaki'; today/expired read whole
 
 /** Circle = days left (big number + unit); the date itself lives in the card's expiry chip. */
 export function DaysRing({ daysLeft, tone, known }) {
@@ -17,7 +18,7 @@ export function DaysRing({ daysLeft, tone, known }) {
       </svg>
       <b className="relative text-center text-[17px] font-extrabold leading-none tabular-nums">
         {big}
-        {unit && <small className="mt-0.5 block text-[7.5px] font-extrabold uppercase tracking-[0.05em]">{t(unit)}</small>}
+        {unit && <small className="mt-0.5 block text-[7.5px] font-extrabold uppercase leading-[1.15] tracking-[0.05em]">{t(unit)}{LEFT_UNITS.has(unit) && <span className="block">{t('left')}</span>}</small>}
       </b>
     </span>
   )

@@ -4,10 +4,10 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { VEHICLE_LOOKUP_STATUS } from '@easecab/shared'
-import { Check, ChevR, Plus, Warning } from '@/components/ui/icons'
+import { Check, ChevR, Plus } from '@/components/ui/icons'
 import { Bar, SkeletonCard } from '@/components/ui/Skeleton'
 import { useVehicles } from '../hooks/useVehicles'
-import { TONE, dueTotals, vehicleLimit } from '../lib/papersView'
+import { TONE, vehicleLimit, worstTone } from '../lib/papersView'
 import { useIsMember } from '../hooks/useIsMember'
 import { SevaGateSheet } from '@/features/seva/components/SevaGateSheet'
 import { AddVehicleSheet } from './AddVehicleSheet'
@@ -38,6 +38,14 @@ function VehicleChips({ vehicle }) {
   return <span className={`${CHIP} ${TONE[tone].chip}`}><Dot tone={tone} />{text}</span>
 }
 
+/** Per-vehicle "N pe dhyan do" in the worst tone (replaces the old all-vehicles banner, user 2026-11-30). */
+function NeedLine({ vehicle }) {
+  const t = useTranslations('seva.papers')
+  const due = vehicle.documents.filter((d) => d.tone === 'red' || d.tone === 'amber')
+  if (!due.length) return null
+  return <b className={`mt-2.5 block text-[15px] font-extrabold leading-tight ${TONE[worstTone(due)].tx}`}>{t('banner', { count: due.length })}</b>
+}
+
 function VehicleCard({ vehicle }) {
   return (
     <Link href={`/seva/papers/${vehicle.id}`} className="block rounded-[18px] border border-ec-line bg-white p-3.5 shadow-ec-card transition-transform active:scale-[0.985]">
@@ -45,22 +53,9 @@ function VehicleCard({ vehicle }) {
         <Plate regn={vehicle.regnNo} />
         <span className="text-ec-ink40"><ChevR size={20} /></span>
       </div>
-      <div className="mt-2.5 flex flex-wrap gap-1.5"><VehicleChips vehicle={vehicle} /></div>
+      <NeedLine vehicle={vehicle} />
+      <div className="mt-2 flex flex-wrap gap-1.5"><VehicleChips vehicle={vehicle} /></div>
     </Link>
-  )
-}
-
-function Banner({ totals }) {
-  const t = useTranslations('seva.papers')
-  const sub = [totals.expired && t('bannerExpired', { count: totals.expired }), totals.soon && t('bannerSoon', { count: totals.soon })].filter(Boolean).join(' · ')
-  return (
-    <div className="mb-3 flex items-center gap-3 rounded-2xl border border-l-[5px] border-ec-line border-l-ec-danger bg-white px-3.5 py-3">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ec-dangerBg text-ec-danger"><Warning size={22} /></span>
-      <div>
-        <b className="block text-[14.5px] font-extrabold text-ec-ink">{t('banner', { count: totals.due })}</b>
-        <small className="text-[12px] font-semibold text-ec-ink60">{sub}</small>
-      </div>
-    </div>
   )
 }
 
@@ -83,7 +78,6 @@ export function PapersScreen() {
   const [adding, setAdding] = useState(false)
   const [gate, setGate] = useState(false)
   const vehicles = q.data ?? []
-  const totals = dueTotals(q.data)
   const max = vehicleLimit(member)
   const full = vehicles.length >= max
   const onAdd = () => (full ? setGate(true) : setAdding(true)) // member at 5: button is disabled
@@ -91,7 +85,6 @@ export function PapersScreen() {
     <div className="flex min-h-0 flex-1 flex-col bg-ec-bg">
       <PapersHeader title={t('title')} back={SEVA_PATH} />
       <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-3.5">
-        {totals.due > 0 && <Banner totals={totals} />}
         {q.isLoading && <SkeletonCard><Bar className="h-20 w-full" /></SkeletonCard>}
         {q.isError && <p className="py-6 text-center text-[13.5px] font-semibold text-ec-danger">{t('loadError')}</p>}
         {q.data && vehicles.length === 0 && <Empty />}

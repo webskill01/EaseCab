@@ -13,7 +13,7 @@
     "soon": "Jaldi aa raha",
     "refer": "Refer & kamao",
     "fuel": "Fuel / CNG",
-    "papers": "Papers",
+    "papers": "RC Details",
     "due": "{count} baaki"
   },
   "wa": {
@@ -354,7 +354,7 @@
     }
   },
   "papers": {
-    "title": "Papers",
+    "title": "RC Details",
     "sub": "Dates seedhe sarkari Vahan record se aati hain",
     "add": "Gaadi add karo",
     "vehicles": "Aapki gaadiyan",
@@ -395,6 +395,7 @@
       "days": "{doc} {days} din"
     },
     "ring": {
+      "left": "baaki",
       "days": "din",
       "day": "din",
       "months": "mahine",
@@ -410,8 +411,8 @@
       "on": "{doc}: reminders on",
       "off": "{doc}: reminders off"
     },
-    "remindAt": "Subah 9 baje yaad dilao",
-    "days": "{count, plural, =0 {Usi din} one {# din} other {# din}}",
+    "remindAt": "Aapko kitne din pehle notification chahiye?",
+    "days": "{count, plural, =0 {Usi din} one {# din pehle} other {# din pehle}}",
     "renew": {
       "ins": "Insurance compare karo aur renew karo",
       "fit": "Fitness test book karo (Vahan)",
