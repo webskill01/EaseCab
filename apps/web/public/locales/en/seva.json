@@ -12,7 +12,9 @@
     "new": "New",
     "soon": "Coming soon",
     "refer": "Refer & Earn",
-    "fuel": "Fuel / CNG"
+    "fuel": "Fuel / CNG",
+    "papers": "Papers",
+    "due": "{count} DUE"
   },
   "wa": {
     "title": "Our WhatsApp Group",
@@ -349,6 +351,105 @@
       "hint": "Pick a city to see its pumps.",
       "count": "{count, plural, =0 {No {fuel} pumps in {city}} one {1 {fuel} pump in {city}} other {# {fuel} pumps in {city}}}",
       "empty": "No pumps found in this city yet."
+    }
+  },
+  "papers": {
+    "title": "Papers",
+    "sub": "Dates come straight from the govt Vahan record",
+    "add": "Add vehicle",
+    "vehicles": "Your vehicles",
+    "emptyTitle": "No vehicles yet",
+    "empty": "Add your cab to see when insurance, fitness, PUC, tax and permit run out.",
+    "banner": "{count, plural, one {# paper needs} other {# papers need}} action",
+    "bannerExpired": "{count} expired",
+    "bannerSoon": "{count} due within 30 days",
+    "needs": "Needs action",
+    "valid": "Valid",
+    "allValid": "All papers valid",
+    "needCount": "{count} need action",
+    "validOf": "{ok} of {total} valid",
+    "updated": "Updated {when}",
+    "checking": "Checking the govt site",
+    "fetching": "Fetching papers",
+    "noDates": "No dates yet",
+    "refresh": "Refresh",
+    "refreshQueued": "Checking the govt site. New dates show here soon.",
+    "refreshLimited": "You can refresh once an hour",
+    "portalBusy": "Govt portal not showing it right now. We'll keep trying and tell you.",
+    "loadError": "Couldn't load your papers. Try again.",
+    "error": "Something went wrong. Try again.",
+    "menu": "More",
+    "remove": "Remove vehicle",
+    "removeTitle": "Remove this vehicle?",
+    "removeConfirm": "Its paper dates and reminders will be deleted.",
+    "doc": {
+      "ins": "Insurance",
+      "fit": "Fitness",
+      "puc": "PUC",
+      "tax": "Road tax",
+      "pmt": "Permit"
+    },
+    "chip": {
+      "expired": "{doc} expired",
+      "days": "{doc} {days}d"
+    },
+    "ring": {
+      "days": "days",
+      "day": "day",
+      "months": "months",
+      "years": "years",
+      "today": "today",
+      "expired": "expired"
+    },
+    "expires": "Expires",
+    "expired": "Expired",
+    "noDate": "Date not available yet",
+    "bell": {
+      "label": "Reminders for {doc}",
+      "on": "{doc}: reminders on",
+      "off": "{doc}: reminders off"
+    },
+    "remindAt": "Remind me at 9 AM",
+    "days": "{count, plural, =0 {On the day} one {# day} other {# days}}",
+    "renew": {
+      "ins": "Compare & renew insurance",
+      "fit": "Book fitness test (Vahan)",
+      "puc": "Find a PUC centre",
+      "tax": "Pay road tax (Vahan)",
+      "pmt": "Renew permit (Online Permit)"
+    },
+    "source": "From Vahan. Checked {when}",
+    "addSheet": {
+      "title": "Add your vehicle",
+      "sub": "We'll fetch insurance, fitness, PUC, tax and permit dates from the govt record.",
+      "plate": "Vehicle number",
+      "platePlaceholder": "PB 10 AB 1234",
+      "chassis": "Last 5 of chassis number",
+      "chassisPlaceholder": "12345",
+      "chassisHint": "It's printed on your RC as \"Chassis No.\" We use it to check the vehicle is yours.",
+      "submit": "Get my papers",
+      "free": "Free, no payment needed",
+      "workingTitle": "Getting papers for {plate}",
+      "workingSub": "Reading the govt record. You can close this, we'll keep going.",
+      "stepChassis": "Checking chassis",
+      "stepFetch": "Fetching papers from govt site",
+      "done": "Done",
+      "slow": "This can take up to 2 minutes",
+      "error": {
+        "mismatch": "Chassis number does not match this vehicle",
+        "limit": "You can save up to 5 vehicles.",
+        "rate": "Too many tries today. Try again tomorrow.",
+        "down": "Govt portal is busy right now. Try again in a few minutes.",
+        "generic": "Couldn't add the vehicle. Try again."
+      }
+    },
+    "countFree": "{count} of {max} free vehicles saved",
+    "countMember": "{count} of {max} vehicles saved",
+    "membersOnly": "Members only",
+    "gate": {
+      "addTitle": "Add more vehicles with membership",
+      "removeTitle": "Remove vehicles with membership",
+      "body": "Free accounts can save 2 vehicles. Members can save up to 5 and remove any of them."
     }
   }
 }

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  LayoutDashboard, BarChart3, TrendingUp, BadgeCheck, Flag, UserX, Users, MapPin, Route, Filter, MessagesSquare, Link2, X, HandCoins, Gift, HeartHandshake, Smartphone, Landmark, RefreshCw, Fuel,
+  LayoutDashboard, BarChart3, TrendingUp, BadgeCheck, Flag, UserX, Users, MapPin, Route, Filter, MessagesSquare, Link2, X, HandCoins, Gift, HeartHandshake, Smartphone, Landmark, RefreshCw, Fuel, Car,
 } from 'lucide-react'
 import { useStats } from '@/features/dashboard/hooks/useStats'
 import { cn } from '@/lib/utils'
@@ -31,6 +31,7 @@ const NAV = [
     { href: '/founder-payments', label: 'Founder Payments', icon: HandCoins },
     { href: '/free-members', label: 'Free Members', icon: HeartHandshake },
     { href: '/referrals', label: 'Referrals', icon: Gift },
+    { href: '/vehicles', label: 'Vehicles', icon: Car },
     { href: '/bot-filters', label: 'Bot Filters', icon: Filter },
     { href: '/wa-groups', label: 'WhatsApp Groups', icon: MessagesSquare },
     { href: '/wa-invites', label: 'Group Links', icon: Link2 },

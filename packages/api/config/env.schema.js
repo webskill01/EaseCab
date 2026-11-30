@@ -162,6 +162,11 @@ const serverEnvSchema = envSchema.extend({
       const phones = v.split(',').map((x) => x.replace(/\D/g, '').slice(-10)).filter((x) => x.length === 10);
       return { all: false, phones: phones.map((x) => `+91${x}`) };
     }),
+  // Phase 32 — vehicle papers lookup nodes (botuser VPS). Comma-separated base URLs; root never looks up itself.
+  LOOKUP_NODES: z.string().default('').transform((s) => s.split(',').map((x) => x.trim()).filter(Boolean)).pipe(z.array(z.string().url())),
+  LOOKUP_SECRET: z.string().min(32).optional(),
+  // Default true so boxes without lookup nodes boot unchanged; false requires nodes + secret.
+  VEHICLE_LOOKUP_STUB: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
   FLEET_PEERS: z
     .string()
     .default('[]')
@@ -231,6 +236,9 @@ function parseServerEnv(raw) {
   }
   if (Boolean(d.OTP_TEST_PHONE) !== Boolean(d.OTP_TEST_CODE)) {
     return { success: false, errors: ['OTP_TEST_PHONE/OTP_TEST_CODE: set both or neither'] };
+  }
+  if (!d.VEHICLE_LOOKUP_STUB && (d.LOOKUP_NODES.length === 0 || !d.LOOKUP_SECRET)) {
+    return { success: false, errors: ['LOOKUP_NODES/LOOKUP_SECRET: required when VEHICLE_LOOKUP_STUB=false'] };
   }
   return { success: true, data: Object.freeze(d) };
 }

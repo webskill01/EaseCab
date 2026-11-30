@@ -431,6 +431,7 @@ model User {
   borderTaxRequests       BorderTaxRequest[]
   fuelStationsAdded       FuelStation[]
   fuelReports             FuelStationReport[]
+  vehicles                UserVehicle[]
   complimentary           ComplimentaryMember?
   notifyGeoCity           City?                    @relation("UserGeoAlertCity", fields: [notifyGeoCityId], references: [id], onDelete: SetNull)
 
@@ -863,4 +864,72 @@ model FuelStationReport {
   @@index([resolvedAt, createdAt])
   @@index([userId])
   @@map("fuel_station_reports")
+}
+
+/// Phase 32 — one row per registration number, shared by every driver who saved it.
+model Vehicle {
+  id           String    @id @default(uuid()) @db.Uuid
+  regnNo       String    @unique @map("regn_no")
+  regnDate     DateTime? @map("regn_date") @db.Date
+  category     String? // Checkpost vchCatg (LPV, LGV…), shown in admin
+  lookupStatus String    @default("pending") @map("lookup_status") // VEHICLE_LOOKUP_STATUS
+  lookupFails  Int       @default(0) @map("lookup_fails")
+  lastLookupAt DateTime? @map("last_lookup_at") @db.Timestamptz(6)
+  nextLookupAt DateTime? @map("next_lookup_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  documents VehicleDocument[]
+  owners    UserVehicle[]
+
+  @@index([nextLookupAt])
+  @@index([lookupStatus])
+  @@map("vehicles")
+}
+
+model VehicleDocument {
+  id        String    @id @default(uuid()) @db.Uuid
+  vehicleId String    @map("vehicle_id") @db.Uuid
+  type      String // VEHICLE_DOC
+  validUpto DateTime? @map("valid_upto") @db.Date
+  source    String // VEHICLE_DOC_SOURCE
+  fetchedAt DateTime  @map("fetched_at") @db.Timestamptz(6)
+
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@unique([vehicleId, type])
+  @@index([validUpto])
+  @@map("vehicle_documents")
+}
+
+/// A driver's saved vehicle. alerts = { [docType]: { on: boolean, days: number[] } }; missing key = default (on, all days).
+model UserVehicle {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  vehicleId         String    @map("vehicle_id") @db.Uuid
+  alerts            Json      @default("{}")
+  chassisVerifiedAt DateTime  @map("chassis_verified_at") @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vehicle   Vehicle               @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  remindersSent VehicleReminderSent[]
+
+  @@unique([userId, vehicleId])
+  @@index([vehicleId])
+  @@map("user_vehicles")
+}
+
+model VehicleReminderSent {
+  id            String   @id @default(uuid()) @db.Uuid
+  userVehicleId String   @map("user_vehicle_id") @db.Uuid
+  docType       String   @map("doc_type")
+  validUpto     DateTime @map("valid_upto") @db.Date
+  day           Int
+  sentAt        DateTime @default(now()) @map("sent_at") @db.Timestamptz(6)
+
+  userVehicle UserVehicle @relation(fields: [userVehicleId], references: [id], onDelete: Cascade)
+
+  @@unique([userVehicleId, docType, validUpto, day])
+  @@index([sentAt])
+  @@map("vehicle_reminders_sent")
 }

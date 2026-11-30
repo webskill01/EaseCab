@@ -11,8 +11,10 @@
     "waGroup": "WhatsApp Group",
     "new": "New",
     "soon": "Jaldi aa raha",
-    "refer": "Refer karo, kamao",
-    "fuel": "Fuel / CNG"
+    "refer": "Refer & kamao",
+    "fuel": "Fuel / CNG",
+    "papers": "Papers",
+    "due": "{count} baaki"
   },
   "wa": {
     "title": "Humara WhatsApp Group",
@@ -349,6 +351,105 @@
       "hint": "Shehar chunein — uske pump dikhenge.",
       "count": "{count, plural, =0 {{city} mein koi {fuel} pump nahi} one {{city} mein 1 {fuel} pump} other {{city} mein # {fuel} pumps}}",
       "empty": "Is shehar mein abhi koi pump nahi mila."
+    }
+  },
+  "papers": {
+    "title": "Papers",
+    "sub": "Dates seedhe sarkari Vahan record se aati hain",
+    "add": "Gaadi add karo",
+    "vehicles": "Aapki gaadiyan",
+    "emptyTitle": "Abhi koi gaadi nahi",
+    "empty": "Apni cab add karo aur dekho insurance, fitness, PUC, tax aur permit kab khatam honge.",
+    "banner": "{count, plural, one {# paper pe} other {# papers pe}} dhyan dena hai",
+    "bannerExpired": "{count} khatam ho chuke",
+    "bannerSoon": "{count} agle 30 din mein khatam",
+    "needs": "Dhyan do",
+    "valid": "Valid",
+    "allValid": "Saare papers valid hain",
+    "needCount": "{count} pe dhyan do",
+    "validOf": "{total} mein se {ok} valid",
+    "updated": "Updated {when}",
+    "checking": "Sarkari site check ho rahi hai",
+    "fetching": "Papers la rahe hain",
+    "noDates": "Abhi dates nahi mili",
+    "refresh": "Refresh",
+    "refreshQueued": "Sarkari site check ho rahi hai. Nayi dates jaldi yahan dikhengi.",
+    "refreshLimited": "Ghante mein ek baar hi refresh kar sakte ho",
+    "portalBusy": "Sarkari portal abhi nahi dikha raha. Hum try karte rahenge aur aapko batayenge.",
+    "loadError": "Aapke papers load nahi hue. Phir try karo.",
+    "error": "Kuch gadbad ho gayi. Phir try karo.",
+    "menu": "Aur",
+    "remove": "Gaadi hatao",
+    "removeTitle": "Yeh gaadi hatani hai?",
+    "removeConfirm": "Iske papers ki dates aur reminders hat jayenge.",
+    "doc": {
+      "ins": "Insurance",
+      "fit": "Fitness",
+      "puc": "PUC",
+      "tax": "Road tax",
+      "pmt": "Permit"
+    },
+    "chip": {
+      "expired": "{doc} khatam",
+      "days": "{doc} {days} din"
+    },
+    "ring": {
+      "days": "din",
+      "day": "din",
+      "months": "mahine",
+      "years": "saal",
+      "today": "aaj",
+      "expired": "khatam"
+    },
+    "expires": "Khatam hoga",
+    "expired": "Khatam hua",
+    "noDate": "Date abhi available nahi",
+    "bell": {
+      "label": "{doc} ke reminders",
+      "on": "{doc}: reminders on",
+      "off": "{doc}: reminders off"
+    },
+    "remindAt": "Subah 9 baje yaad dilao",
+    "days": "{count, plural, =0 {Usi din} one {# din} other {# din}}",
+    "renew": {
+      "ins": "Insurance compare karo aur renew karo",
+      "fit": "Fitness test book karo (Vahan)",
+      "puc": "PUC centre dhoondo",
+      "tax": "Road tax bharo (Vahan)",
+      "pmt": "Permit renew karo (Online Permit)"
+    },
+    "source": "Vahan se. Checked {when}",
+    "addSheet": {
+      "title": "Apni gaadi add karo",
+      "sub": "Hum sarkari record se insurance, fitness, PUC, tax aur permit ki dates layenge.",
+      "plate": "Gaadi number",
+      "platePlaceholder": "PB 10 AB 1234",
+      "chassis": "Chassis number ke last 5",
+      "chassisPlaceholder": "12345",
+      "chassisHint": "Yeh aapki RC pe \"Chassis No.\" likha hota hai. Isse hum check karte hain ki gaadi aapki hai.",
+      "submit": "Mere papers lao",
+      "free": "Free, koi payment nahi",
+      "workingTitle": "{plate} ke papers la rahe hain",
+      "workingSub": "Sarkari record padh rahe hain. Aap ise band kar sakte ho, hum kaam chalu rakhenge.",
+      "stepChassis": "Chassis check ho raha hai",
+      "stepFetch": "Sarkari site se papers la rahe hain",
+      "done": "Ho gaya",
+      "slow": "Ismein 2 minute tak lag sakte hain",
+      "error": {
+        "mismatch": "Chassis number is gaadi se match nahi karta",
+        "limit": "Aap zyada se zyada 5 gaadiyan save kar sakte ho.",
+        "rate": "Aaj bahut baar try ho gaya. Kal phir try karo.",
+        "down": "Sarkari portal abhi busy hai. Kuch minute baad try karo.",
+        "generic": "Gaadi add nahi hui. Phir try karo."
+      }
+    },
+    "countFree": "{max} mein se {count} free gaadiyan save",
+    "countMember": "{max} mein se {count} gaadiyan save",
+    "membersOnly": "Sirf members ke liye",
+    "gate": {
+      "addTitle": "Membership lo, aur gaadiyan add karo",
+      "removeTitle": "Membership lo, gaadiyan hatao",
+      "body": "Free account mein 2 gaadiyan save hoti hain. Members 5 tak save kar sakte hain aur koi bhi hata sakte hain."
     }
   }
 }

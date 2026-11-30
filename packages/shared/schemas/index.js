@@ -24,4 +24,5 @@ module.exports = {
   ...require('./borderTax.schema'),
   ...require('./groupMode.schema'),
   ...require('./fuel.schema'),
+  ...require('./vehicles.schema'),
 };

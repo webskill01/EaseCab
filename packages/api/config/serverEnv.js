@@ -38,7 +38,8 @@ if (!result.success) {
  *   CASHFREE_RETURN_URL: string, CASHFREE_STUB: boolean,
  *   SUREPASS_TOKEN: string, SUREPASS_BASE_URL: string, SUREPASS_STUB: boolean,
  *   R2_ACCOUNT_ID: string, R2_ACCESS_KEY_ID: string, R2_SECRET_ACCESS_KEY: string,
- *   R2_BUCKET: string, R2_PUBLIC_BASE_URL: string, R2_STUB: boolean
+ *   R2_BUCKET: string, R2_PUBLIC_BASE_URL: string, R2_STUB: boolean,
+ *   LOOKUP_NODES: string[], LOOKUP_SECRET?: string, VEHICLE_LOOKUP_STUB: boolean
  * }>}
  */
 const serverEnv = result.data;

@@ -68,6 +68,7 @@ module.exports = {
           warnBg: '#FFFBEB',
           danger: '#EF4444',
           dangerBg: '#FEF2F2',
+          dangerTx: '#B91C1C', // red text on dangerBg (papers urgency chips)
           wa: '#25D366',
           waDeep: '#1FA855',
           amberTx: '#B45309', // trial-banner subtitle (DESIGN-SYSTEM §1)

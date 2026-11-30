@@ -1,7 +1,8 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { Road, Whatsapp, Gift, GasStation } from '@/components/ui/icons'
+import { Road, Whatsapp, Gift, GasStation, CalendarCheck } from '@/components/ui/icons'
+import { useDueCount } from '@/features/papers/hooks/useVehicles'
 import { WaGroupSheet } from './WaGroupSheet'
 import { SevaGateSheet } from './SevaGateSheet'
 import { useSevaActions } from '../hooks/useSevaActions'
@@ -10,10 +11,11 @@ import { useSevaActions } from '../hooks/useSevaActions'
 const ACTIONS = Object.freeze([
   ['borderTax', Road, 'openBorderTax', 'from-ec-blue to-ec-blueInk', 'free'],
   ['fuel', GasStation, 'openFuel', 'from-[#F59E0B] to-[#EA580C]', 'new'],
+  ['papers', CalendarCheck, 'openPapers', 'from-[#0EA5E9] to-[#0369A1]', 'new'],
   ['waGroup', Whatsapp, 'openWaGroup', 'from-ec-wa to-[#128C7E]', null],
   ['refer', Gift, 'openRefer', 'from-[#8B5CF6] to-[#6D28D9]', null],
 ])
-const BADGE_TONE = Object.freeze({ new: 'bg-ec-warning text-white', free: 'bg-ec-successBg text-ec-successTx' })
+const BADGE_TONE = Object.freeze({ new: 'bg-ec-warning text-white', free: 'bg-ec-successBg text-ec-successTx', due: 'bg-ec-danger text-white' })
 
 /** Launcher-style action: coloured icon tile with an optional corner tag, 2-line label under it. */
 function Action({ onClick, Icon, label, tone, badge, badgeKey }) {
@@ -33,19 +35,23 @@ function Action({ onClick, Icon, label, tone, badge, badgeKey }) {
 
 /**
  * Feed's Seva row (between the filter row and the Rides tabs): a "Seva" heading over all
- * four live services in one 4-column grid, so every one is on screen without swiping.
+ * five live services in one 5-column grid, so every one is on screen without swiping.
+ * Papers swaps its NEW tag for a red "N DUE" when papers need action.
  * The same services are tiles on the Seva tab.
  */
 export function SevaStrip() {
   const t = useTranslations('seva')
   const seva = useSevaActions()
+  const due = useDueCount()
   return (
     <div className="bg-ec-bg px-4 pt-1.5">
       <h2 className="text-[13px] font-extrabold tracking-tight text-ec-ink">{t('title')}</h2>
-      <div className="mt-1.5 grid grid-cols-4 gap-1.5">
-        {ACTIONS.map(([key, Icon, action, tone, badgeKey]) => (
-          <Action key={key} onClick={seva[action]} Icon={Icon} label={t(`tiles.${key}`)} tone={tone} badgeKey={badgeKey} badge={badgeKey ? t(`tiles.${badgeKey}`) : null} />
-        ))}
+      <div className="mt-1.5 grid grid-cols-5 gap-1">
+        {ACTIONS.map(([key, Icon, action, tone, tag]) => {
+          const badgeKey = key === 'papers' && due > 0 ? 'due' : tag
+          const badge = badgeKey === 'due' ? t('tiles.due', { count: due }) : badgeKey ? t(`tiles.${badgeKey}`) : null
+          return <Action key={key} onClick={seva[action]} Icon={Icon} label={t(`tiles.${key}`)} tone={tone} badgeKey={badgeKey} badge={badge} />
+        })}
       </div>
       {seva.sheet === 'wa' && <WaGroupSheet onClose={seva.close} />}
       {seva.sheet === 'gate' && <SevaGateSheet onClose={seva.close} />}

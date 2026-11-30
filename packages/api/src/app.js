@@ -35,7 +35,7 @@ const { createPostedRidesRouter } = require('./features/posted-rides/postedRides
 const { createGroupModeRepository } = require('./features/groupMode/groupMode.repository');
 const { createGroupModeService } = require('./features/groupMode/groupMode.service');
 const { createGroupModeRouter } = require('./features/groupMode/groupMode.route');
-const { createCityResolver } = require('@easecab/shared');
+const { createCityResolver, redisKey } = require('@easecab/shared');
 const { createMeRepository } = require('./features/me/me.repository');
 const { createMeService } = require('./features/me/me.service');
 const { createMeRouter } = require('./features/me/me.route');
@@ -57,6 +57,13 @@ const { createBorderTaxRouter } = require('./features/borderTax/borderTax.route'
 const { createPushRepository } = require('./features/push/push.repository');
 const { createPushService } = require('./features/push/push.service');
 const { createRenewalReminderService } = require('./features/push/renewalReminder.service');
+const { createVehiclesRepository } = require('./features/vehicles/vehicles.repository');
+const { createVehiclesService } = require('./features/vehicles/vehicles.service');
+const { createVehiclesRouter } = require('./features/vehicles/vehicles.route');
+const { createLookupClient } = require('./features/vehicles/lookupClient');
+const { createVehicleLookupPump } = require('./features/vehicles/vehicleLookupPump');
+const { createVehicleReminderService, notifyPapersReady } = require('./features/vehicles/vehicleReminder.service');
+const { fixedWindowIncr } = require('./lib/rateLimit');
 const { createPushRouter } = require('./features/push/push.route');
 const { createPushDispatcher } = require('./features/push/pushDispatcher');
 const { createUploadsService } = require('./features/uploads/uploads.service');
@@ -123,6 +130,9 @@ const { createReferralsRouter } = require('./features/referrals/referrals.route'
 const { createAdminReferralsRepository } = require('./features/admin/adminReferrals.repository');
 const { createAdminReferralsService } = require('./features/admin/adminReferrals.service');
 const { createAdminReferralsRouter } = require('./features/admin/adminReferrals.route');
+const { createAdminVehiclesRepository } = require('./features/admin/adminVehicles.repository');
+const { createAdminVehiclesService } = require('./features/admin/adminVehicles.service');
+const { createAdminVehiclesRouter } = require('./features/admin/adminVehicles.route');
 
 /**
  * Assemble the Express application — pure wiring, no `listen` (server.js owns the
@@ -294,6 +304,8 @@ function buildApp({ prisma, redis, logger, config, identity, smsOtp = null, test
     // Referrals (Phase 22) — read-only list + totals + rollout state.
     const adminReferralsService = createAdminReferralsService({ repo: createAdminReferralsRepository({ prisma }), access: config.referrals, r2: uploads });
     v1.use('/admin/referrals', createAdminReferralsRouter({ service: adminReferralsService, requireAdmin }));
+    const adminVehiclesService = createAdminVehiclesService({ repo: createAdminVehiclesRepository({ prisma }), r2: uploads });
+    v1.use('/admin/vehicles', createAdminVehiclesRouter({ service: adminVehiclesService, requireAdmin }));
 
     // Verifications queue (Step 24b) — submitted DL/RC review + manual driver badge.
     // `uploads` is the optional R2 client (presignGet for private KYC images); when
@@ -476,6 +488,20 @@ function buildApp({ prisma, redis, logger, config, identity, smsOtp = null, test
   }
   // Renewal reminder push (Phase 21.3) — server.js runs the sweep on an interval.
   if (pushSender) app.locals.renewalReminder = createRenewalReminderService({ repo: pushRepo, pushSender });
+
+  // Vehicle papers (Phase 32): lookups run on the botuser node(s); root only queues + stores.
+  // Absent config.vehicleLookup (test harnesses) → stub client.
+  const vehiclesRepo = createVehiclesRepository(prisma);
+  const lookupClient = createLookupClient({ nodes: config.vehicleLookup?.nodes, secret: config.vehicleLookup?.secret, stub: config.vehicleLookup?.stub ?? true });
+  const isMember = async (userId) => (await subscriptionService.getStatus(userId)).isActive;
+  const incr = (parts, windowSec) => fixedWindowIncr(redis, redisKey('rl', ...parts), windowSec);
+  const vehiclesService = createVehiclesService({ repo: vehiclesRepo, lookup: lookupClient, isMember, incr });
+  v1.use('/vehicles', createVehiclesRouter({ service: vehiclesService, requireAuth }));
+  app.locals.vehicleLookupPump = createVehicleLookupPump({
+    repo: vehiclesRepo, lookup: lookupClient, service: vehiclesService, logger,
+    notifyFound: (userIds, regnNo) => (pushSender ? notifyPapersReady({ userIds, regnNo, pushRepo, pushSender }) : Promise.resolve()),
+  });
+  if (pushSender) app.locals.vehicleReminder = createVehicleReminderService({ repo: vehiclesRepo, pushRepo, pushSender, isMember, logger });
 
   app.use('/api/v1', v1);
 

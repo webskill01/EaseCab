@@ -1,0 +1,43 @@
+'use strict';
+const { test } = require('node:test');
+const assert = require('node:assert');
+const request = require('supertest');
+const { buildLookupApp } = require('../app');
+
+const SECRET = 's'.repeat(32);
+const deps = (over = {}) => ({
+  secret: SECRET,
+  gapMs: 0,
+  checkpost: { lookup: async () => ({ status: 'ok', dates: { ins: '2026-12-28' }, regnDate: '2022-05-31' }) },
+  chassis: { check: async () => ({ match: true, taxUpto: null, fitUpto: null, regnDate: '2022-05-31' }) },
+  ...over,
+});
+
+test('rejects missing / wrong secret', async () => {
+  const app = buildLookupApp(deps());
+  await request(app).post('/checkpost').send({ regnNo: 'PB01C9079' }).expect(401);
+  await request(app).post('/checkpost').set('x-lookup-secret', 'nope').send({ regnNo: 'PB01C9079' }).expect(401);
+});
+
+test('checkpost returns dates', async () => {
+  const res = await request(buildLookupApp(deps())).post('/checkpost').set('x-lookup-secret', SECRET).send({ regnNo: 'PB01C9079' }).expect(200);
+  assert.strictEqual(res.body.dates.ins, '2026-12-28');
+});
+
+test('validates body', async () => {
+  await request(buildLookupApp(deps())).post('/chassis').set('x-lookup-secret', SECRET).send({ regnNo: 'PB01C9079', chassis5: '1' }).expect(400);
+});
+
+test('checkpost calls are serialised (never two at once)', async () => {
+  let live = 0; let peak = 0;
+  const checkpost = { lookup: async () => { live += 1; peak = Math.max(peak, live); await new Promise((r) => setTimeout(r, 20)); live -= 1; return { status: 'ok', dates: {} }; } };
+  const app = buildLookupApp(deps({ checkpost }));
+  await Promise.all([1, 2, 3].map(() => request(app).post('/checkpost').set('x-lookup-secret', SECRET).send({ regnNo: 'PB01C9079' })));
+  assert.strictEqual(peak, 1);
+});
+
+test('portal throw → 502 with no detail', async () => {
+  const chassis = { check: async () => { throw new Error('vahan: no redirect'); } };
+  const res = await request(buildLookupApp(deps({ chassis }))).post('/chassis').set('x-lookup-secret', SECRET).send({ regnNo: 'PB01C9079', chassis5: '20897' }).expect(502);
+  assert.deepStrictEqual(res.body, { error: 'portal_error' });
+});

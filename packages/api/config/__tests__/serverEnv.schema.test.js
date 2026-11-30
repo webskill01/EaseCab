@@ -191,6 +191,19 @@ test('OTP_PROVIDER defaults to firebase; twofactor requires TWOFACTOR_API_KEY', 
   assert.equal(parseServerEnv({ ...BASE, OTP_PROVIDER: 'twofactor', TWOFACTOR_API_KEY: 'k'.repeat(36) }).success, true);
 });
 
+test('VEHICLE_LOOKUP_STUB defaults true; false requires LOOKUP_NODES + LOOKUP_SECRET', () => {
+  const ok = parseServerEnv({ ...BASE });
+  assert.equal(ok.success, true);
+  assert.equal(ok.data.VEHICLE_LOOKUP_STUB, true);
+  assert.deepEqual(ok.data.LOOKUP_NODES, []);
+  const off = parseServerEnv({ ...BASE, VEHICLE_LOOKUP_STUB: 'false' });
+  assert.equal(off.success, false);
+  assert.match(off.errors.join(), /LOOKUP_NODES/);
+  const live = { ...BASE, VEHICLE_LOOKUP_STUB: 'false', LOOKUP_NODES: 'http://a:4100, http://b:4100', LOOKUP_SECRET: 's'.repeat(32) };
+  assert.deepEqual(parseServerEnv(live).data.LOOKUP_NODES, ['http://a:4100', 'http://b:4100']);
+  assert.equal(parseServerEnv({ ...live, LOOKUP_SECRET: undefined }).success, false);
+});
+
 test('OTP_TEST_PHONE and OTP_TEST_CODE must be set together', () => {
   const half = parseServerEnv({ ...BASE, OTP_TEST_PHONE: '+919876543210' });
   assert.equal(half.success, false);

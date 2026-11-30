@@ -1,0 +1,53 @@
+'use strict';
+
+const { CHECKPOST_DOC_FIELD, VEHICLE_LOOKUP, LOOKUP_RESULT, epochToIsoDate } = require('@easecab/shared');
+const { encrypt, decrypt, REQ_KEY, RES_KEY } = require('./checkpostCipher');
+
+const BASE = 'https://services.parivahan.gov.in/checkpostReport/reportServiceApi/';
+const HEADERS = Object.freeze({
+  'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+  'content-type': 'application/json',
+  accept: 'application/json, text/plain, */*',
+  origin: 'https://services.parivahan.gov.in',
+  referer: 'https://services.parivahan.gov.in/checkpostv4/',
+});
+
+const CATEGORY_RE = /^[A-Z0-9]{1,10}$/;
+
+/** VahanDtls record → { dates, regnDate, category }. Only dates + vehicle category leave this function (no owner/mobile/chassis). */
+function toDates(rec) {
+  const dates = {};
+  for (const [doc, field] of Object.entries(CHECKPOST_DOC_FIELD)) dates[doc] = epochToIsoDate(rec[field]);
+  const category = CATEGORY_RE.test(rec.vchCatg) ? rec.vchCatg : null;
+  return { dates, regnDate: epochToIsoDate(rec.regnDt), category };
+}
+
+/**
+ * Checkpost "Get Details from Vahan" over HTTP + project OCR.
+ * @param {{ fetch?: typeof fetch, readCaptcha: (dataUrl: string, len: number) => Promise<string> }} deps
+ */
+function createCheckpost({ fetch = globalThis.fetch, readCaptcha }) {
+  async function post(path, body) {
+    const r = await fetch(BASE + path, { method: 'POST', headers: HEADERS, body: encrypt(body, REQ_KEY), signal: AbortSignal.timeout(20000) });
+    try { return decrypt(await r.text(), RES_KEY); } catch { return null; }
+  }
+
+  /** @returns {Promise<{ status: string, dates?: object, regnDate?: string|null }>} */
+  async function lookup(regnNo) {
+    for (let tryNo = 1; tryNo <= VEHICLE_LOOKUP.CAPTCHA_TRIES; tryNo += 1) {
+      const g = await post('report/gencode', { regnNo });
+      if (!g?.imageData) return { status: LOOKUP_RESULT.BLOCKED };
+      const img = g.imageData.startsWith('data:') ? g.imageData : `data:image/png;base64,${g.imageData}`;
+      const code = await readCaptcha(img, VEHICLE_LOOKUP.CAPTCHA_LEN);
+      if (code.length !== VEHICLE_LOOKUP.CAPTCHA_LEN) continue; // short read → fresh captcha, no submit
+      const v = await post('rpt/VahanDtls', { regnNo, stateCd: VEHICLE_LOOKUP.CHECKPOST_STATE, urlInsurance: '', token: code });
+      if (v?.status === 'Success') return { status: LOOKUP_RESULT.OK, ...toDates(v) };
+      if (/not\s*found|no\s*record/i.test(v?.message || '')) return { status: LOOKUP_RESULT.NOT_FOUND };
+    }
+    return { status: LOOKUP_RESULT.CAPTCHA_FAILED };
+  }
+
+  return { lookup };
+}
+
+module.exports = { createCheckpost, toDates };

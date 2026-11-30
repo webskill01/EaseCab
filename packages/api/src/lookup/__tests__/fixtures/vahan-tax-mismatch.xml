@@ -1,0 +1,1093 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<partial-response id="j_id1"><changes><update id="javax.faces.ViewRoot"><![CDATA[<html xmlns="http://www.w3.org/1999/xhtml"><head id="j_idt2"><link type="text/css" rel="stylesheet" href="/vahanservice/vahan/javax.faces.resource/theme.css?ln=primefaces-parivahan&amp;v=13.0.4&amp;e=13.0.4" /><link type="text/css" rel="stylesheet" href="/vahanservice/vahan/javax.faces.resource/primeicons/primeicons.css?ln=primefaces&amp;v=13.0.4&amp;e=13.0.4" /><script type="text/javascript" src="/vahanservice/vahan/javax.faces.resource/jquery/jquery.js?ln=primefaces&amp;v=13.0.4&amp;e=13.0.4"></script><script type="text/javascript" src="/vahanservice/vahan/javax.faces.resource/jquery/jquery-plugins.js?ln=primefaces&amp;v=13.0.4&amp;e=13.0.4"></script><script type="text/javascript" src="/vahanservice/vahan/javax.faces.resource/core.js?ln=primefaces&amp;v=13.0.4&amp;e=13.0.4"></script><script type="text/javascript" src="/vahanservice/vahan/javax.faces.resource/components.js?ln=primefaces&amp;v=13.0.4&amp;e=13.0.4"></script><script type="text/javascript" src="/vahanservice/vahan/javax.faces.resource/jsf.js?ln=javax.faces"></script><link type="text/css" rel="stylesheet" href="/vahanservice/vahan/javax.faces.resource/components.css?ln=primefaces&amp;v=13.0.4&amp;e=13.0.4" /><script type="text/javascript" src="/vahanservice/vahan/javax.faces.resource/touch/touchswipe.js?ln=primefaces&amp;v=13.0.4&amp;e=13.0.4"></script><script type="text/javascript" src="/vahanservice/vahan/javax.faces.resource/inputmask/inputmask.js?ln=primefaces&amp;v=13.0.4&amp;e=13.0.4"></script><link type="text/css" rel="stylesheet" href="/vahanservice/vahan/javax.faces.resource/calendar/calendar.css?ln=primefaces&amp;v=13.0.4&amp;e=13.0.4" /><script type="text/javascript" src="/vahanservice/vahan/javax.faces.resource/calendar/calendar.js?ln=primefaces&amp;v=13.0.4&amp;e=13.0.4"></script><script type="text/javascript" src="/vahanservice/vahan/javax.faces.resource/keyfilter/keyfilter.js?ln=primefaces&amp;v=13.0.4&amp;e=13.0.4"></script><script type="text/javascript" src="/vahanservice/vahan/javax.faces.resource/idlemonitor/idlemonitor.js?ln=primefaces&amp;v=13.0.4&amp;e=13.0.4"></script><link type="text/css" rel="stylesheet" href="/vahanservice/vahan/javax.faces.resource/grid-css.css?ln=css" /><link type="text/css" rel="stylesheet" href="/vahanservice/vahan/javax.faces.resource/layout.min.css?ln=css" /><link type="text/css" rel="stylesheet" href="/vahanservice/vahan/javax.faces.resource/responsive.css?ln=css" /><script type="text/javascript">if(window.PrimeFaces){PrimeFaces.settings.locale='en';PrimeFaces.settings.viewId='/ui/eapplication/form_eApplicatonHome.xhtml';PrimeFaces.settings.contextPath='/vahanservice';PrimeFaces.settings.cookiesSecure=false;}</script>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+		<meta content="text/html; charset=UTF-8" http-equiv="Content-Type" />
+		<title>VAHAN 4.0 (Citizen Services)~onlineapp02~150~8001
+		</title>
+		<link rel="shortcut icon" type="image/x-icon" href="/vahanservice/vahan/javax.faces.resource/images/vahan_icon.ico" /><script type="text/javascript" src="/vahanservice/vahan/javax.faces.resource/js/bootstrap.js?ln=bootstrap-4.3.1"></script><script type="text/javascript" src="/vahanservice/vahan/javax.faces.resource/utils.js?ln=js"></script>
+		<noscript>
+			<meta http-equiv="refresh" content="0;url=enablejava.html" />
+		</noscript>
+			
+			<script>
+				function burstCache() {
+					if (!navigator.onLine) {
+						document.body.innerHTML = 'Loading...';
+						window.location = 'ErrorPage.html';
+					}
+				}
+				function validateInput(input) {
+					input.value = input.value.replace(/[^A-Za-z-_@.,:/&('')0-9\s]/g, '');
+				}
+			</script></head><body>
+<form id="masterLayout" name="masterLayout" method="post" action="/vahanservice/vahan/ui/eapplication/form_eApplicatonHome.xhtml" enctype="application/x-www-form-urlencoded">
+<input type="hidden" name="masterLayout" value="masterLayout" />
+<html xmlns="http://www.w3.org/1999/xhtml"><head id="masterLayout:j_idt14"><link type="text/css" rel="stylesheet" href="/vahanservice/vahan/javax.faces.resource/theme.css?ln=primefaces-parivahan&amp;v=13.0.4&amp;e=13.0.4" /><link type="text/css" rel="stylesheet" href="/vahanservice/vahan/javax.faces.resource/primeicons/primeicons.css?ln=primefaces&amp;v=13.0.4&amp;e=13.0.4" /><script type="text/javascript">if(window.PrimeFaces){PrimeFaces.settings.locale='en';PrimeFaces.settings.viewId='/ui/eapplication/form_eApplicatonHome.xhtml';PrimeFaces.settings.contextPath='/vahanservice';PrimeFaces.settings.cookiesSecure=false;}</script>
+	<link rel="stylesheet" href="/vahanservice/vahan/javax.faces.resource/font-awesome/css/font-awesome.min.css" /><script type="text/javascript" src="RES_NOT_FOUND"></script><script type="text/javascript" src="/vahanservice/vahan/javax.faces.resource/session_timeout.js?ln=js"></script>
+	<link rel="stylesheet" href="https://translation-plugin.bhashini.co.in/v3/website_translation_utility.css" />
+	<script src="https://translation-plugin.bhashini.co.in/v3/website_translation_utility.js" async="" language-icon-color="#fff"></script>
+
+	<style>
+.bhashini-plugin-container {
+	display: inline-block !important;
+}
+
+.bhashini-plugin-container img, .bhashini-plugin-container svg {
+	width: auto !important;
+	height: 20px !important;
+	color: #e7622f !important;
+}
+
+.bhashini-plugin-container span, .bhashini-plugin-container p {
+	font-size: 14px !important;
+	font-weight: 500 !important;
+	color: #000 !important;
+}
+
+.bhashini-dropdown-arrow {
+	display: none !important;
+}
+
+[class*="bhashini"]:not (.bhashini-plugin-container ) span, [class*="bhashini"]:not
+	 (.bhashini-plugin-container ) p, [class*="bhashini"]:not (.bhashini-plugin-container
+	 ) div, [class*="bhashini"]:not (.bhashini-plugin-container ) li, [class*="bhashini"]:not
+	 (.bhashini-plugin-container ) a {
+	font-size: 14px !important;
+}
+
+[class*="bhashini"] li {
+	padding: 5px 10px !important;
+	line-height: 1.3 !important;
+}
+
+.bhashini-dropdown-btn {
+	padding: 0px !important;
+}
+
+.bhashini-dropdown-content {
+	float: right !important;
+	width: 200px !important;
+	margin: 5px 0px 0px 0px !important;
+}
+
+.bhashini-plugin-container li {
+	display: block !important;
+}
+
+.top-navigation-section {
+	height: auto !important;
+}
+</style>
+
+	<title>VAHAN 4.0 (Citizen Services) ~onlineapp02~150~8001</title>
+	<style type="text/css">
+.ui-tooltip {
+	width: 310px;
+	height: auto;
+}
+
+.ui-tooltip .ui-tooltip-text {
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+a:focus {
+	outline: 2px solid #042b72;
+}
+</style>
+	<script>
+		$(function() {
+			var moveLeft = 2;
+			var moveDown = -10;
+
+			$('#trigger-menu').hover(function(e) {
+				$('#pop-up-fix').show();
+			}, function() {
+				$('#pop-up-fix').hide();
+			});
+
+			$('#trigger-menu').mousemove(
+					function(e) {
+						$("#pop-up-fix").css('top', e.pageY + moveDown).css(
+								'left', e.pageX + moveLeft);
+					});
+
+		});
+		$(function() {
+			var moveLeft = 2;
+			var moveDown = -10;
+
+			$('#trigger-menu1').hover(function(e) {
+				$('#pop-up-fix1').show();
+			}, function() {
+				$('#pop-up-fix1').hide();
+			});
+
+			$('#trigger-menu1').mousemove(
+					function(e) {
+						$("#pop-up-fix1").css('top', e.pageY + moveDown).css(
+								'left', e.pageX + moveLeft);
+					});
+
+		});
+		$(function() {
+			$('.dropdown-menu a.dropdown-toggle').on(
+					'click',
+					function(e) {
+
+						if (!$(this).next().hasClass('show')) {
+							$(this).parents('.dropdown-menu').first().find(
+									'.show').removeClass("show");
+						}
+						var $subMenu = $(this).next(".dropdown-menu");
+						$subMenu.toggleClass('show');
+
+						$(this).parents('li.nav-item.dropdown.show').on(
+								'hidden.bs.dropdown',
+								function(e) {
+									$('.dropdown-submenu .show').removeClass(
+											"show");
+								});
+
+						return false;
+					});
+		});
+
+		function noBack() {
+			window.history.go(1);
+		}
+		function disableRightclick() {
+			document.addEventListener("contextmenu", function(e) {
+				e.preventDefault();
+			}, false);
+		}
+	</script>
+	<script type="text/javascript">
+		document.onkeydown = function() {
+			switch (event.keyCode) {
+			case 116: //F5 button
+				event.returnValue = false;
+				event.keyCode = 0;
+				return false;
+			case 82: //R button
+				if (event.ctrlKey) {
+					event.returnValue = false;
+					event.keyCode = 0;
+					return false;
+				}
+			default:
+				return true;
+			}
+		}
+	</script></head><body onload="noBack();disableRightclick();">
+
+	<div class="ui-grid ui-grid-responsive">
+		<div class="top-header">
+			
+			
+			
+			
+			
+			
+
+			
+			
+
+			<div class="top-header-right right-space">
+				<ul>
+					<li class="red font-bold" style="width: 50%"><marquee behavior="scroll" direction="left" scrolldelay="10" scrollamount="3" onmouseover="this.stop();" onmouseout="this.start();"><span class="right-space">F5 , CTRL+F5 and Right-Click are disabled on service pages due to security/technical reasons. If unable to view page properly, clear your cookies/browser history and then try again.</span>
+							
+							
+							
+							
+						</marquee></li>
+					
+					
+					
+					
+					
+					
+					
+					
+					<li style="color: #fff"><div class="bhashini-plugin-container"></div></li>
+					<li><font size="2"><a href="javascript:void(0);" onclick="changemysize(14);"> A<sup><strong>+</strong></sup></a></font></li>
+					<li><font size="2"><a href="javascript:void(0);" onclick="changemysize(12);">A</a></font></li>
+					<li><font size="2"><a href="javascript:void(0);" onclick="changemysize(10);">A<sup>-</sup></a></font></li>
+
+						<li><a href="#" title=" FAQ" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:j_idt30':'masterLayout:j_idt30','pur_cd':'951'},'');return false" class="width_20"><img id="masterLayout:j_idt31" src="/vahanservice/vahan/javax.faces.resource/top-header-icons/icon-faq.png?ln=images" alt="" /></a></li>
+						<li><a id="masterLayout:j_idt34" href="#" class="ui-commandlink ui-widget width_20" onclick="PrimeFaces.ab({s:&quot;masterLayout:j_idt34&quot;,f:&quot;masterLayout&quot;,p:&quot;masterLayout:j_idt34&quot;,pa:[{name:&quot;pur_cd&quot;,value:&quot;952&quot;}]});return false;" title="User Manual "><img id="masterLayout:j_idt35" src="/vahanservice/vahan/javax.faces.resource/top-header-icons/User_Manual.png?ln=images" alt="" /></a><script id="masterLayout:j_idt34_s" type="text/javascript">PrimeFaces.cw("CommandLink","widget_masterLayout_j_idt34",{id:"masterLayout:j_idt34"});</script></li>
+
+						<li><a href="#" title="Contact Us         " onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:j_idt38':'masterLayout:j_idt38'},'');return false" class="width_20"><img id="masterLayout:j_idt39" src="/vahanservice/vahan/javax.faces.resource/top-header-icons/contactUS.png?ln=images" alt="" /></a></li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="navigation-background" role="navigation">
+			<div class="nav-container">
+				<div class="ui-grid-row no-gutters">
+					<div class="ui-grid-col-3">
+						<div class="inline-section vertical-right-divider"><a href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:j_idt42':'masterLayout:j_idt42'},'');return false"><img id="masterLayout:j_idt43" src="/vahanservice/vahan/javax.faces.resource/top-header-icons/VahanCitzenServicelogo.png?ln=images" alt="" class="logo_citizen_service left-space" style="width: 100%; height: auto" /></a>
+						</div>
+					</div>
+					<div class="ui-grid-col-7 center-position responsive-header">
+						<div class="heading_w top-space">
+							<div class="font-bold text-welcome-state-heading inline-section">
+								<div class="states-name">Transport Department, Government of Punjab, PUNJAB STA(RAC)/(AITP)
+								</div>
+							</div>
+
+							<div class="font-bold text-welcome-state-heading inline-section left-space" style="background: #fff; border-radius: 50%;"><img id="masterLayout:HideImg" src="/vahanservice/vahan/javax.faces.resource/state_logo/pb_logo.png?ln=images" alt="" width="80px " height="75px" />
+							</div>
+
+
+
+						</div>
+					</div>
+
+					<div class="ui-grid-col-2 right-position right-space"><img id="masterLayout:j_idt48" src="/vahanservice/vahan/javax.faces.resource/vahan_logo-tri-color.png?ln=images" class="respswachh-bharat-logo" alt="Vahan Citizen Services" style="width: auto; height: 80px" />
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<nav class="navbar navbar-expand-md navbar-dark navigation-background-header" role="navigation">
+			<button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+				<span class="navbar-toggler-icon"></span>
+			</button>
+			<div class="collapse navbar-collapse menu-border-color" id="navbarSupportedContent">
+				<ul class="navbar-nav mr-auto">
+					<li class="nav-item"><a id="masterLayout:homeid" href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:homeid':'masterLayout:homeid'},'');return false" class="nav-link">Home</a></li>
+
+					<li class="nav-item dropdown"><a href="#" class="nav-link dropdown-toggle" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Services
+					</a>
+						<ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+							
+							<li class="dropdown-submenu"><a href="#" class="dropdown-item dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Tax/Fee Services
+							</a>
+								<ul class="dropdown-menu">
+									<li><a id="masterLayout:tax" href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:tax':'masterLayout:tax','pur_cd':'58'},'');return false" class="dropdown-item">Pay Your Tax</a></li>
+									<li></li>
+									<li><a id="masterLayout:fitbalc" href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:fitbalc':'masterLayout:fitbalc','pur_cd':'85'},'');return false" class="dropdown-item">Pay Balance Fees Fine(For Fitness Applications)</a></li>
+									<li></li>
+									<li></li>
+									<li></li>
+
+									<li></li>
+
+								</ul></li>
+
+							<li class="dropdown-submenu"><a href="#" class="dropdown-item dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">RC Related Services
+							</a>
+								<ul class="dropdown-menu">
+									<li></li>
+										<li class="dropdown-submenu"><a href="#" class="dropdown-item dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Transfer Of Ownership</a>
+											<ul class="dropdown-menu">
+
+												<li><a href="#" class="dropdown-item dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Sale
+												</a>
+													<ul class="dropdown-menu">
+														<li><a href="#" style="border-bottom: 3px solid #ffcc5f !important;box-shadow: -2px 2px 2px #116e7f;" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:j_idt892':'masterLayout:j_idt892','pur_cd':'995','rr_flag':'newToSellerPurCd'},'');return false" class="dropdown-item">Application by Seller</a></li>
+														<li><a href="#" style="border-bottom: 3px solid #ffcc5f !important;box-shadow: -2px 2px 2px #116e7f;" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:j_idt897':'masterLayout:j_idt897','pur_cd':'996','rr_flag':'newToBuyerPurCd'},'');return false" class="dropdown-item">Application by Buyer</a></li>
+
+													</ul></li>
+												<li></li>
+
+											</ul></li>
+									<li><a href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:j_idt86':'masterLayout:j_idt86','pur_cd':'3'},'');return false" class="dropdown-item">Application for Duplicate RC</a></li>
+									<li class="dropdown-submenu"><a href="#" class="dropdown-item dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Change Of Address</a>
+										<ul class="dropdown-menu">
+											<li></li>
+											<li><a href="#" style="border-bottom: 3px solid #ffcc5f !important;box-shadow: -2px 2px 2px #116e7f;" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:j_idt97':'masterLayout:j_idt97','pur_cd':'4','rr_flag':'SS'},'');return false" class="dropdown-item">State Series</a></li>
+
+										</ul></li>
+
+									<li><a href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:j_idt102':'masterLayout:j_idt102','pur_cd':'6'},'');return false" class="dropdown-item">Hypothecation Addition </a></li>
+									<li><a href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:j_idt106':'masterLayout:j_idt106','pur_cd':'7'},'');return false" class="dropdown-item">Hypothecation Termination</a></li>
+									<li><a href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:j_idt110':'masterLayout:j_idt110','pur_cd':'9'},'');return false" class="dropdown-item">Application for No Objection Certificate</a></li>
+									<li></li>
+
+
+
+
+
+
+
+
+
+									<li></li>
+									<li></li>
+									<li></li>
+									<li></li>
+									<li><a id="masterLayout:renreg" href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:renreg':'masterLayout:renreg','pur_cd':'15'},'');return false" class="dropdown-item">Renewal of Registration</a></li>
+									<li><a id="masterLayout:j_idt137" href="#" onclick="mojarra.ab(this,event,'action',0,0,{'pur_cd':'201'});return false" class="dropdown-item">RC Redispatch 
+                                  </a></li>
+
+									<li></li>
+								</ul></li>
+
+							<li class="dropdown-submenu"><a href="#" class="dropdown-item dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Vehicle Related Services
+							</a>
+								<ul class="dropdown-menu">
+									<li><a id="masterLayout:fitness" href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:fitness':'masterLayout:fitness','pur_cd':'2'},'');return false" class="dropdown-item">Application for Fitness Certificate</a></li>
+									<li><a id="masterLayout:altveh" href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:altveh':'masterLayout:altveh','pur_cd':'16'},'');return false" class="dropdown-item">Alteration Of Vehicle</a></li>
+									<li><a id="masterLayout:conreg" href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:conreg':'masterLayout:conreg','pur_cd':'11'},'');return false" class="dropdown-item">Conversion Of Vehicle</a></li>
+
+									<li></li>
+									<li></li>
+									<li></li>
+									<li></li>
+									<li></li>
+									<li></li>
+									<li></li>
+
+
+								</ul></li>
+
+							<li class="dropdown-submenu"><a href="#" class="dropdown-item dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Apply for Certificates
+							</a>
+								<ul class="dropdown-menu">
+									<li><a id="masterLayout:dupfit" href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:dupfit':'masterLayout:dupfit','pur_cd':'14'},'');return false" class="dropdown-item">Duplicate Fitness Certificate</a></li>
+									<li><a id="masterLayout:j_idt199" href="#" onclick="mojarra.ab(this,event,'action',0,0,{'pur_cd':'13'});return false" class="dropdown-item">RC Particulars</a></li>
+									<li><a href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:j_idt203':'masterLayout:j_idt203','pur_cd':'88'},'');return false" class="dropdown-item">Conversion of Paper RC to Smart Card</a></li>
+									<li></li>
+									<li></li>
+									<li></li>
+
+
+								</ul></li>
+
+							<li class="dropdown-submenu"><a href="#" class="dropdown-item dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Additional Services
+							</a>
+								<ul class="dropdown-menu">
+									<li></li>
+									<li></li>
+									<li><a id="masterLayout:j_idt230" href="#" onclick="mojarra.ab(this,event,'action',0,0,{'pur_cd':'993'});return false" class="dropdown-item">Update Mobile Number (Using Aadhaar(RTO visit not required))</a></li>
+									
+									
+									
+									
+									
+									
+									
+									
+									
+									<li><a id="masterLayout:j_idt234" href="#" onclick="mojarra.ab(this,event,'action',0,0,{'pur_cd':'135'});return false" class="dropdown-item">Update Mobile Number (Verification &amp; Approval will be done at RTO)</a></li>
+									<li><a id="masterLayout:j_idt238" href="#" onclick="mojarra.ab(this,event,'action',0,0,{'pur_cd':'555'});return false" class="dropdown-item">Withdrawal of Application 
+                                  </a></li>
+									<li></li>
+									<li class="nav-item"><a id="masterLayout:j_idt246" href="#" onclick="mojarra.ab(this,event,'action',0,0,{'pur_cd':'500'});return false" class="dropdown-item">Know your Vehicle Details</a></li>
+									<li></li>
+									<li><a id="masterLayout:j_idt255" href="#" onclick="mojarra.ab(this,event,'action',0,0,{'pur_cd':'109'});return false" class="dropdown-item">Add Nominee Details</a></li>
+									<li></li>
+									<li></li>
+									<li></li>
+									<li class="dropdown-submenu"><a href="#" class="dropdown-item dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span id="masterLayout:delaerauth">Issue /Renew of Authorization to second hand dealer</span></a>
+										<ul class="dropdown-menu">
+											<li><a id="masterLayout:j_idt272" href="#" onclick="mojarra.ab(this,event,'action',0,0,{'pur_cd':'1101'});return false" class="dropdown-item">List Of Authorized Second Hand Dealers</a></li>
+											<li><a id="masterLayout:j_idt276" href="#" onclick="mojarra.ab(this,event,'action',0,0,{'pur_cd':'104'});return false" class="dropdown-item"><span id="masterLayout:delaertransfr">Intimation to RTO on delivering of vehicle to authorized registered vehicle dealer</span></a></li>
+											<li><a id="masterLayout:j_idt279" href="#" onclick="mojarra.ab(this,event,'action',0,0,{'pur_cd':'110'});return false" class="dropdown-item">Intimation to RTO on taking back vehicle from authorized registered vehicle dealer</a></li>
+
+										</ul></li>
+									<li></li>
+									<li><a id="masterLayout:j_idt287" href="#" onclick="mojarra.ab(this,event,'action',0,0,{'pur_cd':'728'});return false" class="dropdown-item">Application For Vehicle Re-Activation</a></li>
+
+
+								</ul></li>
+						</ul></li><div id="masterLayout:toolTipFade" class="ui-tooltip ui-widget ui-tooltip-right" role="tooltip"><div class="ui-tooltip-arrow"></div><div class="ui-tooltip-text ui-shadow ui-corner-all">Pay Commercial Vehicles Monthly / Quarterly / Yearly MV Tax Online using Internet Banking, Debit Card.</div></div><script id="masterLayout:toolTipFade_s" type="text/javascript">PrimeFaces.cw("Tooltip","widget_masterLayout_toolTipFade",{id:"masterLayout:toolTipFade",showEffect:"fade",hideEffect:"fade",target:"masterLayout:tax"});</script><div id="masterLayout:j_idt292" class="ui-tooltip ui-widget ui-tooltip-right" role="tooltip"><div class="ui-tooltip-arrow"></div><div class="ui-tooltip-text ui-shadow ui-corner-all">Apply for renewal of fitness (for commercial vehicles only).</div></div><script id="masterLayout:j_idt292_s" type="text/javascript">PrimeFaces.cw("Tooltip","widget_masterLayout_j_idt292",{id:"masterLayout:j_idt292",showEffect:"fade",hideEffect:"fade",target:"masterLayout:fitness"});</script><div id="masterLayout:j_idt293" class="ui-tooltip ui-widget ui-tooltip-right" role="tooltip"><div class="ui-tooltip-arrow"></div><div class="ui-tooltip-text ui-shadow ui-corner-all">Online payment of balance/differential fee/tax, if any..</div></div><script id="masterLayout:j_idt293_s" type="text/javascript">PrimeFaces.cw("Tooltip","widget_masterLayout_j_idt293",{id:"masterLayout:j_idt293",showEffect:"fade",hideEffect:"fade",target:"masterLayout:fitbalc"});</script><div id="masterLayout:j_idt294" class="ui-tooltip ui-widget ui-tooltip-right" role="tooltip"><div class="ui-tooltip-arrow"></div><div class="ui-tooltip-text ui-shadow ui-corner-all">Application for obtaining duplicate fitness certificate along with online payment of requisite fee.</div></div><script id="masterLayout:j_idt294_s" type="text/javascript">PrimeFaces.cw("Tooltip","widget_masterLayout_j_idt294",{id:"masterLayout:j_idt294",showEffect:"fade",hideEffect:"fade",target:"masterLayout:dupfit"});</script><div id="masterLayout:j_idt295" class="ui-tooltip ui-widget ui-tooltip-top right" role="tooltip"><div class="ui-tooltip-arrow"></div><div class="ui-tooltip-text ui-shadow ui-corner-all">Application for renewal of registration of private non-transport vehicles with online payment of requisite fee.</div></div><script id="masterLayout:j_idt295_s" type="text/javascript">PrimeFaces.cw("Tooltip","widget_masterLayout_j_idt295",{id:"masterLayout:j_idt295",showEffect:"fade",hideEffect:"fade",target:"masterLayout:renreg",position:"top right"});</script><div id="masterLayout:j_idt296" class="ui-tooltip ui-widget ui-tooltip-right" role="tooltip"><div class="ui-tooltip-arrow"></div><div class="ui-tooltip-text ui-shadow ui-corner-all">Apply online for converting vehicle from private to commercial or vice versa with payment of required fee.</div></div><script id="masterLayout:j_idt296_s" type="text/javascript">PrimeFaces.cw("Tooltip","widget_masterLayout_j_idt296",{id:"masterLayout:j_idt296",showEffect:"fade",hideEffect:"fade",target:"masterLayout:conreg"});</script><div id="masterLayout:j_idt297" class="ui-tooltip ui-widget ui-tooltip-right" role="tooltip"><div class="ui-tooltip-arrow"></div><div class="ui-tooltip-text ui-shadow ui-corner-all">Apply for change in vehicle parameters like colour, seating capacity, GVW etc. along with payment of fee online.</div></div><script id="masterLayout:j_idt297_s" type="text/javascript">PrimeFaces.cw("Tooltip","widget_masterLayout_j_idt297",{id:"masterLayout:j_idt297",showEffect:"fade",hideEffect:"fade",target:"masterLayout:altveh"});</script>
+						<li class="nav-item dropdown"><a href="#" class="nav-link dropdown-toggle" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Appointment </a>
+							<ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+								<li><a id="masterLayout:j_idt909" href="#" onclick="mojarra.ab(this,event,'action',0,0,{'pur_cd':'801'});return false" class="dropdown-item">Book Appointment</a></li>
+								<li><a id="masterLayout:j_idt913" href="#" onclick="mojarra.ab(this,event,'action',0,0,{'pur_cd':'802'});return false" class="dropdown-item">Re-print Appointment Slip</a></li>
+								<li><a id="masterLayout:j_idt917" href="#" onclick="mojarra.ab(this,event,'action',0,0,{'pur_cd':'809'});return false" class="dropdown-item"><span id="masterLayout:resch_appt">Reschedule Appointment</span><div id="masterLayout:j_idt919" class="ui-tooltip ui-widget ui-tooltip-right" role="tooltip"><div class="ui-tooltip-arrow"></div><div class="ui-tooltip-text ui-shadow ui-corner-all">Only for the cases where appointments taken after fee payment</div></div><script id="masterLayout:j_idt919_s" type="text/javascript">PrimeFaces.cw("Tooltip","widget_masterLayout_j_idt919",{id:"masterLayout:j_idt919",showEffect:"fade",hideEffect:"fade",target:"masterLayout:resch_appt"});</script></a></li>
+							</ul></li>
+
+					<li class="nav-item dropdown"><a href="#" class="nav-link dropdown-toggle" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Other Services
+					</a>
+						<ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+							<li><a id="masterLayout:fade" href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:fade':'masterLayout:fade','pur_cd':'58'},'');return false" class="dropdown-item">Online Permit</a></li>
+							<li><a href="https://vahan.parivahan.gov.in/vahantc?faces-redirect=true" target="_blank" class="dropdown-item">Online Trade Certificate
+							</a></li>
+
+						</ul></li>
+
+					<li class="nav-item dropdown"><a href="#" class="nav-link dropdown-toggle" id="navbarDropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Status
+					</a>
+						<ul class="dropdown-menu" aria-labelledby="navbarDropdownMenuLink">
+							<li><a href="/vahanservice/vahan/ui/appl_status/form_Know_Appl_Status.xhtml" class="dropdown-item">Know Your Application Status</a><a href="/vahanservice/vahan/ui/appl_status/formTransactionHistory.xhtml" class="dropdown-item">Transaction History Report</a></li>
+								<li class="dropdown-submenu"><a class="dropdown-item dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Add Pending/Modify Uploaded documents
+								</a>
+									<ul class="dropdown-menu">
+										<li><a href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:j_idt968':'masterLayout:j_idt968','doc_type':'A'},'');return false" class="dropdown-item">Upload Pending Documents</a></li>
+										<li><a href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:j_idt972':'masterLayout:j_idt972','doc_type':'M'},'');return false" class="dropdown-item">Modify Uploaded Documents</a></li>
+
+									</ul></li>
+							<li class="nav-item"><a id="masterLayout:j_idt315" href="#" onclick="mojarra.ab(this,event,'action',0,0,{'pur_cd':'951'});return false" class="dropdown-item">Re-verify Payment transactions</a></li>
+							<li><a href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:j_idt319':'masterLayout:j_idt319','doc_type':'E'},'');return false" class="dropdown-item">Modify E-sign Documents</a></li>
+
+							<li class="dropdown-submenu"><a href="#" class="dropdown-item dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Reprint Receipt/Form
+							</a>
+								<ul class="dropdown-menu">
+									<li><a href="#" onclick="mojarra.jsfcljs(document.getElementById('masterLayout'),{'masterLayout:j_idt325':'masterLayout:j_idt325','pur_cd':'952'},'');return false" class="dropdown-item">Reprint Receipt</a></li>
+									<li><a id="masterLayout:prefilledForms" name="masterLayout:prefilledForms" href="/vahanservice/vahan/ui/otherservices/form_prefilled.xhtml" class="dropdown-item">Print the pre-filled service based SR form</a></li>
+
+								</ul></li>
+							<li class="nav-item"><a id="masterLayout:view_docuploded" name="masterLayout:view_docuploded" href="/vahanservice/vahan/ui/viewUplodedDocs/form_viewUplodedDocouments.xhtml" class="dropdown-item">View Uploaded Documents<div id="masterLayout:j_idt332" class="ui-tooltip ui-widget ui-tooltip-right" role="tooltip"><div class="ui-tooltip-arrow"></div><div class="ui-tooltip-text ui-shadow ui-corner-all">This will display documents uploaded in last five approved services in Punjab</div></div><script id="masterLayout:j_idt332_s" type="text/javascript">PrimeFaces.cw("Tooltip","widget_masterLayout_j_idt332",{id:"masterLayout:j_idt332",showEffect:"fade",hideEffect:"fade",target:"masterLayout:view_docuploded"});</script></a></li>
+							<li class="nav-item"><a id="masterLayout:view_eSignSeller" name="masterLayout:view_eSignSeller" href="/vahanservice/vahan/ui/eSign/form_eSignSeller.xhtml" class="dropdown-item">eSign By Seller</a></li>
+							<li class="nav-item"></li>
+
+							<li><a id="masterLayout:documentstatus" name="masterLayout:documentstatus" href="/vahanservice/vahan/ui/appl_status/form_document_status.xhtml" class="dropdown-item">Documents to be uploaded</a></li><div id="masterLayout:j_idt341" class="ui-tooltip ui-widget ui-tooltip-right" role="tooltip"><div class="ui-tooltip-arrow"></div><div class="ui-tooltip-text ui-shadow ui-corner-all">You can view the list of documents to be uploaded while availing any service</div></div><script id="masterLayout:j_idt341_s" type="text/javascript">PrimeFaces.cw("Tooltip","widget_masterLayout_j_idt341",{id:"masterLayout:j_idt341",showEffect:"fade",hideEffect:"fade",target:"masterLayout:documentstatus"});</script>
+
+
+						</ul></li>
+				</ul>
+
+
+				<ul class="navbar-nav ml-auto">
+					<li style="background: #326c8c; border-radius: 20px; box-shadow: 1px 1px 1px 0px #000;"><a id="masterLayout:user_loginid" href="#" class="ui-commandlink ui-widget nav-link center-position" onclick="PrimeFaces.addSubmitParam('masterLayout',{'pur_cd':'975','masterLayout:user_loginid':'masterLayout:user_loginid'}).submit('masterLayout');return false;">User Login
+							<div style="font-size: small">(For bulk tax payment only)</div></a><script id="masterLayout:user_loginid_s" type="text/javascript">PrimeFaces.cw("CommandLink","widget_masterLayout_user_loginid",{id:"masterLayout:user_loginid"});</script>
+					</li><div id="masterLayout:j_idt347" class="ui-tooltip ui-widget ui-tooltip-right" role="tooltip" style="background: #451236"><div class="ui-tooltip-arrow"></div><div class="ui-tooltip-text ui-shadow ui-corner-all">For managing multiples vehicles or bulk tax payment using cart option.</div></div><script id="masterLayout:j_idt347_s" type="text/javascript">PrimeFaces.cw("Tooltip","widget_masterLayout_j_idt347",{id:"masterLayout:j_idt347",showEffect:"fade",hideEffect:"fade",target:"masterLayout:user_loginid"});</script>
+				</ul>
+
+			</div>
+		</nav><div id="masterLayout:j_idt349" class="ui-outputpanel ui-widget regn-border-bg">
+			<div class="ui-grid-row ">
+				<div class="ui-grid-col-3">Vehicle Registration No.:   XXXXXXXXXX
+				</div>
+				<div class="ui-grid-col-9">
+					<marquee direction="left" scrolldelay="10" scrollamount="3" onmouseover="this.stop();" onmouseout="this.start();"><img id="masterLayout:j_idt353" src="/vahanservice/vahan/javax.faces.resource/NewImage.gif?ln=images" alt="NewImage" style="display:inline-block" /><svg xmlns="http://www.w3.org/2000/svg" id="masterLayout:j_idt354" width="10" height="1"></svg><span class="right-space" style="display:inline-block"> List of Documents can be viewed by using option status/Information Services&gt;&gt;documents to be uploaded on the Services Page</span>
+					</marquee>
+				</div>
+			</div></div><div id="masterLayout:j_idt357" class="ui-outputpanel ui-widget">
+
+			<div><div id="masterLayout:draftappldialog1" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container" style="display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="masterLayout:draftappldialog1_title" class="ui-dialog-title">MANDATORY PRE-CHECKS FOR VEHICLE OWNERS BEFORE SUBMISSION OF VEHICLE FOR FITNESS TESTING</span></div><div class="ui-dialog-content ui-widget-content" id="masterLayout:draftappldialog1_content"><div id="masterLayout:j_idt359" class="ui-outputpanel ui-widget center-position">
+						<div class="header-main center-position">IMPORTANT INSTRUCTIONS
+						</div>
+						<br />
+						<div class="header-main center-position">MANDATORY PRE-CHECKS FOR VEHICLE OWNERS BEFORE SUBMISSION OF VEHICLE FOR FITNESS TESTING
+						</div></div>
+					<div></div>
+					<div class="font-bold">Please ensure the following check points before submission of vehicle for fitness at Fitness Testing Center/Ground to avoid any kind of inconvenience-</div>
+					<br />
+					<div class="header-main">PRE-CHECK POINTS:</div>
+					<div class="ui-grid-row">
+						<div class="ui-grid-col-1 resp-blank-height"></div>
+						<div class="ui-grid-col-10">
+							<div class="datatable-panel left-space" style="margin: 0 auto !important; padding: 5px 10px">
+								<ol style="padding: 5px 10px">
+									<li>The Condition Of Tyres Should Be Compliant With The Provisions Of Central Motor Vehicles Rules, 1989.</li>
+									<li>Fitment of Bald Tyres In Vehicle Will Be Rejected.</li>
+									<li>Wind Screen Must Be In Good And Unbroken Condition. Vehicle With Broken Wind Screen Will Be Made Unfit.</li>
+									<li>Vehicle Must Have Retro Reflective Tapes Affixed At Specified Places As Per Provisions Of Central Motor Vehicles Rules, 1989</li>
+									<li>Vehicle Must Comply The Emission Norms Provided In The Central Motor Vehicles Rules, 1989</li>
+									<li>Reflectors Shall Be In Good and Working Condition.</li>
+									<li>Stop Light, Direction Indicator, Other Necessary Lights And Bulbs Fitted In The Vehicle Shall Be In Good And Working Condition</li>
+									<li>Ensure Proper And Working Fitment Of Vehicle Head Light. Fuse/Missing Or Non Working Head Light In The Vehicle Shall Be Made Unfit.</li>
+									<li>There Should Not Be Any Water Entry In Head Lamp.</li>
+									<li>The Dip And High Beam Function Of Headlight Should Be In Proper Operation; Otherwise Vehicle Shall Be Made Unfit.</li>
+									<li>Both Side Rear View Mirrors Should Not Be Broken Or Lose Fitted Or Missing, Otherwise Vehicle Shall Be Made Unfit.</li>
+									<li>Wipers Should Not Be Broken Or Lose Fitted Or Non- Functional Or Missing, Otherwise Vehicle Shall Be Made Unfit.</li>
+									<li>Horn Should Be Good Functional Condition And There Should Not Be Any Pressure Horn Or Multi Tone Horn Fitted In The Vehicle.</li>
+									<li>Speedometer Shall Be In Proper Working Condition.</li>
+									<li>Vehicle Should Be Fitted With Speed Governor And Should Have Valid Calibration Certificate.</li>
+
+								</ol>
+							</div>
+
+
+
+							<br />
+							<div style="font-weight: bold;">Note:</div>
+							<div style="font-weight: bold;">1. Vehicle Owners Are Also Informed That No Persons Including Driver Shall Be Allowed To Enter The Test Lane At Automated Fitness Center.</div>
+						</div>
+					</div>
+
+					<div class="ui-grid-row">
+						<div class="ui-grid-col-12 center-position"><div id="masterLayout:j_idt362" class="ui-selectbooleancheckbox ui-chkbox ui-widget center-position"><div class="ui-helper-hidden-accessible"><input id="masterLayout:j_idt362_input" name="masterLayout:j_idt362_input" type="checkbox" onchange="PrimeFaces.ab({s:&quot;masterLayout:j_idt362&quot;,e:&quot;change&quot;,f:&quot;masterLayout&quot;,p:&quot;masterLayout:j_idt362&quot;,u:&quot;masterLayout:out&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><script id="masterLayout:j_idt362_s" type="text/javascript">PrimeFaces.cw("SelectBooleanCheckbox","widget_masterLayout_j_idt362",{id:"masterLayout:j_idt362"});</script>I have read the Pre-check instructions Carefully
+						</div>
+					</div><div id="masterLayout:out" class="ui-outputpanel ui-widget center-position"></div></div></div><script id="masterLayout:draftappldialog1_s" type="text/javascript">PrimeFaces.cw("Dialog","confirmCheck",{id:"masterLayout:draftappldialog1",draggable:false,modal:true,height:"450"});</script>
+			</div></div><div id="masterLayout:j_idt366" class="ui-outputpanel ui-widget">
+
+			<div><div id="masterLayout:sellerTo" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container" style="display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="masterLayout:sellerTo_title" class="ui-dialog-title">MANDATORY PRE-CHECKS FOR VEHICLE OWNERS BEFORE SUBMISSION OF VEHICLE FOR HYPOTHECATION TERMINATION</span></div><div class="ui-dialog-content ui-widget-content" id="masterLayout:sellerTo_content"><div id="masterLayout:j_idt368" class="ui-outputpanel ui-widget center-position">
+						<div class="header-main center-position">IMPORTANT INSTRUCTIONS
+						</div>
+						<br />
+						<div class="header-main center-position">MANDATORY PRE-CHECKS FOR VEHICLE OWNERS BEFORE SUBMISSION OF VEHICLE FOR HYPOTHECATION TERMINATION
+						</div></div>
+					<div></div>
+					<div class="font-bold">Please ensure the following check points before submission of vehicle for hypothecation termination to avoid any kind of inconvenience-</div>
+					<br />
+					<div class="header-main">PRE-CHECK POINTS:</div>
+					<div class="ui-grid-row">
+						<div class="ui-grid-col-1 resp-blank-height"></div>
+						<div class="ui-grid-col-10">
+							<div class="datatable-panel left-space" style="margin: 0 auto !important; padding: 5px 10px">
+								<ol style="padding: 5px 10px">
+									<li>Hypothecation data should be available with the system</li>
+									<li>Ownership type should be Individual</li>
+									<li>Fitment of Bald Tyres In Vehicle Will Be Rejected.</li>
+								</ol>
+							</div>
+							<br />
+
+						</div>
+					</div>
+
+					<div style="font-weight: bold;">Note:</div>
+					<div style="font-weight: bold;">In case this user is taking combination of services (faceless and Non-faceless) then application will go in Non-faceless mode.</div>
+
+					<div class="ui-grid-row">
+						<div class="ui-grid-col-12 center-position"><div id="masterLayout:j_idt371" class="ui-selectbooleancheckbox ui-chkbox ui-widget center-position"><div class="ui-helper-hidden-accessible"><input id="masterLayout:j_idt371_input" name="masterLayout:j_idt371_input" type="checkbox" onchange="PrimeFaces.ab({s:&quot;masterLayout:j_idt371&quot;,e:&quot;change&quot;,f:&quot;masterLayout&quot;,p:&quot;masterLayout:j_idt371&quot;,u:&quot;masterLayout:out1&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><script id="masterLayout:j_idt371_s" type="text/javascript">PrimeFaces.cw("SelectBooleanCheckbox","widget_masterLayout_j_idt371",{id:"masterLayout:j_idt371"});</script>I have read the Pre-check instructions Carefully
+						</div>
+					</div><div id="masterLayout:out1" class="ui-outputpanel ui-widget center-position"></div></div></div><script id="masterLayout:sellerTo_s" type="text/javascript">PrimeFaces.cw("Dialog","confirmChecksellerTO",{id:"masterLayout:sellerTo",draggable:false,modal:true,height:"450"});</script>
+			</div></div><div id="masterLayout:j_idt375" class="ui-outputpanel ui-widget">
+			<div><div id="masterLayout:buyerTo" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container" style="display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="masterLayout:buyerTo_title" class="ui-dialog-title">IMPORTANT INSTRUCTIONS</span></div><div class="ui-dialog-content ui-widget-content" id="masterLayout:buyerTo_content">
+
+					<div style="font-weight: bold;" class="top-space">
+						<span class="red"> Note:</span>
+						Transfer of Ownership application has to be initiated by the seller of the vehicle using TO option. After that buyer process further using TO option. If the application is not initiated by the seller, please initiate the application using TO option first before proceeding further.
+					</div>
+					<br />
+					<div class="ui-grid-row">
+						<div class="ui-grid-col-12 center-position"><div id="masterLayout:j_idt378" class="ui-selectbooleancheckbox ui-chkbox ui-widget center-position"><div class="ui-helper-hidden-accessible"><input id="masterLayout:j_idt378_input" name="masterLayout:j_idt378_input" type="checkbox" onchange="PrimeFaces.ab({s:&quot;masterLayout:j_idt378&quot;,e:&quot;change&quot;,f:&quot;masterLayout&quot;,p:&quot;masterLayout:j_idt378&quot;,u:&quot;masterLayout:out11&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><script id="masterLayout:j_idt378_s" type="text/javascript">PrimeFaces.cw("SelectBooleanCheckbox","widget_masterLayout_j_idt378",{id:"masterLayout:j_idt378"});</script><svg xmlns="http://www.w3.org/2000/svg" id="masterLayout:j_idt379" width="10" height="1"></svg><span class="blue font-bold" style="color:#1d4a83 !important">I have read the Pre-check instructions Carefully</span>
+						</div>
+					</div><div id="masterLayout:out11" class="ui-outputpanel ui-widget center-position"></div>
+					<br /></div></div><script id="masterLayout:buyerTo_s" type="text/javascript">PrimeFaces.cw("Dialog","confirmCheckbuyerTO",{id:"masterLayout:buyerTo",draggable:false,modal:true,width:"40%"});</script>
+			</div></div><div id="masterLayout:reassigndlgid" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container" style="display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="masterLayout:reassigndlgid_title" class="ui-dialog-title">Info!</span></div><div class="ui-dialog-content ui-widget-content" id="masterLayout:reassigndlgid_content"></div></div><script id="masterLayout:reassigndlgid_s" type="text/javascript">PrimeFaces.cw("Dialog","reassigndlg",{id:"masterLayout:reassigndlgid",draggable:false,modal:true,width:"650",height:"150",dynamic:true});</script><div id="masterLayout:onlineTaxScheme" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container" style="display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="masterLayout:onlineTaxScheme_title" class="ui-dialog-title">Info!</span></div><div class="ui-dialog-content ui-widget-content" id="masterLayout:onlineTaxScheme_content"></div></div><script id="masterLayout:onlineTaxScheme_s" type="text/javascript">PrimeFaces.cw("Dialog","onlinetaxccheme",{id:"masterLayout:onlineTaxScheme",draggable:false,modal:true,width:"650",height:"250",dynamic:true});</script>
+
+	</div></body>
+</html><div id="masterLayout:j_idt399" class="ui-confirm-dialog ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="masterLayout:j_idt399_title" class="ui-dialog-title"></span><a href="#" class="ui-dialog-titlebar-icon ui-dialog-titlebar-close ui-corner-all" aria-label="Close"><span class="ui-icon ui-icon-closethick"></span></a></div><div class="ui-dialog-content ui-widget-content" id="masterLayout:j_idt399_content"><span class="ui-icon ui-confirm-dialog-severity"></span><span class="ui-confirm-dialog-message"></span></div><div class="ui-dialog-buttonpane ui-dialog-footer ui-widget-content ui-helper-clearfix"><button id="masterLayout:j_idt400" name="masterLayout:j_idt400" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-icon-left ui-confirmdialog-yes" type="button"><span class="ui-button-icon-left ui-icon ui-c ui-icon-check"></span><span class="ui-button-text ui-c">Yes</span></button><script id="masterLayout:j_idt400_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_masterLayout_j_idt400",{id:"masterLayout:j_idt400"});</script><button id="masterLayout:j_idt401" name="masterLayout:j_idt401" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-icon-left ui-confirmdialog-no" type="button"><span class="ui-button-icon-left ui-icon ui-c ui-icon-close"></span><span class="ui-button-text ui-c">No</span></button><script id="masterLayout:j_idt401_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_masterLayout_j_idt401",{id:"masterLayout:j_idt401"});</script></div></div><script id="masterLayout:j_idt399_s" type="text/javascript">PrimeFaces.cw("ConfirmDialog","widget_masterLayout_j_idt399",{id:"masterLayout:j_idt399",showEffect:"fade",hideEffect:"explode",global:true});</script>
+
+
+			<div class="containerSectionAfterLogin contentPanel">
+			</div>
+</form>
+
+		<div class="containerSectionAfterLogin contentPanel"><head id="j_idt405"><link type="text/css" rel="stylesheet" href="/vahanservice/vahan/javax.faces.resource/theme.css?ln=primefaces-parivahan&amp;v=13.0.4&amp;e=13.0.4" /><link type="text/css" rel="stylesheet" href="/vahanservice/vahan/javax.faces.resource/primeicons/primeicons.css?ln=primefaces&amp;v=13.0.4&amp;e=13.0.4" /><script type="text/javascript">if(window.PrimeFaces){PrimeFaces.settings.locale='en';PrimeFaces.settings.viewId='/ui/eapplication/form_eApplicatonHome.xhtml';PrimeFaces.settings.contextPath='/vahanservice';PrimeFaces.settings.cookiesSecure=false;}</script><script type="text/javascript" src="/vahanservice/vahan/javax.faces.resource/Biocapture.js?ln=js"></script><script type="text/javascript" src="/vahanservice/vahan/javax.faces.resource/Testnew.js?ln=js"></script><script type="text/javascript" src="/vahanservice/vahan/javax.faces.resource/security.js?ln=js"></script>
+			<style>
+.radio-devide-back-color .ui-grid-row .ui-grid-col-4:nth-child(1) {
+	background-image: linear-gradient(#79b3f1, #b9d0e8, #79b3f1);
+	padding: 10px;
+	border-bottom-left-radius: 10px;
+	border-top-left-radius: 10px;
+}
+
+.radio-devide-back-color .ui-grid-row .ui-grid-col-4:nth-child(2) {
+	background-image: linear-gradient(#94c3dc, #bce4f3, #9ac7dc);
+	padding: 10px;
+}
+
+.radio-devide-back-color .ui-grid-row .ui-grid-col-4:nth-child(3) {
+	background-image: linear-gradient(#addefa, #95b6bd, #8aaab9);
+	padding: 10px;
+	border-bottom-right-radius: 10px;
+	border-top-right-radius: 10px;
+}
+
+.ui-password-icon {
+	position: relative;
+	LEFT: -30px;
+	TEXT-ALIGN: end;
+	FONT-SIZE: 17PX;
+	top: 10px;
+	FLOAT: right;
+	TEXT-ALIGN: end;
+	FONT-SIZE: 17PX;
+	top: 10px;
+	FONT-SIZE: 17PX;
+	top: 10px;
+}
+
+.section-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding-bottom: 8px;
+	border-bottom: 2px solid #1a3a6b;
+	width: 100%;
+}
+
+.section-header i {
+	font-size: 16px;
+	color: #1a3a6b;
+}
+
+.section-header span {
+	font-size: 18px;
+	font-weight: 600;
+	color: #1a3a6b;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.ui-dialog-title {
+	font-size: 16px !important;
+}
+</style></head>
+<form id="form_eapp" name="form_eapp" method="post" action="/vahanservice/vahan/ui/eapplication/form_eApplicatonHome.xhtml" enctype="application/x-www-form-urlencoded">
+<input type="hidden" name="form_eapp" value="form_eapp" />
+<span id="form_eapp:j_idt410"></span><script type="text/javascript">$(function(){PrimeFaces.focus(null, 'form_eapp');});</script>
+			<div class="ui-grid ui-grid-responsive"><input id="form_eapp:hiddenbioBasedLogin" type="hidden" name="form_eapp:hiddenbioBasedLogin" value="" /><input id="form_eapp:hiddenbioBaseddeviceinfo" type="hidden" name="form_eapp:hiddenbioBaseddeviceinfo" value="" /><div id="form_eapp:FEE_PANEL_DTL" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container" style="display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="form_eapp:FEE_PANEL_DTL_title" class="ui-dialog-title">Following transactions are pending at bank side. Kindly clear the transaction before applying for any fresh application Fees</span><a href="#" class="ui-dialog-titlebar-icon ui-dialog-titlebar-close ui-corner-all" aria-label="Close"><span class="ui-icon ui-icon-closethick"></span></a></div><div class="ui-dialog-content ui-widget-content" id="form_eapp:FEE_PANEL_DTL_content"></div></div><script id="form_eapp:FEE_PANEL_DTL_s" type="text/javascript">PrimeFaces.cw("Dialog","mypendingdlg",{id:"form_eapp:FEE_PANEL_DTL",modal:true,width:"1000",dynamic:true,closeOnEscape:true});</script>
+
+				<div class="ui-grid-row">
+					<div class="ui-grid-col-12"><div id="form_eapp:ermg" class="ui-messages ui-widget" aria-live="polite"></div><script id="form_eapp:ermg_s" type="text/javascript">PrimeFaces.cw("Messages","widget_form_eapp_ermg",{id:"form_eapp:ermg"});</script><div id="form_eapp:j_idt429" class="ui-confirm-dialog ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="form_eapp:j_idt429_title" class="ui-dialog-title"></span><a href="#" class="ui-dialog-titlebar-icon ui-dialog-titlebar-close ui-corner-all" aria-label="Close"><span class="ui-icon ui-icon-closethick"></span></a></div><div class="ui-dialog-content ui-widget-content" id="form_eapp:j_idt429_content"><span class="ui-icon ui-confirm-dialog-severity"></span><span class="ui-confirm-dialog-message"></span></div><div class="ui-dialog-buttonpane ui-dialog-footer ui-widget-content ui-helper-clearfix"><button id="form_eapp:j_idt430" name="form_eapp:j_idt430" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-icon-left ui-confirmdialog-yes" type="button"><span class="ui-button-icon-left ui-icon ui-c ui-icon-check"></span><span class="ui-button-text ui-c">YES</span></button><script id="form_eapp:j_idt430_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_form_eapp_j_idt430",{id:"form_eapp:j_idt430"});</script><button id="form_eapp:j_idt431" name="form_eapp:j_idt431" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-icon-left ui-confirmdialog-no" type="button"><span class="ui-button-icon-left ui-icon ui-c ui-icon-close"></span><span class="ui-button-text ui-c">NO</span></button><script id="form_eapp:j_idt431_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_form_eapp_j_idt431",{id:"form_eapp:j_idt431"});</script></div></div><script id="form_eapp:j_idt429_s" type="text/javascript">PrimeFaces.cw("ConfirmDialog","widget_form_eapp_j_idt429",{id:"form_eapp:j_idt429",showEffect:"fade",hideEffect:"fade",global:true});</script>
+					</div>
+				</div>
+
+				<div class="ui-grid-row">
+					<div class="ui-grid-col-2 resp-blank-height"> </div>
+					<div class="ui-grid-col-8">
+						<div class="multiple-fee-payment"><div id="form_eapp:pnlgrd_eapp" class="ui-outputpanel ui-widget"><div id="form_eapp:j_idt433" class="ui-outputpanel ui-widget top-space center-position">
+									<h3>Online Application(Road Tax)</h3>
+
+									<div class="ui-grid-row ">
+										<div class="ui-grid-col-4">
+											<label class="field-label resp-label-section">
+											</label>
+										</div>
+										<div class="ui-grid-col-6">
+										</div>
+									</div><div id="form_eapp:j_idt462" class="ui-outputpanel ui-widget">
+										<div class="ui-grid-row top-space">
+											<div class="ui-grid-col-2"></div>
+											<div class="ui-grid-col-3">
+												<label class="field-label resp-label-section"><label id="form_eapp:j_idt464" class="ui-outputlabel ui-widget ui-required" for="form_eapp:tf_reg_no"><span class="ui-outputlabel-label">Vehicle Registration No.</span><span class="ui-outputlabel-rfi">*</span></label>
+												</label> <label class="field-label resp-label-section"></label>
+											</div>
+											<div class="ui-grid-col-4"><input id="form_eapp:tf_reg_no" name="form_eapp:tf_reg_no" type="text" value="XXXXXXXXXX" class="ui-inputfield ui-inputtext ui-widget ui-state-default ui-corner-all ui-state-disabled input" aria-required="true" disabled="disabled" autocomplete="off" maxlength="10" size="15" onblur="PrimeFaces.ab({s:&quot;form_eapp:tf_reg_no&quot;,e:&quot;blur&quot;,f:&quot;form_eapp&quot;,p:&quot;form_eapp:tf_reg_no&quot;,u:&quot;form_eapp:pnlgrd_eapp&quot;});" /><script id="form_eapp:tf_reg_no_s" type="text/javascript">PrimeFaces.cw("InputText","widget_form_eapp_tf_reg_no",{id:"form_eapp:tf_reg_no",maxlength:10});</script>
+
+											</div>
+										</div><div id="form_eapp:j_idt469" class="ui-outputpanel ui-widget">
+												<div class="ui-grid-row top-space">
+													<div class="ui-grid-col-2"></div>
+													<div class="ui-grid-col-3">
+														<label class="field-label resp-label-           section"><label id="form_eapp:j_idt471" class="ui-outputlabel ui-widget" for="form_eapp:tf_chasis_no"><span class="ui-outputlabel-label">Chassis Number(Last 5 characters)</span></label>
+														</label>
+													</div>
+													<div class="ui-grid-col-4"><input id="form_eapp:tf_chasis_no" name="form_eapp:tf_chasis_no" type="text" value="X" class="ui-inputfield ui-inputtext ui-widget ui-state-default ui-corner-all ui-state-disabled input" disabled="disabled" autocomplete="off" maxlength="5" size="5" /><script id="form_eapp:tf_chasis_no_s" type="text/javascript">PrimeFaces.cw("InputText","widget_form_eapp_tf_chasis_no",{id:"form_eapp:tf_chasis_no",maxlength:5});</script>
+													</div>
+												</div>
+											<div class="ui-grid-row">
+												<div class="ui-grid-col-2"></div>
+												<div class="ui-grid-col-3 center-position">
+													<label class="field-label resp-label-           section">
+													</label>
+												</div>
+
+											</div></div><div id="form_eapp:inspuccpanel" class="ui-outputpanel ui-widget">
+											<div class="ui-grid-row top-space">
+												<div class="ui-grid-col-2"></div>
+												<div class="ui-grid-col-3">
+													<label class="field-label resp-label-           section">
+													</label>
+												</div>
+												<div class="ui-grid-col-4">
+												</div>
+											</div>
+
+
+											<div class="ui-grid-row">
+												<div class="ui-grid-col-2"></div>
+												<div class="ui-grid-col-3 center-position">
+													<label class="field-label resp-label-           section">
+													</label>
+												</div>
+
+											</div>
+
+
+											<div class="ui-grid-row top-space">
+												<div class="ui-grid-col-2"></div>
+												<div class="ui-grid-col-3">
+													<label class="field-label resp-label-           section">
+													</label>
+												</div>
+												<div class="ui-grid-col-4">
+												</div>
+											</div></div>
+											<div class="ui-grid-row">
+												<div class="ui-grid-col-12 bottom-space center-position"><button id="form_eapp:validate_button" name="form_eapp:validate_button" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only input" onclick="PrimeFaces.bcn(this,event,[function(event){PF('block_panel_new').show();},function(event){PrimeFaces.ab({s:&quot;form_eapp:validate_button&quot;,f:&quot;form_eapp&quot;,u:&quot;pnl_show form_eapp:aadharmobilepanelid form_eapp form_eapp:pnlgrd_eapp challan_dialog ats_fitMsg challan_dialog_notRestrict form_eapp:aadharmobilepanelid noUpdateMobileNoPnl stopping_Srvices_Msg form_eapp:cin_integrtn&quot;,onco:function(xhr,status,args,data){PF('block_panel_new').hide();;}});return false;}]);" type="submit"><span class="ui-button-text ui-c">Verify Details</span></button><script id="form_eapp:validate_button_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_form_eapp_validate_button",{id:"form_eapp:validate_button"});</script><button id="form_eapp:reset_button" name="form_eapp:reset_button" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only input" onclick="PrimeFaces.bcn(this,event,[function(event){PF('block_panel_new').show();},function(event){PrimeFaces.ab({s:&quot;form_eapp:reset_button&quot;,f:&quot;form_eapp&quot;,u:&quot;form_eapp:pnlgrd_eapp&quot;,onco:function(xhr,status,args,data){PF('block_panel_new').hide();;}});return false;}]);" type="submit"><span class="ui-button-text ui-c">Reset</span></button><script id="form_eapp:reset_button_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_form_eapp_reset_button",{id:"form_eapp:reset_button"});</script>
+												</div>
+											</div></div><div id="form_eapp:j_idt488" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container generateOTP-btn-dialog" style="background: rgb(230 221 200) !important;display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="form_eapp:j_idt488_title" class="ui-dialog-title">Alert!!</span><a href="#" class="ui-dialog-titlebar-icon ui-dialog-titlebar-close ui-corner-all" aria-label="Close"><span class="ui-icon ui-icon-closethick"></span></a></div><div class="ui-dialog-content ui-widget-content" id="form_eapp:j_idt488_content">
+										<div class="ui-grid-row top-space">
+											<div class="ui-grid-col-12 left-space">
+												<div class="font-bold text-size-18" style="color: #d34008;">Entered data is not matching with vahan data.
+												</div>
+											</div>
+										</div>
+										<br />
+
+										<br /></div></div><script id="form_eapp:j_idt488_s" type="text/javascript">PrimeFaces.cw("Dialog","commonpuccinsmsgdlg",{id:"form_eapp:j_idt488",draggable:false,modal:true,width:"27%"});</script><div id="form_eapp:j_idt495" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container generateOTP-btn-dialog" style="background: rgb(230 221 200) !important;display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="form_eapp:j_idt495_title" class="ui-dialog-title">Alert!!</span></div><div class="ui-dialog-content ui-widget-content" id="form_eapp:j_idt495_content">
+										<div class="ui-grid-row top-space">
+											<div class="ui-grid-col-12 left-space">
+												<div class="ui-grid-col-12 left-space">
+													<div class="font-bold" style="color: #d34008; font-size: 16px">
+														Hypothecation termination from the financing bank is still pending. Kindly complete the hypothecation termination process first and then apply for Transfer of Ownership. <br />
+														OR <br />
+														The hypothecation termination data is currently being updated in the VAHAN system therefore, you are advised to apply for Transfer of Ownership after 24 hours. If the hypothecation termination status is not reflected in VAHAN even after 24 hours, please contact the concerned bank for further assistance.
+													</div>
+												</div>
+
+											</div>
+										</div>
+										<br />
+										<br />
+										<div class="ui-grid-row center-position">
+
+											<div class="ui-grid-col-12 center-position"><button id="form_eapp:j_idt498" name="form_eapp:j_idt498" type="button" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only center-position" style="font-size:14px!important;width: 12% !important;border-radius: 10px !important;" onclick="window.open('\/vahanservice\/vahan\/ui\/statevalidation\/homepage.xhtml','_self')"><span class="ui-button-text ui-c">OK</span></button><script id="form_eapp:j_idt498_s" type="text/javascript">PrimeFaces.cw("Button","widget_form_eapp_j_idt498",{id:"form_eapp:j_idt498"});</script>
+											</div>
+										</div></div></div><script id="form_eapp:j_idt495_s" type="text/javascript">PrimeFaces.cw("Dialog","hptulimsgdlg",{id:"form_eapp:j_idt495",draggable:false,modal:true,width:"70%",height:"70%"});</script><div id="form_eapp:todropdown" class="ui-outputpanel ui-widget"></div><div id="form_eapp:nomineeentrypnl" class="ui-outputpanel ui-widget"></div><div id="form_eapp:backlogTaxupdatepnl" class="ui-outputpanel ui-widget"></div><div id="form_eapp:contactOtpPanel" class="ui-outputpanel ui-widget">
+
+
+										<div class="ui-grid-row">
+											<div class="ui-grid-col-12 center-position">
+											</div>
+										</div><script id="form_eapp:j_idt551_s" type="text/javascript">PrimeFaces.cw("KeyFilter","widget_form_eapp_j_idt551",{id:"form_eapp:j_idt551",target:"form_eapp:tf_reg_no",mask:"alphanum",preventPaste:true});</script><div id="form_eapp:j_idt552" class="ui-blockui-content ui-widget ui-widget-content ui-corner-all ui-helper-hidden ui-shadow"><img id="form_eapp:j_idt553" src="/vahanservice/vahan/javax.faces.resource/ajax_loader_blue.gif?ln=images" alt="" width="30%" height="40%" /></div><script id="form_eapp:j_idt552_s" type="text/javascript">PrimeFaces.cw("BlockUI","block_panel",{id:"form_eapp:j_idt552",block:"form_eapp:pnlgrd_eapp"});</script></div></div></div>
+						</div>
+					</div>
+				</div><div id="form_eapp:j_idt555" class="ui-confirm-dialog ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="form_eapp:j_idt555_title" class="ui-dialog-title"></span><a href="#" class="ui-dialog-titlebar-icon ui-dialog-titlebar-close ui-corner-all" aria-label="Close"><span class="ui-icon ui-icon-closethick"></span></a></div><div class="ui-dialog-content ui-widget-content" id="form_eapp:j_idt555_content"><span class="ui-icon ui-icon-alert ui-confirm-dialog-severity"></span><span class="ui-confirm-dialog-message"></span></div><div class="ui-dialog-buttonpane ui-dialog-footer ui-widget-content ui-helper-clearfix"><label id="form_eapp:abcdef" class="ui-outputlabel ui-widget"></label><button id="form_eapp:j_idt556" name="form_eapp:j_idt556" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" onclick="PrimeFaces.bcn(this,event,[function(event){confirmation.hide()},function(event){PrimeFaces.ab({s:&quot;form_eapp:j_idt556&quot;,f:&quot;form_eapp&quot;});return false;}]);" type="submit"><span class="ui-button-text ui-c">OK</span></button><script id="form_eapp:j_idt556_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_form_eapp_j_idt556",{id:"form_eapp:j_idt556"});</script><button id="form_eapp:j_idt557" name="form_eapp:j_idt557" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" onclick="PrimeFaces.bcn(this,event,[function(event){confirmation.hide()},function(event){PrimeFaces.ab({s:&quot;form_eapp:j_idt557&quot;,f:&quot;form_eapp&quot;,u:&quot;form_eapp:pl_multipleState form_eapp:tf_regno&quot;});return false;}]);" type="submit"><span class="ui-button-text ui-c">Cancel</span></button><script id="form_eapp:j_idt557_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_form_eapp_j_idt557",{id:"form_eapp:j_idt557"});</script></div></div><script id="form_eapp:j_idt555_s" type="text/javascript">PrimeFaces.cw("ConfirmDialog","confirmation",{id:"form_eapp:j_idt555"});</script><div id="form_eapp:j_idt558" class="ui-confirm-dialog ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="form_eapp:j_idt558_title" class="ui-dialog-title"></span><a href="#" class="ui-dialog-titlebar-icon ui-dialog-titlebar-close ui-corner-all" aria-label="Close"><span class="ui-icon ui-icon-closethick"></span></a></div><div class="ui-dialog-content ui-widget-content" id="form_eapp:j_idt558_content"><span class="ui-icon ui-icon-alert ui-confirm-dialog-severity"></span><span class="ui-confirm-dialog-message"></span></div><div class="ui-dialog-buttonpane ui-dialog-footer ui-widget-content ui-helper-clearfix"><label id="form_eapp:j_idt559" class="ui-outputlabel ui-widget"><span class="ui-outputlabel-label"></span></label><button id="form_eapp:j_idt560" name="form_eapp:j_idt560" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" onclick="PrimeFaces.bcn(this,event,[function(event){taxallowdlg.hide()},function(event){PrimeFaces.ab({s:&quot;form_eapp:j_idt560&quot;,f:&quot;form_eapp&quot;});return false;}]);" type="submit"><span class="ui-button-text ui-c">YES</span></button><script id="form_eapp:j_idt560_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_form_eapp_j_idt560",{id:"form_eapp:j_idt560"});</script><button id="form_eapp:j_idt561" name="form_eapp:j_idt561" type="button" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" onclick="window.open('\/vahanservice\/vahan\/ui\/statevalidation\/homepage.xhtml','_self')"><span class="ui-button-text ui-c">NO</span></button><script id="form_eapp:j_idt561_s" type="text/javascript">PrimeFaces.cw("Button","widget_form_eapp_j_idt561",{id:"form_eapp:j_idt561"});</script></div></div><script id="form_eapp:j_idt558_s" type="text/javascript">PrimeFaces.cw("ConfirmDialog","taxallowdlg",{id:"form_eapp:j_idt558"});</script>
+
+
+
+				<style>
+#personal_icon {
+	display: inline-block;
+	margin: 7px 0px;
+}
+
+.personal_highlight {
+	color: rgb(38, 111, 160);
+}
+
+.mobileTxt {
+	background: rgb(0, 51, 102);
+	padding: 10px;
+	color: #fff;
+}
+
+.mobileImg {
+	background: rgb(3, 30, 58);
+	padding: 10px;
+	color: #fff;
+	margin-left: -4px;
+}
+
+.aadhaarTxt {
+	background: #d40303;
+	padding: 10px;
+	color: #fff;
+}
+
+.aadhaarImg {
+	background: rgb(169, 4, 4);
+	padding: 10px;
+	color: #fff;
+	margin-left: -4px;
+}
+</style><div id="form_eapp:aadharmobilepanelid" class="ui-outputpanel ui-widget">
+
+					<div class="ui-grid-row">
+						<div class="ui-grid-col-3 resp-blank-height"></div>
+						<div class="ui-grid-col-6">
+						</div>
+					</div><div id="form_eapp:otppanelid" class="ui-outputpanel ui-widget"><div id="form_eapp:j_idt682" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container generateOTP-btn-dialog" style="background: rgb(230 221 200) !important;display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="form_eapp:j_idt682_title" class="ui-dialog-title">Alert!!</span></div><div class="ui-dialog-content ui-widget-content" id="form_eapp:j_idt682_content">
+							<div class="ui-grid-row top-space">
+								<div class="ui-grid-col-12 left-space">
+									<div class="font-bold text-size-18" style="color: #0f8a12;">Entered data is not matching with vahan data.
+									</div>
+								</div>
+							</div>
+							<br />
+
+							<br /><button id="form_eapp:j_idt689" name="form_eapp:j_idt689" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" onclick="PrimeFaces.bcn(this,event,[function(event){PF('namenotmatchingdlmsgdlg').hide();},function(event){PrimeFaces.ab({s:&quot;form_eapp:j_idt689&quot;,f:&quot;form_eapp&quot;});return false;}]);" type="submit"><span class="ui-button-text ui-c">OK</span></button><script id="form_eapp:j_idt689_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_form_eapp_j_idt689",{id:"form_eapp:j_idt689"});</script></div></div><script id="form_eapp:j_idt682_s" type="text/javascript">PrimeFaces.cw("Dialog","namenotmatchingdlmsgdlg",{id:"form_eapp:j_idt682",draggable:false,modal:true,width:"27%",closeOnEscape:true});</script><div id="form_eapp:j_idt690" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container generateOTP-btn-dialog" style="background: rgb(230 221 200) !important;display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="form_eapp:j_idt690_title" class="ui-dialog-title">Alert!!</span></div><div class="ui-dialog-content ui-widget-content" id="form_eapp:j_idt690_content">
+							<div class="ui-grid-row top-space">
+								<div class="ui-grid-col-12 left-space">
+									<div class="font-bold text-size-18" style="color: #0f8a12;">Entered data is not matching with vahan data.
+									</div>
+								</div>
+							</div>
+							<br />
+							<br /><button id="form_eapp:j_idt694" name="form_eapp:j_idt694" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" onclick="PrimeFaces.ab({s:&quot;form_eapp:j_idt694&quot;,f:&quot;form_eapp&quot;,pa:[{name:&quot;pur_cd&quot;,value:&quot;242&quot;}]});return false;" type="submit"><span class="ui-button-text ui-c">Update KYC Now</span></button><script id="form_eapp:j_idt694_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_form_eapp_j_idt694",{id:"form_eapp:j_idt694"});</script><button id="form_eapp:j_idt696" name="form_eapp:j_idt696" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" onclick="PrimeFaces.bcn(this,event,[function(event){PF('namenotmatchingdlmsgdlgKL').hide();},function(event){PrimeFaces.ab({s:&quot;form_eapp:j_idt696&quot;,f:&quot;form_eapp&quot;});return false;}]);" type="submit"><span class="ui-button-text ui-c">Skip</span></button><script id="form_eapp:j_idt696_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_form_eapp_j_idt696",{id:"form_eapp:j_idt696"});</script></div></div><script id="form_eapp:j_idt690_s" type="text/javascript">PrimeFaces.cw("Dialog","namenotmatchingdlmsgdlgKL",{id:"form_eapp:j_idt690",draggable:false,modal:true,width:"27%",closeOnEscape:true});</script><div id="form_eapp:maximumtrans" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container generateOTP-btn-dialog" style="background: rgb(230 221 200) !important;display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="form_eapp:maximumtrans_title" class="ui-dialog-title">Alert!!</span></div><div class="ui-dialog-content ui-widget-content" id="form_eapp:maximumtrans_content">
+							<div class="ui-grid-row top-space">
+								<div class="ui-grid-col-12 left-space">
+
+									<div class="font-bold" style="color: #0f8a12; font-size: 16px">
+										You have already taken
+										3
+										services in past
+										1
+										month..
+										As per state guidelines service can't be provided on this number as of now.</div>
+								</div>
+							</div>
+							<br />
+							<div class="ui-grid-row">
+
+								<div class="ui-grid-col-4 right-position"><button id="form_eapp:j_idt698" name="form_eapp:j_idt698" type="button" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only center-position" style="font-size:14px!important;" onclick="window.open('\/vahanservice\/vahan\/ui\/statevalidation\/homepage.xhtml','_self')"><span class="ui-button-text ui-c">OK</span></button><script id="form_eapp:j_idt698_s" type="text/javascript">PrimeFaces.cw("Button","widget_form_eapp_j_idt698",{id:"form_eapp:j_idt698"});</script>
+								</div>
+							</div>
+							<br /></div></div><script id="form_eapp:maximumtrans_s" type="text/javascript">PrimeFaces.cw("Dialog","mobilelimitdialog",{id:"form_eapp:maximumtrans",draggable:false,modal:true,width:"33%",closeOnEscape:true});</script><div id="form_eapp:aadharpanelotp" class="ui-outputpanel ui-widget"><div id="form_eapp:j_idt700" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container generateOTP-btn-dialog" style="background: rgb(230 221 200) !important;display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="form_eapp:j_idt700_title" class="ui-dialog-title">Aadhaar OTP</span><a href="#" class="ui-dialog-titlebar-icon ui-dialog-titlebar-close ui-corner-all" aria-label="Close"><span class="ui-icon ui-icon-closethick"></span></a></div><div class="ui-dialog-content ui-widget-content" id="form_eapp:j_idt700_content">
+
+
+
+								<div class="ui-grid-row top-space">
+									<div class="ui-grid-col-12 left-space"><script id="form_eapp:j_idt702_s" type="text/javascript">PrimeFaces.cw("KeyFilter","widget_form_eapp_j_idt702",{id:"form_eapp:j_idt702",target:"form_eapp:tf_otp",mask:"num",preventPaste:true});</script><input id="form_eapp:tf_otp" name="form_eapp:tf_otp" type="password" class="ui-password ui-inputfield ui-widget ui-state-default ui-corner-all " autocomplete="off" maxlength="6" onblur="PrimeFaces.ab({s:&quot;form_eapp:tf_otp&quot;,e:&quot;blur&quot;,f:&quot;form_eapp&quot;,p:&quot;form_eapp:tf_otp&quot;,u:&quot;form_eapp:tf_otp&quot;});" /><script id="form_eapp:tf_otp_s" type="text/javascript">PrimeFaces.cw("Password","widget_form_eapp_tf_otp",{id:"form_eapp:tf_otp"});</script>
+										<div class="font-bold text-size-18" style="color: #0f8a12;">Please enter OTP sent on your Aadhaar registered Mobile Number</div>
+									</div>
+								</div>
+								<br />
+								<div class="ui-grid-row">
+									<div class="ui-grid-col-5"><button id="form_eapp:resendbtn" name="form_eapp:resendbtn" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only ui-state-disabled" onclick="PrimeFaces.bcn(this,event,[function(event){PF('block_panel_new').show();},function(event){PrimeFaces.ab({s:&quot;form_eapp:resendbtn&quot;,f:&quot;form_eapp&quot;,u:&quot;form_eapp:failmsgdlg form_eapp:resendbtn form_eapp:aadharpanelotp&quot;,onco:function(xhr,status,args,data){PF('block_panel_new').hide();;}});return false;}]);" style="font-size:14px!important;" type="submit" disabled="disabled"><span class="ui-button-text ui-c">Resend OTP</span></button><script id="form_eapp:resendbtn_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_form_eapp_resendbtn",{id:"form_eapp:resendbtn",disabledAttr:true});</script>
+									</div>
+									<div class="ui-grid-col-2 resp-blank-height"></div>
+									<div class="ui-grid-col-4 right-position"><button id="form_eapp:j_idt705" name="form_eapp:j_idt705" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" onclick="PrimeFaces.bcn(this,event,[function(event){PF('block_panel_new_validate').show();},function(event){PrimeFaces.ab({s:&quot;form_eapp:j_idt705&quot;,f:&quot;form_eapp&quot;,u:&quot;pnl_show form_eapp:otppanelid form_eapp:aadharmobilepanelid form_eapp:failmsgdlg&quot;,onco:function(xhr,status,args,data){PF('block_panel_new_validate').hide();;}});return false;}]);" style="font-size:14px!important;" type="submit"><span class="ui-button-text ui-c">Validate OTP</span></button><script id="form_eapp:j_idt705_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_form_eapp_j_idt705",{id:"form_eapp:j_idt705"});</script>
+									</div>
+								</div>
+								<br /></div></div><script id="form_eapp:j_idt700_s" type="text/javascript">PrimeFaces.cw("Dialog","dlg2",{id:"form_eapp:j_idt700",draggable:false,modal:true,width:"33%",closeOnEscape:true,behaviors:{close:function(ext,event) {PrimeFaces.ab({s:"form_eapp:j_idt700",e:"close",f:"form_eapp",p:"form_eapp:j_idt700",u:"form_eapp:aadharpanelotp"},ext);}}});</script></div><div id="form_eapp:failmsgdlg" class="ui-outputpanel ui-widget"><div id="form_eapp:j_idt709" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container generateOTP-btn-dialog" style="background: rgb(230 221 200) !important;display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="form_eapp:j_idt709_title" class="ui-dialog-title">Alert!!</span></div><div class="ui-dialog-content ui-widget-content" id="form_eapp:j_idt709_content">
+								<div class="ui-grid-row top-space">
+									<div class="ui-grid-col-12 left-space">
+
+										<div class="font-bold" style="color: #ff0000; font-size: 16px">You
+											have entered wrong OTP 3 times. Please try after sometime!</div>
+									</div>
+								</div>
+								<br />
+								<div class="ui-grid-row">
+
+									<div class="ui-grid-col-4 right-position"><button id="form_eapp:j_idt712" name="form_eapp:j_idt712" type="button" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only center-position" style="font-size:14px!important;" onclick="window.open('\/vahanservice\/vahan\/ui\/statevalidation\/homepage.xhtml','_self')"><span class="ui-button-text ui-c">OK</span></button><script id="form_eapp:j_idt712_s" type="text/javascript">PrimeFaces.cw("Button","widget_form_eapp_j_idt712",{id:"form_eapp:j_idt712"});</script>
+									</div>
+								</div>
+								<br /></div></div><script id="form_eapp:j_idt709_s" type="text/javascript">PrimeFaces.cw("Dialog","wrongotpdlg",{id:"form_eapp:j_idt709",draggable:false,modal:true,width:"33%"});</script><div id="form_eapp:j_idt714" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container generateOTP-btn-dialog" style="background: rgb(230 221 200) !important;display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="form_eapp:j_idt714_title" class="ui-dialog-title">Alert!!</span></div><div class="ui-dialog-content ui-widget-content" id="form_eapp:j_idt714_content">
+								<div class="ui-grid-row top-space">
+									<div class="ui-grid-col-12 left-space">
+
+										<div class="font-bold" style="color: #0f8a12; font-size: 16px">Incomplete
+											details are received from UIDAI, so please try after
+											sometime.</div>
+									</div>
+								</div>
+								<br />
+								<div class="ui-grid-row">
+
+									<div class="ui-grid-col-4 right-position"><button id="form_eapp:j_idt716" name="form_eapp:j_idt716" type="button" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only center-position" style="font-size:14px!important;" onclick="window.open('\/vahanservice\/vahan\/ui\/statevalidation\/homepage.xhtml','_self')"><span class="ui-button-text ui-c">OK</span></button><script id="form_eapp:j_idt716_s" type="text/javascript">PrimeFaces.cw("Button","widget_form_eapp_j_idt716",{id:"form_eapp:j_idt716"});</script>
+									</div>
+								</div>
+								<br /></div></div><script id="form_eapp:j_idt714_s" type="text/javascript">PrimeFaces.cw("Dialog","uidtokendlg",{id:"form_eapp:j_idt714",draggable:false,modal:true,width:"33%",closeOnEscape:true});</script><div id="form_eapp:j_idt718" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container generateOTP-btn-dialog" style="background: rgb(230 221 200) !important;display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="form_eapp:j_idt718_title" class="ui-dialog-title">Alert!!</span></div><div class="ui-dialog-content ui-widget-content" id="form_eapp:j_idt718_content">
+								<div class="ui-grid-row top-space">
+									<div class="ui-grid-col-12 left-space">
+
+										<div class="font-bold" style="color: #0f8a12; font-size: 16px">Buyer information is not matching with what is entered by Seller. Application will be rejected and seller has to submit the application again</div>
+									</div>
+								</div>
+								<br />
+								<div class="ui-grid-row">
+
+									<div class="ui-grid-col-4 right-position"><button id="form_eapp:j_idt720" name="form_eapp:j_idt720" type="button" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only center-position" style="font-size:14px!important;" onclick="window.open('\/vahanservice\/vahan\/ui\/statevalidation\/homepage.xhtml','_self')"><span class="ui-button-text ui-c">OK</span></button><script id="form_eapp:j_idt720_s" type="text/javascript">PrimeFaces.cw("Button","widget_form_eapp_j_idt720",{id:"form_eapp:j_idt720"});</script>
+									</div>
+								</div>
+								<br /></div></div><script id="form_eapp:j_idt718_s" type="text/javascript">PrimeFaces.cw("Dialog","dlgbuyercontactnotmatch",{id:"form_eapp:j_idt718",draggable:false,modal:true,width:"33%",closeOnEscape:true});</script><div id="form_eapp:j_idt722" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container generateOTP-btn-dialog" style="background: rgb(230 221 200) !important;display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="form_eapp:j_idt722_title" class="ui-dialog-title">Alert!!</span></div><div class="ui-dialog-content ui-widget-content" id="form_eapp:j_idt722_content">
+								<div class="ui-grid-row top-space">
+									<div class="ui-grid-col-12 left-space">
+										<div class="font-bold" style="color: #0f8a12; font-size: 18px">
+										</div>
+									</div>
+								</div>
+								<br />
+								<div class="ui-grid-row">
+									<div class="ui-grid-col-4 right-position"><button id="form_eapp:j_idt726" name="form_eapp:j_idt726" type="button" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only center-position" style="font-size:14px!important;" onclick="window.open('\/vahanservice\/vahan\/ui\/statevalidation\/homepage.xhtml','_self')"><span class="ui-button-text ui-c">OK</span></button><script id="form_eapp:j_idt726_s" type="text/javascript">PrimeFaces.cw("Button","widget_form_eapp_j_idt726",{id:"form_eapp:j_idt726"});</script>
+									</div>
+								</div>
+								<br /></div></div><script id="form_eapp:j_idt722_s" type="text/javascript">PrimeFaces.cw("Dialog","dlgsellerekycnotfound",{id:"form_eapp:j_idt722",draggable:false,modal:true,width:"33%",closeOnEscape:true});</script><div id="form_eapp:j_idt728" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container generateOTP-btn-dialog" style="background: rgb(230 221 200) !important;display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="form_eapp:j_idt728_title" class="ui-dialog-title">Alert!!</span></div><div class="ui-dialog-content ui-widget-content" id="form_eapp:j_idt728_content">
+								<div class="ui-grid-row top-space">
+									<div class="ui-grid-col-12 left-space">
+
+										<div class="font-bold" style="color: #0f8a12; font-size: 18px">
+										</div>
+									</div>
+								</div>
+								<br />
+								<div class="ui-grid-row">
+
+									<div class="ui-grid-col-4 right-position"><button id="form_eapp:j_idt732" name="form_eapp:j_idt732" type="button" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only center-position" style="font-size:14px!important;" onclick="window.open('\/vahanservice\/vahan\/ui\/statevalidation\/homepage.xhtml','_self')"><span class="ui-button-text ui-c">OK</span></button><script id="form_eapp:j_idt732_s" type="text/javascript">PrimeFaces.cw("Button","widget_form_eapp_j_idt732",{id:"form_eapp:j_idt732"});</script>
+									</div>
+								</div>
+								<br /></div></div><script id="form_eapp:j_idt728_s" type="text/javascript">PrimeFaces.cw("Dialog","dlgaadhrexctmatch",{id:"form_eapp:j_idt728",draggable:false,modal:true,width:"33%",closeOnEscape:true});</script><div id="form_eapp:adhaar_fail_gsga_dlg" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container generateOTP-btn-dialog" style="background: rgb(230 221 200) !important;display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="form_eapp:adhaar_fail_gsga_dlg_title" class="ui-dialog-title">Alert!!</span></div><div class="ui-dialog-content ui-widget-content" id="form_eapp:adhaar_fail_gsga_dlg_content">
+								<div class="ui-grid-row top-space">
+									<div class="ui-grid-col-12 left-space">
+
+										<div class="font-bold" style="color: #0f8a12; font-size: 18px">
+										</div>
+									</div>
+								</div>
+								<br />
+								<div class="ui-grid-row">
+									<div class="ui-grid-col-12 center-position aadhaar-fail">
+								    </div>
+								</div>
+								<br />
+								<br />
+								<div class="ui-grid-row">
+
+									<div class="ui-grid-col-12 center-position aadhaar-fail"><button id="form_eapp:j_idt743" name="form_eapp:j_idt743" type="button" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only center-position button" onclick="window.open('\/vahanservice\/vahan\/ui\/statevalidation\/homepage.xhtml','_self')"><span class="ui-button-text ui-c">Go Back</span></button><script id="form_eapp:j_idt743_s" type="text/javascript">PrimeFaces.cw("Button","widget_form_eapp_j_idt743",{id:"form_eapp:j_idt743"});</script>
+									</div>
+								</div>
+								<br /></div></div><script id="form_eapp:adhaar_fail_gsga_dlg_s" type="text/javascript">PrimeFaces.cw("Dialog","dlgaadhrMissmatchDlgWgtvar",{id:"form_eapp:adhaar_fail_gsga_dlg",draggable:false,modal:true,width:"40%",closeOnEscape:true});</script><div id="form_eapp:j_idt745" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container generateOTP-btn-dialog" style="background: rgb(230 221 200) !important;display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="form_eapp:j_idt745_title" class="ui-dialog-title"></span><a href="#" class="ui-dialog-titlebar-icon ui-dialog-titlebar-close ui-corner-all" aria-label="Close"><span class="ui-icon ui-icon-closethick"></span></a></div><div class="ui-dialog-content ui-widget-content" id="form_eapp:j_idt745_content">
+								<div class="ui-grid-row top-space">
+									<div class="ui-grid-col-12 left-space">
+
+										<div class="font-bold" style="color: #0f8a12; font-size: 16px">Unable to authenticate using Aadhaar. Would you like to proceed with mobile authentication or not ?</div>
+									</div>
+								</div>
+								<br />
+								<br /></div></div><script id="form_eapp:j_idt745_s" type="text/javascript">PrimeFaces.cw("Dialog","dlgfail",{id:"form_eapp:j_idt745",draggable:false,modal:true,width:"33%",closeOnEscape:true});</script></div></div></div><div id="form_eapp:auth_signatory_info" class="ui-outputpanel ui-widget"><div id="form_eapp:j_idt752" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container" style="background: rgb(255 247 230) !important;display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="form_eapp:j_idt752_title" class="ui-dialog-title"></span></div><div class="ui-dialog-content ui-widget-content" id="form_eapp:j_idt752_content">
+						<div class="ui-grid-row top-space">
+							<div class="ui-grid-col-12 left-space">
+
+								<div align="center" class="font-bold" style="color: #0f8a12; font-size: 16px">Please Enter Required Information of the person who is authorized to do the transaction.</div>
+							</div>
+						</div>
+						<br />
+						<div class="ui-grid-row">
+							
+							<div class="ui-grid-col-4">
+								<label class="field-label resp-label-section"><label id="form_eapp:j_idt754" class="ui-outputlabel ui-widget field-label-mandate" for="form_eapp:fname"><span class="ui-outputlabel-label">First Name</span></label>
+								</label><input id="form_eapp:fname" name="form_eapp:fname" type="text" value="X" class="ui-inputfield ui-inputtext ui-widget ui-state-default ui-corner-all input" autocomplete="off" maxlength="50" size="50" /><script id="form_eapp:fname_s" type="text/javascript">PrimeFaces.cw("InputText","widget_form_eapp_fname",{id:"form_eapp:fname",maxlength:50});</script>
+							</div>
+							<div class="ui-grid-col-4">
+								<label class="field-label resp-label-section"><label id="form_eapp:j_idt757" class="ui-outputlabel ui-widget" for="form_eapp:mname"><span class="ui-outputlabel-label">Middle Name</span></label>
+								</label><input id="form_eapp:mname" name="form_eapp:mname" type="text" value="X" class="ui-inputfield ui-inputtext ui-widget ui-state-default ui-corner-all input" autocomplete="off" maxlength="50" /><script id="form_eapp:mname_s" type="text/javascript">PrimeFaces.cw("InputText","widget_form_eapp_mname",{id:"form_eapp:mname",maxlength:50});</script>
+							</div>
+							<div class="ui-grid-col-4">
+								<label class="field-label resp-label-section"><label id="form_eapp:j_idt760" class="ui-outputlabel ui-widget" for="form_eapp:sname"><span class="ui-outputlabel-label">SurName</span></label>
+								</label><input id="form_eapp:sname" name="form_eapp:sname" type="text" value="X" class="ui-inputfield ui-inputtext ui-widget ui-state-default ui-corner-all input" autocomplete="off" maxlength="50" /><script id="form_eapp:sname_s" type="text/javascript">PrimeFaces.cw("InputText","widget_form_eapp_sname",{id:"form_eapp:sname",maxlength:50});</script>
+							</div>
+
+						</div>
+						<div class="ui-grid-row">
+							
+							<div class="ui-grid-col-4">
+								<label class="field-label resp-label-section"><label id="form_eapp:j_idt763" class="ui-outputlabel ui-widget field-label-mandate" for="form_eapp:dsgname"><span class="ui-outputlabel-label">Designation in Organization</span></label>
+								</label><input id="form_eapp:dsgname" name="form_eapp:dsgname" type="text" value="" class="ui-inputfield ui-inputtext ui-widget ui-state-default ui-corner-all input" autocomplete="off" maxlength="50" /><script id="form_eapp:dsgname_s" type="text/javascript">PrimeFaces.cw("InputText","widget_form_eapp_dsgname",{id:"form_eapp:dsgname",maxlength:50});</script>
+							</div>
+							<div class="ui-grid-col-4">
+								<label class="field-label resp-label-section"><label id="form_eapp:j_idt766" class="ui-outputlabel ui-widget field-label-mandate" for="form_eapp:dob_input"><span class="ui-outputlabel-label">Date of Birth</span></label>
+								</label><span id="form_eapp:dob" class="ui-calendar"><input id="form_eapp:dob_input" name="form_eapp:dob_input" type="text" class="ui-inputfield ui-widget ui-state-default ui-corner-all " aria-labelledby="form_eapp:j_idt766" readonly="readonly" /></span><script id="form_eapp:dob_s" type="text/javascript">PrimeFaces.cw("Calendar","widget_form_eapp_dob",{id:"form_eapp:dob",popup:true,locale:"en",dateFormat:"dd\-mm\-yy",changeMonth:true,changeYear:true});</script>
+							</div>
+							<div class="ui-grid-col-4">
+								<label class="field-label resp-label-section"><label id="form_eapp:j_idt769" class="ui-outputlabel ui-widget field-label-mandate"><span class="ui-outputlabel-label">Address</span></label>
+								</label><textarea id="form_eapp:j_idt771" name="form_eapp:j_idt771" class="ui-inputfield ui-inputtextarea ui-widget ui-state-default ui-corner-all input ui-inputtextarea-resizable" cols="20" rows="3" autocomplete="off" maxlength="200"></textarea><script id="form_eapp:j_idt771_s" type="text/javascript">PrimeFaces.cw("InputTextarea","widget_form_eapp_j_idt771",{id:"form_eapp:j_idt771",autoResize:true,maxlength:200});</script>
+							</div>
+						</div>
+						<div class="ui-grid-row">
+
+							<div class="ui-grid-col-4">
+								<label class="field-label resp-label-section"><label id="form_eapp:j_idt773" class="ui-outputlabel ui-widget field-label-mandate"><span class="ui-outputlabel-label">ID Card Number</span></label>
+								</label><input id="form_eapp:j_idt775" name="form_eapp:j_idt775" type="text" value="" class="ui-inputfield ui-inputtext ui-widget ui-state-default ui-corner-all input" autocomplete="off" maxlength="50" /><script id="form_eapp:j_idt775_s" type="text/javascript">PrimeFaces.cw("InputText","widget_form_eapp_j_idt775",{id:"form_eapp:j_idt775",maxlength:50});</script>
+							</div>
+
+							<div class="ui-grid-col-4">
+								<label class="field-label resp-label-section"><label id="form_eapp:j_idt777" class="ui-outputlabel ui-widget field-label-mandate" for="form_eapp:mobno"><span class="ui-outputlabel-label">Mobile Number </span></label></label><script id="form_eapp:j_idt779_s" type="text/javascript">PrimeFaces.cw("KeyFilter","widget_form_eapp_j_idt779",{id:"form_eapp:j_idt779",target:"form_eapp:mobno",mask:"num",preventPaste:true});</script><input id="form_eapp:mobno" name="form_eapp:mobno" type="text" value="X" class="ui-inputfield ui-inputtext ui-widget ui-state-default ui-corner-all " maxlength="10" size="10" /><script id="form_eapp:mobno_s" type="text/javascript">PrimeFaces.cw("InputText","widget_form_eapp_mobno",{id:"form_eapp:mobno",maxlength:10});</script>
+
+
+							</div>
+
+							<div class="ui-grid-col-4">
+								<label class="field-label resp-label-section"><label id="form_eapp:j_idt781" class="ui-outputlabel ui-widget" style="visibility:hidden"><span class="ui-outputlabel-label">generate</span></label></label><button id="form_eapp:gnrtOtp" name="form_eapp:gnrtOtp" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only top-space" onclick="PrimeFaces.bcn(this,event,[function(event){PF('block_panel_new').show();},function(event){PrimeFaces.ab({s:&quot;form_eapp:gnrtOtp&quot;,f:&quot;form_eapp&quot;,u:&quot;form_eapp:mobno form_eapp:otptext form_eapp:sbtbtn form_eapp:gnrtOtp form_eapp:refid&quot;,onco:function(xhr,status,args,data){PF('block_panel_new').hide();;}});return false;}]);" style="margin-top: 2px !important;margin-left: 0px !important;" type="submit"><span class="ui-button-text ui-c">Generate OTP</span></button><script id="form_eapp:gnrtOtp_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_form_eapp_gnrtOtp",{id:"form_eapp:gnrtOtp"});</script>
+
+
+							</div>
+						</div>
+						<div class="ui-grid-row">
+							<div class="ui-grid-col-4">
+								<label class="field-label resp-label-section "><label id="form_eapp:j_idt784" class="ui-outputlabel ui-widget field-label-mandate" for="form_eapp:otptext"><span class="ui-outputlabel-label">Enter OTP</span></label>
+								</label><input id="form_eapp:otptext" name="form_eapp:otptext" type="password" class="ui-password ui-inputfield ui-widget ui-state-default ui-corner-all ui-state-disabled " disabled="disabled" maxlength="4" /><script id="form_eapp:otptext_s" type="text/javascript">PrimeFaces.cw("Password","widget_form_eapp_otptext",{id:"form_eapp:otptext"});</script><label id="form_eapp:refid" class="ui-outputlabel ui-widget"><span class="ui-outputlabel-label"></span></label>
+							</div>
+						</div>
+
+						<div class="ui-grid-row top-space">
+							<div class="ui-grid-col-12 center-position"><div id="form_eapp:j_idt787" class="ui-selectbooleancheckbox ui-chkbox ui-widget"><div class="ui-helper-hidden-accessible"><input id="form_eapp:j_idt787_input" name="form_eapp:j_idt787_input" type="checkbox" onchange="PrimeFaces.ab({s:&quot;form_eapp:j_idt787&quot;,e:&quot;change&quot;,f:&quot;form_eapp&quot;,p:&quot;form_eapp:j_idt787&quot;,u:&quot;form_eapp:sbtbtn&quot;});" /></div><div class="ui-chkbox-box ui-widget ui-corner-all ui-state-default"><span class="ui-chkbox-icon ui-icon ui-icon-blank ui-c"></span></div></div><script id="form_eapp:j_idt787_s" type="text/javascript">PrimeFaces.cw("SelectBooleanCheckbox","widget_form_eapp_j_idt787",{id:"form_eapp:j_idt787"});</script><span class="red font-bold">I here by declared that the information given by me here is true to the best of my knowledge.</span>
+							</div>
+						</div>
+
+
+
+						<div class="ui-grid-row">
+							<div class="ui-grid-col-12 center-position"><button id="form_eapp:sbtbtn" name="form_eapp:sbtbtn" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only ui-state-disabled" onclick="PrimeFaces.bcn(this,event,[function(event){PF('block_panel_new').show();},function(event){PrimeFaces.ab({s:&quot;form_eapp:sbtbtn&quot;,f:&quot;form_eapp&quot;,u:&quot;form_eapp:aadharmobilepanelid&quot;,onco:function(xhr,status,args,data){PF('block_panel_new').hide();;}});return false;}]);" type="submit" disabled="disabled"><span class="ui-button-text ui-c">Submit</span></button><script id="form_eapp:sbtbtn_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_form_eapp_sbtbtn",{id:"form_eapp:sbtbtn",disabledAttr:true});</script><button id="form_eapp:j_idt790" name="form_eapp:j_idt790" type="button" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only center-position" onclick="window.open('\/vahanservice\/vahan\/ui\/statevalidation\/homepage.xhtml','_self')"><span class="ui-button-text ui-c">Home</span></button><script id="form_eapp:j_idt790_s" type="text/javascript">PrimeFaces.cw("Button","widget_form_eapp_j_idt790",{id:"form_eapp:j_idt790"});</script>
+
+							</div>
+						</div>
+
+						<br /></div></div><script id="form_eapp:j_idt752_s" type="text/javascript">PrimeFaces.cw("Dialog","auth_signdlg",{id:"form_eapp:j_idt752",draggable:false,modal:true,width:"70%"});</script></div>
+			</div><div id="form_eapp:j_idt793" class="ui-blockui-content ui-widget ui-widget-content ui-corner-all ui-helper-hidden ui-shadow"><img id="form_eapp:j_idt794" src="/vahanservice/vahan/javax.faces.resource/ajax_loader_blue_auth.gif?ln=images" alt="" /></div><script id="form_eapp:j_idt793_s" type="text/javascript">PrimeFaces.cw("BlockUI","block_panel_new",{id:"form_eapp:j_idt793",block:"form_eapp:pnlgrd_eapp"});</script><div id="form_eapp:j_idt795" class="ui-blockui-content ui-widget ui-widget-content ui-corner-all ui-helper-hidden ui-shadow"><img id="form_eapp:j_idt796" src="/vahanservice/vahan/javax.faces.resource/ajax_loader_blue_auth.gif?ln=images" alt="" /></div><script id="form_eapp:j_idt795_s" type="text/javascript">PrimeFaces.cw("BlockUI","block_panel_new_validate",{id:"form_eapp:j_idt795",block:"form_eapp:pnlgrd_eapp"});</script>
+</form><div id="pnl_show" class="ui-outputpanel ui-widget datatable-panel" style="margin: 0 auto;"></div><div id="challan_dialog" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container" style="display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="challan_dialog_title" class="ui-dialog-title">Information!!!</span></div><div class="ui-dialog-content ui-widget-content" id="challan_dialog_content"><div id="j_idt797" class="ui-outputpanel ui-widget">
+				<div class="nav-item" style="margin: 15px auto;">
+					<div class="ui-grid-row top-space left-space">There is/are Challan(s) pending for this vehicle. Please visit eChallan Site
+
+						<div class="inline-section">
+							<a href="https://echallan.parivahan.gov.in/index/accused-challan" target="_blank"><span class="font-bold red"> Click Here </span></a>
+						</div>  to view/clear pending Challans. Please clear your Challans in order to avoid any inconvenience while availing the Vahan Services or at Enforcement Points.
+
+					</div>
+				</div><div id="j_idt806" class="ui-outputpanel ui-widget center-position"><button id="j_idt807" name="j_idt807" type="button" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only center-position" onclick="window.open('\/vahanservice\/vahan\/ui\/statevalidation\/homepage.xhtml','_self')"><span class="ui-button-text ui-c">Home</span></button><script id="j_idt807_s" type="text/javascript">PrimeFaces.cw("Button","widget_j_idt807",{id:"j_idt807"});</script></div></div></div></div><script id="challan_dialog_s" type="text/javascript">PrimeFaces.cw("Dialog","challandialog",{id:"challan_dialog",modal:true,width:"600",height:"160px",closeOnEscape:true});</script><div id="challan_dialog_notRestrict" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container" style="display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="challan_dialog_notRestrict_title" class="ui-dialog-title">Information!!!</span></div><div class="ui-dialog-content ui-widget-content" id="challan_dialog_notRestrict_content"><div id="j_idt808" class="ui-outputpanel ui-widget">
+				<div class="nav-item" style="margin: 15px auto;">
+					<div class="ui-grid-row top-space left-space">There is/are Challan(s) pending for this vehicle. Please visit eChallan Site
+
+						<div class="inline-section">
+							<a href="https://echallan.parivahan.gov.in/index/accused-challan" target="_blank"><span class="font-bold blue"> Click Here </span></a>
+						</div>  to view/clear pending Challans. Please clear your Challans in order to avoid any inconvenience while availing the Vahan Services or at Enforcement Points.
+
+					</div>
+				</div><div id="j_idt817" class="ui-outputpanel ui-widget center-position"><button id="j_idt818" name="j_idt818" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only center-position" onclick="PrimeFaces.bcn(this,event,[function(event){PF('block_panel').show();},function(event){PrimeFaces.ab({s:&quot;j_idt818&quot;,u:&quot;form_eapp&quot;,onco:function(xhr,status,args,data){PF('challandialognotRestrict').hide();;}});return false;}]);" type="submit"><span class="ui-button-text ui-c">Proceed</span></button><script id="j_idt818_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_j_idt818",{id:"j_idt818"});</script></div></div></div></div><script id="challan_dialog_notRestrict_s" type="text/javascript">PrimeFaces.cw("Dialog","challandialognotRestrict",{id:"challan_dialog_notRestrict",modal:true,width:"600",height:"160px",closeOnEscape:true});</script><div id="ats_fitMsg" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container generateOTP-btn-dialog" style="display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="ats_fitMsg_title" class="ui-dialog-title">Alert!!</span></div><div class="ui-dialog-content ui-widget-content" id="ats_fitMsg_content"><div id="j_idt819" class="ui-outputpanel ui-widget">
+				<div class="datatable-panel" style="margin: 0px auto;">
+					<div class="ui-grid-row top-space left-space">
+						<a href="https://vahan.parivahan.gov.in/AFMS" target="_blank">
+						</a>
+					</div>
+				</div><div id="j_idt825" class="ui-outputpanel ui-widget center-position"><button id="j_idt826" name="j_idt826" type="button" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only center-position" onclick="window.open('\/vahanservice\/vahan\/ui\/statevalidation\/homepage.xhtml','_self')"><span class="ui-button-text ui-c">Home</span></button><script id="j_idt826_s" type="text/javascript">PrimeFaces.cw("Button","widget_j_idt826",{id:"j_idt826"});</script></div></div></div></div><script id="ats_fitMsg_s" type="text/javascript">PrimeFaces.cw("Dialog","atsfitMsgDlg",{id:"ats_fitMsg",width:"550",height:"200",closeOnEscape:true});</script><div id="static_ins_dialog" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container submit_online_appl" style="display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="static_ins_dialog_title" class="ui-dialog-title"></span></div><div class="ui-dialog-content ui-widget-content" id="static_ins_dialog_content"><div id="j_idt827" class="ui-outputpanel ui-widget submitdialogimage">
+
+				<div class="important">Important Steps :-</div>
+				<ul>
+					<li><img id="j_idt829" src="/vahanservice/vahan/javax.faces.resource/homepage-content-icons/picon.png?ln=images" alt="" class="inline-section" width="30" height="30" />   Fill Application Form</li>
+					<li><img id="j_idt834" src="/vahanservice/vahan/javax.faces.resource/homepage-content-icons/picon.png?ln=images" alt="" class="inline-section" width="30" height="30" />   Make Payment</li>
+				</ul>
+
+				<div class="ui-grid-row center-position top-space">
+					<div class="ui-grid-col-10"><button id="static_dia_ok" name="static_dia_ok" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only top-space bottom-space" onclick="PrimeFaces.bcn(this,event,[function(event){PF('block_panel').show();},function(event){PrimeFaces.ab({s:&quot;static_dia_ok&quot;,u:&quot;pnl_show form_eapp&quot;,onco:function(xhr,status,args,data){PF('staticinsdialog').hide();;}});return false;}]);" type="submit"><span class="ui-button-text ui-c">OK</span></button><script id="static_dia_ok_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_static_dia_ok",{id:"static_dia_ok"});</script>
+					</div>
+				</div></div></div></div><script id="static_ins_dialog_s" type="text/javascript">PrimeFaces.cw("Dialog","staticinsdialog",{id:"static_ins_dialog",width:"500",height:"345",closeOnEscape:true});</script><div id="j_idt840" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container" style="display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="j_idt840_title" class="ui-dialog-title"></span><a href="#" class="ui-dialog-titlebar-icon ui-dialog-titlebar-close ui-corner-all" aria-label="Close"><span class="ui-icon ui-icon-closethick"></span></a></div><div class="ui-dialog-content ui-widget-content" id="j_idt840_content">
+			<div class="ui-grid-row">
+				<div class="ui-grid-col-12 center-position"><label id="j_idt842" class="ui-outputlabel ui-widget"><span class="ui-outputlabel-label">No information of previous paid tax is available in the system.Please visit your RTO to get it updated.</span></label><button id="j_idt843" name="j_idt843" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" onclick="PrimeFaces.ab({s:&quot;j_idt843&quot;});return false;" type="submit"><span class="ui-button-text ui-c">OK</span></button><script id="j_idt843_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_j_idt843",{id:"j_idt843"});</script>
+				</div>
+			</div></div></div><script id="j_idt840_s" type="text/javascript">PrimeFaces.cw("Dialog","noInformationTax",{id:"j_idt840",closeOnEscape:true});</script><div id="noUpdateMobileNoPnl" class="ui-outputpanel ui-widget"><div id="j_idt845" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container" style="display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="j_idt845_title" class="ui-dialog-title"></span><a href="#" class="ui-dialog-titlebar-icon ui-dialog-titlebar-close ui-corner-all" aria-label="Close"><span class="ui-icon ui-icon-closethick"></span></a></div><div class="ui-dialog-content ui-widget-content" id="j_idt845_content">
+				<div class="ui-grid-row">
+					<div class="ui-grid-col-12 center-position"><label id="j_idt847" class="ui-outputlabel ui-widget"><span class="ui-outputlabel-label">Mobile Number is not registered in Vahan4. Please register your mobile number(which will be used in all further transaction) by &gt;&gt;ONLINE SERVICES &gt;&gt;UPDATE YOUR MOBILE NUMBER OR visiting RTO.</span></label><button id="j_idt848" name="j_idt848" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" onclick="PrimeFaces.ab({s:&quot;j_idt848&quot;,onco:function(xhr,status,args,data){PF('noUpdateMobileNo').hide();;}});return false;" type="submit"><span class="ui-button-text ui-c">OK</span></button><script id="j_idt848_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_j_idt848",{id:"j_idt848"});</script>
+					</div>
+				</div></div></div><script id="j_idt845_s" type="text/javascript">PrimeFaces.cw("Dialog","noUpdateMobileNo",{id:"j_idt845",closeOnEscape:true});</script></div><div id="renewalbenotallowed" class="ui-outputpanel ui-widget"><div id="j_idt850" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container" style="display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="j_idt850_title" class="ui-dialog-title"></span><a href="#" class="ui-dialog-titlebar-icon ui-dialog-titlebar-close ui-corner-all" aria-label="Close"><span class="ui-icon ui-icon-closethick"></span></a></div><div class="ui-dialog-content ui-widget-content" id="j_idt850_content">
+				<div class="ui-grid-row">
+					<div class="ui-grid-col-12 center-position"><label id="j_idt852" class="ui-outputlabel ui-widget"><span class="ui-outputlabel-label">The service is not allowed as per GSR 29(E), Rule 52A, the certificate of registration of Government vehicles shall expire after 15 years in respect of a motor vehicle owned by : the Central Government or the State Government or Union Territory administrations or any Municipal Corporation or Municipality or Panchayat or a State transport undertaking established under the Road Transport Corporation Act, 1950 (64 of 1950) and the Companies Act, 2013 (18 of 2013) or a Public sector undertaking or an autonomous body owned or controlled by the Central Government or the State Government.</span></label><button id="j_idt853" name="j_idt853" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" onclick="PrimeFaces.ab({s:&quot;j_idt853&quot;});return false;" type="submit"><span class="ui-button-text ui-c">OK</span></button><script id="j_idt853_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_j_idt853",{id:"j_idt853"});</script>
+					</div>
+				</div></div></div><script id="j_idt850_s" type="text/javascript">PrimeFaces.cw("Dialog","renewalbenotallowedDlg",{id:"j_idt850",closeOnEscape:true});</script></div><div id="retentionnotallowed" class="ui-outputpanel ui-widget"><div id="j_idt855" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container" style="display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="j_idt855_title" class="ui-dialog-title"></span></div><div class="ui-dialog-content ui-widget-content" id="j_idt855_content">
+				<div class="ui-grid-row">
+					<div class="ui-grid-col-12 center-position"><label id="j_idt857" class="ui-outputlabel ui-widget"><span class="ui-outputlabel-label"></span></label><button id="j_idt858" name="j_idt858" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" onclick="PrimeFaces.ab({s:&quot;j_idt858&quot;});return false;" type="submit"><span class="ui-button-text ui-c">OK</span></button><script id="j_idt858_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_j_idt858",{id:"j_idt858"});</script>
+					</div>
+				</div></div></div><script id="j_idt855_s" type="text/javascript">PrimeFaces.cw("Dialog","retentionnotallowedDlg",{id:"j_idt855",closeOnEscape:true});</script></div><div id="greenTaxToBeChecked" class="ui-outputpanel ui-widget"><div id="j_idt860" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container" style="display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="j_idt860_title" class="ui-dialog-title"></span><a href="#" class="ui-dialog-titlebar-icon ui-dialog-titlebar-close ui-corner-all" aria-label="Close"><span class="ui-icon ui-icon-closethick"></span></a></div><div class="ui-dialog-content ui-widget-content" id="j_idt860_content">
+				<div class="ui-grid-row">
+					<div class="ui-grid-col-12 center-position"><label id="j_idt862" class="ui-outputlabel ui-widget"><span class="ui-outputlabel-label">Green Tax is Pending, As per directions from State Transport Department For availing Any services first You have to pay green tax. Please contact respective RTO for detailed information.</span></label><button id="j_idt863" name="j_idt863" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" onclick="PrimeFaces.ab({s:&quot;j_idt863&quot;});return false;" type="submit"><span class="ui-button-text ui-c">OK</span></button><script id="j_idt863_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_j_idt863",{id:"j_idt863"});</script>
+					</div>
+				</div></div></div><script id="j_idt860_s" type="text/javascript">PrimeFaces.cw("Dialog","greenTaxToBeCheckedDlg",{id:"j_idt860",closeOnEscape:true});</script></div><div id="gstNameMatching" class="ui-outputpanel ui-widget"><div id="j_idt865" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container" style="display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="j_idt865_title" class="ui-dialog-title"></span><a href="#" class="ui-dialog-titlebar-icon ui-dialog-titlebar-close ui-corner-all" aria-label="Close"><span class="ui-icon ui-icon-closethick"></span></a></div><div class="ui-dialog-content ui-widget-content" id="j_idt865_content">
+				<div class="ui-grid-row">
+					<div class="ui-grid-col-12 center-position"><div id="j_idt868" class="ui-outputpanel ui-widget center-position"><button id="j_idt869" name="j_idt869" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only" onclick="PrimeFaces.bcn(this,event,[function(event){PF('block_panel').show();},function(event){PrimeFaces.ab({s:&quot;j_idt869&quot;,u:&quot;pnl_show form_eapp static_ins_dialog gstin_Msg&quot;,onco:function(xhr,status,args,data){PF('block_panel').hide();;}});return false;}]);" type="submit"><span class="ui-button-text ui-c">OK</span></button><script id="j_idt869_s" type="text/javascript">PrimeFaces.cw("CommandButton","widget_j_idt869",{id:"j_idt869"});</script></div>
+					</div>
+				</div></div></div><script id="j_idt865_s" type="text/javascript">PrimeFaces.cw("Dialog","gstDetailsNameValidation",{id:"j_idt865"});</script></div><div id="stopping_Srvices_Msg" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container" style="display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="stopping_Srvices_Msg_title" class="ui-dialog-title">Important Information</span></div><div class="ui-dialog-content ui-widget-content" id="stopping_Srvices_Msg_content"><div id="j_idt871" class="ui-outputpanel ui-widget">
+				<div class="datatable-panel" style="margin: 0px auto;">
+					<div class="ui-grid-row top-space left-space">
+					</div>
+				</div><div id="j_idt875" class="ui-outputpanel ui-widget center-position"><button id="j_idt876" name="j_idt876" type="button" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only center-position" onclick="window.open('\/vahanservice\/vahan\/ui\/statevalidation\/homepage.xhtml','_self')"><span class="ui-button-text ui-c">Home</span></button><script id="j_idt876_s" type="text/javascript">PrimeFaces.cw("Button","widget_j_idt876",{id:"j_idt876"});</script></div></div></div></div><script id="stopping_Srvices_Msg_s" type="text/javascript">PrimeFaces.cw("Dialog","stoppingSrvicesMsgDlg",{id:"stopping_Srvices_Msg",width:"550",height:"200",closeOnEscape:true});</script><div id="gstin_Msg" class="ui-dialog ui-widget ui-widget-content ui-corner-all ui-shadow ui-hidden-container" style="display:none"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span id="gstin_Msg_title" class="ui-dialog-title">Important Information</span></div><div class="ui-dialog-content ui-widget-content" id="gstin_Msg_content"><div id="j_idt877" class="ui-outputpanel ui-widget">
+				<div class="datatable-panel" style="margin: 0px auto; font-size: 16px !important; text-align: justify; font-weight: 600;">
+					<div class="ui-grid-row top-space left-space">
+					</div>
+					<div class="ui-grid-row top-space left-space">You may continue to avail the service through mobile OTP-based verification. Please note that, upon proceeding through mobile OTP-based verification, you will be required to visit the concerned RTO for further processing.
+					</div>
+				</div><div id="j_idt883" class="ui-outputpanel ui-widget center-position"><button id="j_idt884" name="j_idt884" type="button" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only center-position" onclick="window.open('\/vahanservice\/vahan\/ui\/statevalidation\/homepage.xhtml','_self')"><span class="ui-button-text ui-c">Home</span></button><script id="j_idt884_s" type="text/javascript">PrimeFaces.cw("Button","widget_j_idt884",{id:"j_idt884"});</script></div></div></div></div><script id="gstin_Msg_s" type="text/javascript">PrimeFaces.cw("Dialog","gstinMsgDlg",{id:"gstin_Msg",width:"700",height:"auto",closeOnEscape:true});</script>
+		</div></body>
+</html>]]></update><update id="j_id1:javax.faces.ViewState:0"><![CDATA[X]]></update></changes></partial-response>

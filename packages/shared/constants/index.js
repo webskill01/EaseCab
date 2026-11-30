@@ -32,4 +32,5 @@ module.exports = {
   ...require('./groupMode'),
   ...require('./support'),
   ...require('./fuel'),
+  ...require('./vehicleDocs'),
 };

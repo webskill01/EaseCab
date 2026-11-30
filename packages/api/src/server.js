@@ -6,7 +6,7 @@ const { serverEnv } = require('../config/serverEnv');
 const { PrismaClient } = require('@prisma/client');
 const Redis = require('ioredis');
 const pino = require('pino');
-const { PAYMENT_RECONCILE, RENEWAL_REMINDER } = require('@easecab/shared');
+const { PAYMENT_RECONCILE, RENEWAL_REMINDER, VEHICLE_LOOKUP, VEHICLE_REMINDER } = require('@easecab/shared');
 const { buildApp } = require('./app');
 const { createFirebaseIdentity } = require('./lib/firebaseAdmin');
 const { createChatStore } = require('./lib/firestoreChat');
@@ -79,6 +79,8 @@ async function main() {
     memberSync: { token: serverEnv.MEMBER_SYNC_TOKEN },
     // Read-only daily earnings for the finance panel.
     financeSync: { token: serverEnv.FINANCE_SYNC_TOKEN },
+    // Vehicle papers (Phase 32): botuser lookup node(s).
+    vehicleLookup: { nodes: serverEnv.LOOKUP_NODES, secret: serverEnv.LOOKUP_SECRET, stub: serverEnv.VEHICLE_LOOKUP_STUB },
   };
 
   const identity = createFirebaseIdentity({
@@ -178,10 +180,31 @@ async function main() {
   }
   const renewalTimer = setInterval(remindRenewals, RENEWAL_REMINDER.SWEEP_INTERVAL_MS);
 
+  // Vehicle papers (Phase 32): lookup pump + 9 AM IST reminder sweep. PM2 api = 1 instance, no gating.
+  async function pumpVehicleLookups() {
+    try {
+      await app.locals.vehicleLookupPump.tick();
+    } catch (err) {
+      logger.error({ err }, 'vehicle lookup pump failed');
+    }
+  }
+  async function remindVehicleDocs() {
+    try {
+      const out = await app.locals.vehicleReminder.sweep();
+      if (out.sent > 0) logger.info(out, 'vehicle reminders sent');
+    } catch (err) {
+      logger.error({ err }, 'vehicle reminder sweep failed');
+    }
+  }
+  const vehiclePumpTimer = setInterval(pumpVehicleLookups, VEHICLE_LOOKUP.PUMP_INTERVAL_MS);
+  const vehicleReminderTimer = setInterval(remindVehicleDocs, VEHICLE_REMINDER.SWEEP_INTERVAL_MS);
+
   const shutdown = (signal) => {
     logger.info({ signal }, 'shutting down api server');
     if (reconcileTimer) clearInterval(reconcileTimer);
     clearInterval(renewalTimer);
+    clearInterval(vehiclePumpTimer);
+    clearInterval(vehicleReminderTimer);
     server.close(async () => {
       await app.locals.rideFeed?.close().catch(() => {});
       await app.locals.pushDispatcher?.close().catch(() => {});

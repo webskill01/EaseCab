@@ -17,4 +17,5 @@ module.exports = {
   ...require('./services'),
   ...require('./lib/subscriptionWindow'),
   ...require('./lib/verificationGate'),
+  ...require('./lib/vehicleDates'),
 };
