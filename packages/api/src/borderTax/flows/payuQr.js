@@ -239,7 +239,9 @@ async function receiptPdf(page, log) {
       c.replaceWith(img);
     }), BAKE_STYLE);
     const html = (await page.content()).replace(/<head>/i, `<head>${BASE}`).replace(/<script[\s\S]*?<\/script>/gi, '');
-    headless = await chromium.launch(); // page.pdf needs headless; the worker's browser is headed
+    // page.pdf needs headless; the worker's browser is headed. No Playwright signal handlers: on a deploy's SIGINT they
+    // closed every browser + exit(130) mid-filing (HR 91956ff4 30 Nov: paid, receipt lost) — worker.js owns the drain.
+    headless = await chromium.launch({ handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
     const hp = await headless.newPage();
     await hp.setContent(html, { waitUntil: 'networkidle', timeout: 60_000 });
     await hp.emulateMedia({ media: 'print' });

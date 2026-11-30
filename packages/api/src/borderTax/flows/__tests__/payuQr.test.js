@@ -88,3 +88,16 @@ test('watchStatus: reads PayU status off the post-back to the treasury only, unt
   w.stop();
   assert.strictEqual(ctx.listenerCount('request'), 0);
 });
+
+test('receiptPdf: its headless browser leaves the signals to worker.js (a deploy SIGINT killed a paid filing)', async (t) => {
+  let chromium;
+  try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
+  const { receiptPdf } = require('../payuQr');
+  const real = chromium.launch;
+  let opts;
+  chromium.launch = async (o) => { opts = o; throw new Error('stop here'); };
+  t.after(() => { chromium.launch = real; });
+  const page = { waitForTimeout: async () => {}, evaluate: async () => {}, content: async () => '<head></head>' };
+  assert.strictEqual(await receiptPdf(page, () => {}), null);
+  assert.deepStrictEqual(opts, { handleSIGINT: false, handleSIGTERM: false, handleSIGHUP: false });
+});
