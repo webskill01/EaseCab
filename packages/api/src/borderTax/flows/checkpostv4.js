@@ -19,6 +19,7 @@ const { portalError, visibleBtn, alertText, solveCaptcha, VERDICT_MS } = require
 const { bankHandoff } = require('./bank');
 const { TREASURY, treasuryUp, pickSession } = require('./treasury');
 const { checkpostUp } = require('./bundleCache');
+const { watchApi } = require('./apiShapes');
 
 const CHECKPOST = 'https://services.parivahan.gov.in/checkpostv4/';
 const ENTRY_URL = `${CHECKPOST}#/admin/taxHome?statecd=`;
@@ -109,12 +110,14 @@ async function ownerStep(page, job, io) {
   await visibleBtn(page, 'Next').click();
 }
 
-/** Form + Vahan lookup; a fresh form after an insurance refusal (the open one may keep Get Details disabled). */
-async function vahanLookup(page, job, io, steps = { openForm, ownerStep }) {
+// Form + Vahan + vehicle step; insurance refusal → fresh form (old one keeps Get Details off). After Next too (HR a54bc4bf)
+async function vahanLookup(page, job, io, steps = { openForm, ownerStep, vehicleStep }) {
   for (let left = INSURANCE_RETRIES; ; left -= 1) {
     await steps.openForm(page, job.stateCd);
     try {
-      return await steps.ownerStep(page, job, io);
+      await steps.ownerStep(page, job, io);
+      io.progress?.(1); // vehicle found on Vahan
+      return await steps.vehicleStep(page, job);
     } catch (err) {
       if (err.failureCode !== BORDER_TAX_FAILURE.INSURANCE_UNVERIFIED || left === 0) throw err;
       io.log(`Vahan insurance check refused, retry in ${INSURANCE_GAP_MS / 1000}s (${left} left)`);
@@ -267,9 +270,7 @@ async function disclaimerStep(page, io, pay) {
 async function fileCheckpost(page, job, io) {
   // treasury/bank down → stop before Pay Online, which would leave a bank-side PENDING lock (HP, 2026-11-14)
   const host = TREASURY[job.stateCd]?.ping;
-  if (host && !(await treasuryUp(host))) {
-    throw portalError(BORDER_TAX_FAILURE.BANK_DOWN, `${host} unreachable`);
-  }
+  if (host && !(await treasuryUp(host))) throw portalError(BORDER_TAX_FAILURE.BANK_DOWN, `${host} unreachable`);
   if (!(await checkpostUp())) throw portalError(BORDER_TAX_FAILURE.PORTAL_DOWN, 'checkpost app bundle not cached and not downloading in time');
   // HR: find a proxy session that reaches eGRAS now, while Vahan runs, not after the declaration (~10 s saved,
   // 2026-11-23). Awaited in bankHandoff, before Submit → a dead proxy still fails with no lock (bank_down).
@@ -277,9 +278,8 @@ async function fileCheckpost(page, job, io) {
   const probed = cfg?.probe && page.context().respawn ? pickSession(page.context(), cfg, page.context().respawn, io) : null;
   probed?.catch(() => {}); // its error surfaces when bankHandoff awaits it
   // io.progress(n) = steps done, the app's checklist ticks on these (real progress, not a timer)
+  watchApi(page, io); // payload shapes for the HTTP filing (30 Nov) — masked, no values
   await vahanLookup(page, job, io);
-  io.progress?.(1); // vehicle found on Vahan
-  await vehicleStep(page, job);
   io.progress?.(2); // vehicle details + checkpost accepted
   const quote = await taxStep(page, job);
   io.progress?.(3); // tax quoted; now the bank / payment page
