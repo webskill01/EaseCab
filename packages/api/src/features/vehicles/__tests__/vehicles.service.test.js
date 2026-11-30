@@ -51,6 +51,11 @@ test('add: chassis mismatch → VALIDATION_ERROR, nothing saved', async () => {
   await assert.rejects(svc.add('u1', { regnNo: 'PB01C9079', chassis5: '00000' }, NOW), (e) => e.code === 'VALIDATION_ERROR');
 });
 
+test('add: regn not on Vahan → 422 not found, nothing saved', async () => {
+  const svc = createVehiclesService({ repo: fakeRepo(), lookup: { chassis: async () => ({ match: false, notFound: true }) }, isMember: async () => false, incr: fakeRedisCounter() });
+  await assert.rejects(svc.add('u1', { regnNo: 'HR26DQ5551', chassis5: '00000' }, NOW), (e) => e.statusCode === 422 && /not found/i.test(e.message));
+});
+
 test('add: chassis ok → saved and queued now', async () => {
   const repo = fakeRepo();
   const svc = createVehiclesService({ repo, lookup: { chassis: async () => ({ match: true }) }, isMember: async () => false, incr: fakeRedisCounter() });

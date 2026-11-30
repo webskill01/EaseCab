@@ -437,6 +437,7 @@
       "slow": "Ismein 2 minute tak lag sakte hain",
       "error": {
         "mismatch": "Chassis number is gaadi se match nahi karta",
+        "notFound": "Yeh gaadi Vahan pe nahi mili. Number check karo.",
         "limit": "Aap zyada se zyada 5 gaadiyan save kar sakte ho.",
         "rate": "Aaj bahut baar try ho gaya. Kal phir try karo.",
         "down": "Sarkari portal abhi busy hai. Kuch minute baad try karo.",

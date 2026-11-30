@@ -83,6 +83,7 @@ function createVehiclesService({ repo, lookup, isMember, incr }) {
       if (await incr(['vehicles', 'add', userId], 86400) > VEHICLE_LOOKUP.ADD_PER_DAY) throw AppError.fromCode(ERROR_CODES.RATE_LIMITED);
       const res = await lookup.chassis(regnNo, chassis5);
       if (res.status === LOOKUP_RESULT.BLOCKED) throw new AppError(ERROR_CODES.INTERNAL_ERROR, 'Govt portal not responding', 503);
+      if (res.notFound) throw new AppError(ERROR_CODES.VALIDATION_ERROR, 'Vehicle not found on Vahan', 422);
       if (!res.match) throw new AppError(ERROR_CODES.VALIDATION_ERROR, 'Chassis number does not match', 422);
       const { vehicleId } = await repo.saveForUser(userId, regnNo, now);
       return this.get(userId, vehicleId);

@@ -101,14 +101,15 @@ async function openServices(s, regnNo) {
  * @param {{ fetch?: typeof fetch }} deps
  */
 function createVahanChassis({ fetch = globalThis.fetch } = {}) {
-  /** @returns {Promise<{ match: boolean, taxUpto: string|null, fitUpto: string|null, regnDate: string|null }>} Throws on portal flow break. */
+  /** @returns {Promise<{ match: boolean, taxUpto: string|null, fitUpto: string|null, regnDate: string|null }>} notFound = VAHAN has no such regn. Throws on portal flow break. */
   async function check(regnNo, chassis5) {
     const s = session(fetch);
     let h = await openServices(s, regnNo);
     const act = unescape((h.match(/<form id="loginForm"[^>]*action="([^"]+)"/) || [])[1] || '');
     if (!act) throw new Error('vahan: no services form');
     h = await s.post(act, { ...fieldsOf(h, 'loginForm'), loginForm: 'loginForm', tax: 'tax', pur_cd: '58', 'javax.faces.ViewState': s.S.vs });
-    if (!h.includes('tf_chasis_no')) throw new Error('vahan: no chassis form');
+    // VAHAN shows no message for an unknown regn: it just bounces to its login page (pinned 2026-11-30, HR26DQ5551)
+    if (!h.includes('tf_chasis_no')) return { match: false, notFound: true, regnDate: null, taxUpto: null, fitUpto: null };
     const ef = () => ({ ...fieldsOf(h, 'form_eapp'), 'form_eapp:tf_chasis_no': chassis5 });
     await s.ajax('form_eapp', 'form_eapp:validate_button', { exec: '@all', render: '@all', fields: ef(), timeoutMs: VEHICLE_LOOKUP.CHASSIS_VERIFY_TIMEOUT_MS });
     const r = await s.ajax('form_eapp', 'form_eapp:tf_show_button', { exec: '@all', render: '@all', fields: ef() });

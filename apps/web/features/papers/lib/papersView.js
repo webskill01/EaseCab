@@ -94,7 +94,7 @@ export function agoLabel(iso, locale = 'en') {
 
 /** Add-sheet error key (papers.addSheet.error.*) from the API error. */
 export function addErrorKey(e) {
-  if (e?.status === 422) return /limit/i.test(e.message) ? 'limit' : 'mismatch'
+  if (e?.status === 422) return /limit/i.test(e.message) ? 'limit' : /not found/i.test(e.message) ? 'notFound' : 'mismatch'
   if (e?.status === 429) return 'rate'
   if (e?.status === 503) return 'down'
   return 'generic'

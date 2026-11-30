@@ -48,6 +48,7 @@ describe('papersView', () => {
     expect(addErrorKey({ status: 422, message: 'Vehicle limit reached' })).toBe('limit')
     expect(addErrorKey({ status: 429 })).toBe('rate')
     expect(addErrorKey({ status: 503 })).toBe('down')
+    expect(addErrorKey({ status: 422, message: 'Vehicle not found on Vahan' })).toBe('notFound')
     expect(addErrorKey({ status: 500 })).toBe('generic')
   })
 })
