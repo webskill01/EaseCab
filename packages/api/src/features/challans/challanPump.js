@@ -19,6 +19,7 @@ function createChallanPump({ repo, lookup, service, logger = console }) {
         if (!v) return;
         const skip = (await repo.listByVehicle(v.id)).filter((c) => c.photoKeys.length).map((c) => c.challanNo);
         let result;
+        const t0 = Date.now();
         try {
           result = await lookup.challan(v.regnNo, v.regnDate, skip);
         } catch (err) {
@@ -26,6 +27,8 @@ function createChallanPump({ repo, lookup, service, logger = console }) {
           logger.warn({ vehicleId: v.id, err: err.message }, 'challan node down, requeued');
           return await repo.queue(v.id, new Date(now.getTime() + VEHICLE_LOOKUP.NODE_DOWN_RETRY_MIN * 60000));
         }
+        // timing for tuning: node round trip incl. eChallan, captcha and photos (no regn logged)
+        logger.info({ vehicleId: v.id, status: result.status, challans: result.challans?.length ?? 0, ms: Date.now() - t0 }, 'challan check done');
         if (result.status === LOOKUP_RESULT.BLOCKED) logger.warn({ vehicleId: v.id }, 'challan portal error');
         await service.applyCheck(v, result, now);
       } finally {

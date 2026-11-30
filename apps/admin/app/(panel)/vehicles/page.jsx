@@ -18,15 +18,28 @@ const LOOKUP = Object.freeze({
   failed: ['Lookup failing', 'red'], not_found: ['Not on Vahan', 'red'],
 })
 
+const CHALLAN = Object.freeze({
+  never: ['Challan not checked', 'slate'], queued: ['Checking challans', 'blue'], failed: ['Challan check failing', 'red'], ok: ['No pending challan', 'green'],
+})
+const rupees = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`
+
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium' }) : '—')
 
-function Stat({ label, value }) {
+function Stat({ label, value, hint }) {
   return (
     <div className="rounded-ec-card border border-ec-line bg-white px-4 py-3 shadow-ec-card">
       <p className="text-xs text-ec-ink60">{label}</p>
       <p className="mt-1 text-xl font-semibold text-ec-ink">{value ?? '—'}</p>
+      {hint && <p className="mt-0.5 text-xs text-ec-ink60">{hint}</p>}
     </div>
   )
+}
+
+/** "3 pending · ₹2,500" in red, or the check state when nothing is pending. Only for vehicles with Challan on. */
+function ChallanPill({ c }) {
+  if (c.pending.count) return <span className={pill({ tone: 'red' })}>{c.pending.count} challan pending · {rupees(c.pending.amount)}</span>
+  const [label, tone] = CHALLAN[c.status] ?? [c.status, 'slate']
+  return <span className={pill({ tone })}>{label}</span>
 }
 
 function Paper({ label, doc }) {
@@ -51,14 +64,17 @@ function Row({ x }) {
         </div>
         <div className="flex flex-wrap gap-2">
           <span className={pill({ tone: x.user.member ? 'green' : 'slate' })}>{x.user.member ? 'Member' : 'Free'}</span>
-          <span className={pill({ tone: lookupTone })}>{lookupLabel}</span>
+          {x.tools.rc && <span className={pill({ tone: 'blue' })}>RC Details</span>}
+          {x.tools.challan && <span className={pill({ tone: 'blue' })}>Challan</span>}
+          {x.tools.rc && <span className={pill({ tone: lookupTone })}>{lookupLabel}</span>}
+          {x.tools.challan && <ChallanPill c={x.challan} />}
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-md border border-ec-ink bg-white px-2 py-0.5 font-mono text-sm font-bold tracking-wider text-ec-ink">{v.regnNo}</span>
         <span className="text-xs text-ec-ink60">{v.category || 'Category —'} · registered {day(v.regnDate)} · last checked {v.lastLookupAt ? day(v.lastLookupAt) : 'never'}</span>
       </div>
-      <div className="flex flex-wrap gap-1.5">{DOCS.map(([k, label]) => <Paper key={k} label={label} doc={byType[k]} />)}</div>
+      {x.tools.rc && <div className="flex flex-wrap gap-1.5">{DOCS.map(([k, label]) => <Paper key={k} label={label} doc={byType[k]} />)}</div>}
     </li>
   )
 }
@@ -68,12 +84,15 @@ export default function VehiclesPage() {
   const s = r.summary
   return (
     <div>
-      <PageHeader icon={Car} title="Vehicles" description="Vehicles drivers saved under Seva → Papers: paper dates from the govt Vahan record and the account that saved each one. Free drivers can save 2, members 5." />
+      <PageHeader icon={Car} title="Vehicles" description="Vehicles drivers saved under Seva → RC Details and Challan: paper dates from Vahan, pending challans from eChallan, and the account that saved each one. Totals leave out test accounts." />
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Saved (driver × vehicle)" value={s?.links} />
+        <Stat label="Drivers using RC or Challan" value={s?.drivers} hint={s && `${s.newDrivers} new in last 7 days`} />
+        <Stat label="RC Details drivers" value={s?.rcDrivers} />
+        <Stat label="Challan drivers" value={s?.challanDrivers} />
         <Stat label="Unique vehicles" value={s?.vehicles} />
-        <Stat label="Drivers" value={s?.drivers} />
         <Stat label="With a paper due in 30 days" value={s?.due} />
+        <Stat label="Vehicles with pending challans" value={s?.challanVehicles} hint={s && `${rupees(s.pendingAmount)} pending`} />
+        <Stat label="Challan checks failing" value={s?.challanFailing} />
       </div>
       <ListFilters q={r.q} onSearch={r.setQ} placeholder="Search regn no, driver or phone" rows={[]} />
       <QueryState
@@ -82,7 +101,7 @@ export default function VehiclesPage() {
         isEmpty={r.items.length === 0}
         emptyMessage={r.q ? 'No vehicles match this search.' : 'No vehicles saved yet'}
         errorMessage="Failed to load vehicles."
-        emptyHint="When a driver adds a vehicle under Seva → Papers, it shows up here."
+        emptyHint="When a driver adds a vehicle under Seva → RC Details or Challan, it shows up here."
       >
         <ul className="divide-y divide-ec-line overflow-hidden rounded-ec-card border border-ec-line bg-white shadow-ec-card">
           {r.items.map((x) => <Row key={x.id} x={x} />)}

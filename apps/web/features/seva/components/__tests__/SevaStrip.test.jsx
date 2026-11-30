@@ -13,7 +13,7 @@ describe('SevaStrip', () => {
   it('shows all six services in one non-scrolling row; Fuel is tagged new and opens the finder', async () => {
     renderWithIntl(<SevaStrip />)
     const buttons = screen.getAllByRole('button')
-    expect(buttons.map((b) => b.textContent)).toEqual(['FreeBorder Tax', 'NewFuel / CNG', 'NewRC Details', 'NewChallan', 'WhatsApp', 'Refer & Earn'])
+    expect(buttons.map((b) => b.textContent)).toEqual(['FreeBorder Tax', 'NewFuel / CNG', 'NewRC\nDetails', 'NewChallan', 'WhatsApp\nGroups', 'Refer & Earn'])
     expect(buttons[0].parentElement.className).toContain('grid-cols-6')
     expect(buttons[0].parentElement.className).not.toContain('overflow-x')
     await userEvent.setup().click(buttons[1])
@@ -23,8 +23,8 @@ describe('SevaStrip', () => {
   it('RC Details shows a red due count instead of NEW and opens Papers', async () => {
     papers.due = 2
     renderWithIntl(<SevaStrip />)
-    const tile = screen.getByRole('button', { name: /rc details/i })
-    expect(tile.textContent).toBe('2 DUERC Details')
+    const tile = screen.getByRole('button', { name: /rc\s+details/i })
+    expect(tile.textContent).toBe('2 DUERC\nDetails')
     await userEvent.setup().click(tile)
     expect(seva.openPapers).toHaveBeenCalled()
     papers.due = 0

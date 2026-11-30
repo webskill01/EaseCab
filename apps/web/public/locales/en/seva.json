@@ -16,7 +16,8 @@
     "papers": "RC Details",
     "due": "{count} DUE",
     "challan": "Challan",
-    "waShort": "WhatsApp"
+    "waShort": "WhatsApp\nGroups",
+    "papersShort": "RC\nDetails"
   },
   "wa": {
     "title": "Our WhatsApp Group",
@@ -448,7 +449,7 @@
         "generic": "Couldn't add the vehicle. Try again."
       },
       "alsoChallan": "Also check challans for this vehicle",
-      "alsoPapers": "Also track RC details for this vehicle",
+      "alsoPapers": "Also see RC details for this vehicle",
       "subChallan": "We'll check the govt eChallan site for pending fines on this vehicle.",
       "submitChallan": "Check challans"
     },
@@ -485,7 +486,7 @@
     "pendingList": "Pending challans",
     "pending": "Pending",
     "noPending": "No pending challans",
-    "checking": "Checking challans on the govt site… about a minute",
+    "checking": "Checking challans on the govt website…",
     "checkingShort": "Checking…",
     "busy": "Govt challan site isn't answering right now. Tap Check again in a while.",
     "checkAgain": "Check again",

@@ -16,7 +16,8 @@
     "papers": "RC Details",
     "due": "{count} baaki",
     "challan": "Challan",
-    "waShort": "WhatsApp"
+    "waShort": "WhatsApp\nGroups",
+    "papersShort": "RC\nDetails"
   },
   "wa": {
     "title": "Humara WhatsApp Group",
@@ -448,7 +449,7 @@
         "generic": "Gaadi add nahi hui. Phir try karo."
       },
       "alsoChallan": "Is gaadi ke challan bhi check karo",
-      "alsoPapers": "Is gaadi ki RC details bhi track karo",
+      "alsoPapers": "Is gaadi ki RC details bhi dekho",
       "subChallan": "Hum sarkari eChallan site pe is gaadi ke baaki challan check karenge.",
       "submitChallan": "Challan check karo"
     },
@@ -485,7 +486,7 @@
     "pendingList": "Baaki challan",
     "pending": "Baaki",
     "noPending": "Koi challan baaki nahi",
-    "checking": "Sarkari site pe challan check ho rahe hain… lagbhag 1 minute",
+    "checking": "Sarkari website se challan check ho rahe hain…",
     "checkingShort": "Check ho raha hai…",
     "busy": "Sarkari challan site abhi jawab nahi de rahi. Thodi der baad Dobara check karo dabao.",
     "checkAgain": "Dobara check karo",

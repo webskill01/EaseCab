@@ -16,10 +16,12 @@ const ACTIONS = Object.freeze([
   ['waGroup', Whatsapp, 'openWaGroup', 'from-ec-wa to-[#128C7E]', null],
   ['refer', Gift, 'openRefer', 'from-[#8B5CF6] to-[#6D28D9]', null],
 ])
+// Strip-only labels with a line break (RC / Details), so each word gets the full 1/6 width
+const STRIP_LABEL = Object.freeze({ waGroup: 'waShort', papers: 'papersShort' })
 const BADGE_TONE = Object.freeze({ new: 'bg-ec-warning text-white', free: 'bg-ec-successBg text-ec-successTx', due: 'bg-ec-danger text-white' })
 
-/** Launcher-style action: coloured icon tile with an optional corner tag, 2-line label under it. */
-function Action({ onClick, Icon, label, tone, badge, badgeKey }) {
+/** Launcher-style action: coloured icon tile with an optional corner tag, 2-line label under it (WhatsApp alone bleeds into the 4px gap so it fits at 360px). */
+function Action({ onClick, Icon, label, tone, badge, badgeKey, wide }) {
   return (
     <button type="button" onClick={onClick}
       className="group flex min-w-0 flex-col items-center gap-1.5 rounded-xl pb-0.5 pt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ec-blue">
@@ -29,7 +31,7 @@ function Action({ onClick, Icon, label, tone, badge, badgeKey }) {
           <span className={`absolute -right-2.5 -top-1.5 rounded-full px-1.5 text-[9px] font-extrabold uppercase leading-4 tracking-wide ring-2 ring-ec-bg ${BADGE_TONE[badgeKey]}`}>{badge}</span>
         )}
       </span>
-      <span className="line-clamp-2 w-full text-center text-[10.5px] font-bold leading-[1.2] tracking-[-0.02em] text-ec-ink">{label}</span>
+      <span className={`${wide ? '-mx-1 w-[calc(100%+0.5rem)]' : 'w-full'} whitespace-pre-line text-center text-[10.5px] font-bold leading-[1.2] tracking-[-0.02em] text-ec-ink`}>{label}</span>
     </button>
   )
 }
@@ -51,7 +53,7 @@ export function SevaStrip() {
         {ACTIONS.map(([key, Icon, action, tone, tag]) => {
           const badgeKey = key === 'papers' && due > 0 ? 'due' : tag
           const badge = badgeKey === 'due' ? t('tiles.due', { count: due }) : badgeKey ? t(`tiles.${badgeKey}`) : null
-          return <Action key={key} onClick={seva[action]} Icon={Icon} label={t(`tiles.${key === 'waGroup' ? 'waShort' : key}`)} tone={tone} badgeKey={badgeKey} badge={badge} />
+          return <Action key={key} onClick={seva[action]} Icon={Icon} label={t(`tiles.${STRIP_LABEL[key] ?? key}`)} tone={tone} badgeKey={badgeKey} badge={badge} wide={key === 'waGroup'} />
         })}
       </div>
       {seva.sheet === 'wa' && <WaGroupSheet onClose={seva.close} />}
