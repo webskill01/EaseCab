@@ -1,5 +1,7 @@
 'use strict';
 
+/* global document -- page.evaluate callbacks run in the browser */
+
 const test = require('node:test');
 const assert = require('node:assert');
 const { BORDER_TAX_FAILURE: F } = require('@easecab/shared');
@@ -55,6 +57,24 @@ test('declaration captcha: typed exactly as the page drew it — no OCR, no driv
     });
     assert.match(logs[0], /^captcha declaration: read off the page "[1-9a-zA-Z@#]{6}"$/);
   }
+});
+
+test('declaration captcha: a next page slower than done() gets a second wait, not "rejected" (HR 6165f0c4)', async (t) => {
+  let chromium;
+  try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
+  const { solveCaptcha, canvasCodeHook } = require('../portal');
+  const browser = await chromium.launch().catch(() => null);
+  if (!browser) return t.skip('chromium not installed');
+  t.after(() => browser.close());
+  const context = await browser.newContext();
+  await context.addInitScript(canvasCodeHook);
+  const page = await context.newPage();
+  await page.setContent(DECLARATION);
+  await solveCaptcha(page, { log: () => {} }, { // Pay Online: captcha box gone, next page shows after 1.5s
+    step: 'declaration', input: '#inputcap', length: 6,
+    submit: () => page.evaluate(() => { document.getElementById('inputcap').remove(); setTimeout(() => { document.getElementById('ok').hidden = false; }, 1500); }),
+    done: () => page.waitForSelector('#ok', { state: 'visible', timeout: 1000 }),
+  });
 });
 
 test('vahanRefusal: no-record and same-state answers get their own codes; a wrong captcha passes', () => {

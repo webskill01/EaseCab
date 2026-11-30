@@ -54,7 +54,8 @@ const visibleBtn = (page, text) => page.locator('button:visible', { hasText: tex
 
 /** Visible modal / alert text, if any. */
 async function alertText(page) {
-  const texts = await page.$$eval('.modal.show, .swal2-popup', (a) => a.map((x) => x.innerText.trim()).filter(Boolean));
+  const texts = await page.$$eval('.modal.show, .swal2-popup', (a) => a.map((x) => x.innerText.trim()).filter(Boolean))
+    .catch(() => []); // page mid-navigation (to eTransPgi) = no alert on it
   return texts.join(' | ');
 }
 
@@ -184,11 +185,12 @@ async function solveCaptcha(page, io, opts) {
     const box = page.locator(input);
     if (await box.isVisible()) await box.fill(answer);
     if (await box.isVisible()) await submit();
-    const ok = done().then(() => true, () => false);
+    const ok = done().then(() => true, () => null); // a timeout is no verdict, not a rejection (HR 6165f0c4)
     const bad = page.waitForFunction((re) => [...document.querySelectorAll('.modal.show, .swal2-popup')]
       .some((m) => new RegExp(re, 'i').test(m.innerText)), MISMATCH.source, { timeout: VERDICT_MS }).then(() => false, () => null);
     const verdict = await Promise.race([ok, bad]);
-    if (verdict === true || (verdict === null && (await ok))) return;
+    // no verdict yet: a slow next page (eTransPgi >15s, HR 6165f0c4) gets one more VERDICT_MS before failing
+    if (verdict === true || (verdict === null && (await done().then(() => true, () => false)))) return;
     if (verdict === null) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, (await alertText(page)) || `no verdict after captcha ${step}`);
     const alert = await alertText(page);
     if (LOCKOUT.test(alert)) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, `portal lockout: ${alert.slice(0, 120)}`);

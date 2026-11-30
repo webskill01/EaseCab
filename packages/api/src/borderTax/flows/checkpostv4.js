@@ -3,8 +3,7 @@
 /* global document -- page.waitForFunction callbacks run in the browser */
 
 /**
- * checkpostv4 flow — the same NIC portal serves HR, HP, UP, RJ, UK (and more states). Mapped live:
- * HR + HP on 2026-11-03/04, UP/RJ/UK on 2026-11-04.
+ * checkpostv4 flow — the same NIC portal serves HR, HP, UP, RJ, UK (+ more). Mapped live: HR/HP 11-03/04, UP/RJ/UK 11-04.
  * Drives the portal through the Vahan payment page (eTransPgi) and returns the quote plus the
  * bank hand-off: the form that would open the govt bank page, captured instead of followed so the
  * driver's phone opens it and the driver pays the govt there (docs/BORDER-TAX.md §0, §15c).
@@ -235,7 +234,7 @@ async function taxStep(page, job) {
   return { from, upto, taxPaise: await readTaxPaise(page) };
 }
 
-async function disclaimerStep(page, io) {
+async function disclaimerStep(page, io, pay) {
   await visibleBtn(page, 'Next').click();
   await page.waitForSelector('#inputcap', { state: 'visible' });
   await solveCaptcha(page, io, {
@@ -248,6 +247,7 @@ async function disclaimerStep(page, io) {
       const close = page.locator('.modal.show button:visible', { hasText: 'Close' }).first();
       if (!ticked && (await close.waitFor({ timeout: 5000 }).then(() => true, () => false))) await close.click();
       await visibleBtn(page, 'Pay Online').click();
+      pay.clicked = true; // = a pending row on Vahan (HR 6165f0c4 30 Nov: failed after it, no clear)
       // SweetAlert "Are you sure? You want to pay online?" → Yes; a wrong captcha shows its modal instead: wait for either
       const yes = page.locator('.swal2-popup', { hasText: /sure|pay online/i }).locator('button.swal2-confirm:visible');
       await yes.or(page.locator('.modal.show')).first().waitFor({ timeout: 5000 }).catch(() => {});
@@ -256,7 +256,6 @@ async function disclaimerStep(page, io) {
     done: () => page.waitForURL(/eTransPgi/, { timeout: VERDICT_MS }),
   });
 }
-
 
 /**
  * Runs the checkpostv4 flow to the bank hand-off.
@@ -288,8 +287,9 @@ async function fileCheckpost(page, job, io) {
   // driver OKs the real amount before Pay Online, which locks the vehicle ~30 min (user, 2026-11-21: 1 in 3
   // filings timed out unpaid at the QR, each leaving a lock; replaces the 2026-11-06 "no stop here")
   await io.confirmFare?.(quote);
-  await disclaimerStep(page, io);
-  // past Pay Online = a pending row on Vahan: any failure here must clear it (HR ed9c8959 had no clear, no push)
+  const pay = { clicked: false };
+  await disclaimerStep(page, io, pay).catch((e) => { throw pay.clicked ? Object.assign(e, { atBank: true }) : e; });
+  // past Pay Online: any failure must clear the pending row (HR ed9c8959 had no clear, no push)
   const handoff = await bankHandoff(page, job.stateCd, io, probed).catch((e) => { throw Object.assign(e, { atBank: true }); });
   if (handoff.live) return { ...quote, payPage: handoff.live, ref: handoff.ref, pay: handoff.pay }; // runner shows the QR
   // No bank-page hand-off any more (2026-11-13): the driver paying outside the app left a pending
