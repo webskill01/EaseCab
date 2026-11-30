@@ -26,7 +26,7 @@ function createVehicleLookupPump({ repo, lookup, service, notifyFound, logger = 
 
   return {
     async tick(now = new Date()) {
-      if (running || lookup.nodeCount === 0) return; // ponytail: overlapping ticks skipped, node enforces the 120 s gap anyway
+      if (running || lookup.nodeCount === 0) return; // ponytail: overlapping ticks skipped; node holds GAP_SEC when it has no proxy
       running = true;
       try {
         const due = await repo.findDue(now, lookup.nodeCount);

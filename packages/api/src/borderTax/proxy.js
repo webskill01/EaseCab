@@ -2,6 +2,18 @@
 
 const { BORDER_TAX } = require('@easecab/shared');
 
+/** Proxy URL + filing sid → server/username/password for one sticky session (one IP per filing). */
+function sticky(url, sidRaw) {
+  const u = new URL(url);
+  const sid = sidRaw.replace(/[^a-z0-9]/gi, '').slice(0, 12);
+  const name = decodeURIComponent(u.username);
+  return {
+    server: `${u.protocol}//${u.host}`,
+    username: name.includes('{sid}') ? name.replace('{sid}', sid) : `${name}-sid-${sid}`,
+    password: decodeURIComponent(u.password),
+  };
+}
+
 /**
  * Playwright proxy for a filing in a PROXY_STATES state, or undefined (direct). One sticky session per
  * filing, so eGRAS → PayU keeps one IP: a "{sid}" in the username is replaced (RedScrape
@@ -11,15 +23,24 @@ const { BORDER_TAX } = require('@easecab/shared');
  */
 function proxyFor(url, job) {
   if (!url || !job?.sid || !BORDER_TAX.PROXY_STATES.includes(job.stateCd)) return undefined;
-  const u = new URL(url);
-  const sid = job.sid.replace(/[^a-z0-9]/gi, '').slice(0, 12);
-  const name = decodeURIComponent(u.username);
-  return {
-    server: `${u.protocol}//${u.host}`,
-    username: name.includes('{sid}') ? name.replace('{sid}', sid) : `${name}-sid-${sid}`,
-    password: decodeURIComponent(u.password),
-    bypass: BORDER_TAX.PROXY_BYPASS,
-  };
+  return { ...sticky(url, job.sid), bypass: BORDER_TAX.PROXY_BYPASS };
 }
 
-module.exports = { proxyFor };
+/**
+ * FALLBACK fetch for the HTTP filing's checkpostv4 calls: through the proxy on the filing's own sticky IP, any state.
+ * The normal path is the plain server fetch (user, 2026-11-30); use this only when Vahan (rpt/VahanDtls) refuses
+ * the server IP (~7 lookups / sliding 10 min) or the server fetch fails.
+ * No proxy URL or no sid → plain fetch (server IP).
+ * @param {?string} url - BORDER_TAX_PROXY_URL
+ * @param {{ sid?: string }} [job]
+ * @returns {typeof fetch}
+ */
+function proxyFetchFor(url, job, undici = require('undici')) {
+  if (!url || !job?.sid) return globalThis.fetch;
+  const p = sticky(url, job.sid);
+  const token = `Basic ${Buffer.from(`${p.username}:${p.password}`).toString('base64')}`;
+  const dispatcher = new undici.ProxyAgent({ uri: p.server, token });
+  return (input, init = {}) => undici.fetch(input, { ...init, dispatcher }); // undici's own fetch: the dispatcher must match its version
+}
+
+module.exports = { proxyFor, proxyFetchFor };

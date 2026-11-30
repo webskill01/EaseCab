@@ -37,6 +37,7 @@ const adminVehiclesQuerySchema = z.object({
 const lookupEnvSchema = z.object({
   LOOKUP_SECRET: z.string().min(32),
   LOOKUP_PORT: z.coerce.number().int().default(4100),
+  LOOKUP_PROXY_URL: z.string().url().optional(), // Checkpost lookups via proxy (one IP each); unset = server IP + GAP_SEC
 });
 
 module.exports = { normaliseRegnNo, regnNoSchema, vehicleAddSchema, vehicleAlertsSchema, vehicleIdParamSchema, adminVehiclesQuerySchema, lookupEnvSchema };

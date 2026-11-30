@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { createCheckpost, toDates } = require('../checkpost');
+const { createCheckpost, createProxiedCheckpost, toDates } = require('../checkpost');
 const { encrypt, RES_KEY } = require('../checkpostCipher');
 const FIXTURE = require('./fixtures/checkpost-vahandtls.json');
 
@@ -54,4 +54,14 @@ test('lookup: portal says record not found → not_found', async () => {
   const fetch = fakeFetch({ 'report/gencode': [IMG], 'rpt/VahanDtls': [{ status: 'Failure', message: 'Record Not Found' }] });
   const r = await createCheckpost({ fetch, readCaptcha: async () => 'abc123' }).lookup('PB01C9079');
   assert.strictEqual(r.status, 'not_found');
+});
+
+test('proxied: each lookup gets a fresh sid, its calls share one fetch', async () => {
+  const sids = [];
+  const fetchFor = (url, job) => { sids.push(job.sid); assert.strictEqual(url, 'http://u:p@proxy:1'); return fakeFetch({ 'report/gencode': [IMG], 'rpt/VahanDtls': [FIXTURE] }); };
+  const cp = createProxiedCheckpost({ proxyUrl: 'http://u:p@proxy:1', readCaptcha: async () => 'abc123', fetchFor });
+  assert.strictEqual((await cp.lookup('PB01C9079')).status, 'ok');
+  assert.strictEqual((await cp.lookup('PB01C9079')).status, 'ok');
+  assert.strictEqual(sids.length, 2);
+  assert.notStrictEqual(sids[0], sids[1]);
 });

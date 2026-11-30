@@ -25,7 +25,7 @@ const VEHICLE_LOOKUP_STATUS = Object.freeze({
 const LOOKUP_RESULT = Object.freeze({ OK: 'ok', BLOCKED: 'blocked', CAPTCHA_FAILED: 'captcha_failed', NOT_FOUND: 'not_found' });
 
 const VEHICLE_LOOKUP = Object.freeze({
-  GAP_SEC: 120, // per-IP gap, same as border tax (portal locks ~7/70 s)
+  GAP_SEC: 160, // server-IP fallback only (no LOOKUP_PROXY_URL): Vahan locks on the ~7th lookup in a sliding ~10 min (lockout 15 min); 120 s proven safe
   CAPTCHA_TRIES: 4, // portal refuses turn >= 4
   CAPTCHA_LEN: 6,
   CHECKPOST_STATE: 'HR', // stateCd the Checkpost report accepts for any regn
@@ -36,7 +36,7 @@ const VEHICLE_LOOKUP = Object.freeze({
   DAILY_RETRIES: 7,
   NODE_DOWN_RETRY_MIN: 5, // node unreachable → retry, never root
   PRE_REMINDER_HOUR_IST: 3, // recheck from 03:00 IST on a reminder day
-  PUMP_INTERVAL_MS: 120 * 1000,
+  PUMP_INTERVAL_MS: 15 * 1000, // lookups go via proxy (2-3 s each); without it the node still holds GAP_SEC
   CHASSIS_VERIFY_TIMEOUT_MS: 180 * 1000, // VAHAN validate step took 125 s once (2026-11-30); other portal calls 20 s
   NODE_TIMEOUT_MS: 200 * 1000, // root → node; must exceed CHASSIS_VERIFY_TIMEOUT_MS
   FREE_MAX_VEHICLES: 2, // free: add up to 2, no remove (gate)

@@ -1,7 +1,9 @@
 'use strict';
 
 const { CHECKPOST_DOC_FIELD, VEHICLE_LOOKUP, LOOKUP_RESULT, epochToIsoDate } = require('@easecab/shared');
+const crypto = require('node:crypto');
 const { encrypt, decrypt, REQ_KEY, RES_KEY } = require('./checkpostCipher');
+const { proxyFetchFor } = require('../borderTax/proxy');
 
 const BASE = 'https://services.parivahan.gov.in/checkpostReport/reportServiceApi/';
 const HEADERS = Object.freeze({
@@ -50,4 +52,13 @@ function createCheckpost({ fetch = globalThis.fetch, readCaptcha }) {
   return { lookup };
 }
 
-module.exports = { createCheckpost, toDates };
+/**
+ * Each lookup on its own proxy IP (fresh sticky sid, kept for its gencode + VahanDtls), so Vahan's per-IP
+ * limit (~7 lookups / sliding 10 min) never applies. No proxyUrl → plain fetch from the server IP.
+ * @param {{ proxyUrl?: string, readCaptcha: Function, fetchFor?: typeof proxyFetchFor }} deps
+ */
+function createProxiedCheckpost({ proxyUrl, readCaptcha, fetchFor = proxyFetchFor }) {
+  return { lookup: (regnNo) => createCheckpost({ readCaptcha, fetch: fetchFor(proxyUrl, { sid: crypto.randomUUID() }) }).lookup(regnNo) };
+}
+
+module.exports = { createCheckpost, createProxiedCheckpost, toDates };
