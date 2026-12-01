@@ -96,6 +96,9 @@ const { createMemberSyncRepository } = require('./features/memberSync/memberSync
 const { createMemberSyncService } = require('./features/memberSync/memberSync.service');
 const { createMemberSyncRouter } = require('./features/memberSync/memberSync.route');
 const { createFinanceSyncRouter } = require('./features/financeSync/financeSync.route');
+const { createForwarderFeedRepository } = require('./features/forwarderFeed/forwarderFeed.repository');
+const { createForwarderFeedService } = require('./features/forwarderFeed/forwarderFeed.service');
+const { createForwarderFeedRouter } = require('./features/forwarderFeed/forwarderFeed.route');
 const { createAdminWaGroupsRepository } = require('./features/admin/adminWaGroups.repository');
 const { createAdminWaGroupsService } = require('./features/admin/adminWaGroups.service');
 const { createAdminWaGroupsRouter } = require('./features/admin/adminWaGroups.route');
@@ -177,6 +180,8 @@ const { createAdminVehiclesRouter } = require('./features/admin/adminVehicles.ro
  * @param {import('ioredis').Redis} [deps.pushSubscriber] - dedicated subscriber
  *   (a second `redis.duplicate()`) backing the live city-targeted push fan-out. The
  *   dispatcher starts only when BOTH pushSubscriber and pushSender are provided.
+ * @param {import('ioredis').Redis} [deps.forwarderSubscriber] - dedicated subscriber for the
+ *   forwarder ride stream; the forwarder feed mounts only with it + config.forwarder.token.
  * @param {{ presignPut, presignGet, headObject, publicUrl }} [deps.uploads] - injected
  *   Cloudflare R2 boundary (Step 21a). Optional like chatStore/pushSender — only the
  *   uploads routes touch it, so harnesses that don't exercise uploads may omit it.
@@ -185,7 +190,7 @@ const { createAdminVehiclesRouter } = require('./features/admin/adminVehicles.ro
 /** Caller ids for the request log (internal ids, not PII). */
 const who = (req) => (req.user ? { userId: req.user.id } : req.admin ? { adminId: req.admin.id } : {});
 
-function buildApp({ prisma, redis, logger, config, identity, smsOtp = null, testLogin = null, subscriber, cashfree, surepass, chatStore, pushSender, pushSubscriber, uploads, googleRoutes = null }) {
+function buildApp({ prisma, redis, logger, config, identity, smsOtp = null, testLogin = null, subscriber, cashfree, surepass, chatStore, pushSender, pushSubscriber, forwarderSubscriber, uploads, googleRoutes = null }) {
   const app = express();
   app.disable('x-powered-by');
   // Behind Nginx — trust the first proxy hop so client IP (rate limiting) and
@@ -388,6 +393,17 @@ function buildApp({ prisma, redis, logger, config, identity, smsOtp = null, test
       v1.use('/finance-sync', createFinanceSyncRouter({
         repo: createAdminStatsRepository({ prisma }), token: config.financeSync.token, redis, logger,
       }));
+    }
+
+    // Read-only bot-ride feed (SSE + catch-up) for the external group forwarder — mounted
+    // only when FORWARDER_TOKEN is set; its own dedicated subscriber, like pushDispatcher.
+    if (config.forwarder && config.forwarder.token && forwarderSubscriber) {
+      const forwarderFeed = createForwarderFeedService({
+        repo: createForwarderFeedRepository({ prisma }), subscriber: forwarderSubscriber, logger,
+      });
+      forwarderFeed.start().catch((err) => logger.error({ err: err.message }, 'forwarder feed subscribe failed'));
+      app.locals.forwarderFeed = forwarderFeed;
+      v1.use('/internal/forwarder', createForwarderFeedRouter({ service: forwarderFeed, token: config.forwarder.token, redis, logger }));
     }
 
     // Unresolved-rides queue — live bot rides the CityResolver left without a

@@ -24,7 +24,8 @@ function encodeCursor({ receivedAt, id }) {
  * non-JSON, wrong shape, or unparseable date — throws AppError(VALIDATION_ERROR).
  *
  * @param {string} token
- * @returns {{ receivedAt: Date, id: string }}
+ * @returns {{ receivedAt: Date, id: string, raw: string }} raw = the encoded timestamp string
+ *   verbatim (keeps microseconds a Date would drop)
  * @throws {AppError} VALIDATION_ERROR on any decode failure
  */
 function decodeCursor(token) {
@@ -43,7 +44,7 @@ function decodeCursor(token) {
   if (Number.isNaN(receivedAt.getTime())) {
     throw AppError.fromCode(ERROR_CODES.VALIDATION_ERROR);
   }
-  return { receivedAt, id: parsed.i };
+  return { receivedAt, id: parsed.i, raw: parsed.r };
 }
 
 module.exports = { encodeCursor, decodeCursor };

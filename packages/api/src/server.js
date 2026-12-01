@@ -40,6 +40,8 @@ async function main() {
   // A second dedicated subscriber for the Step-15 push dispatcher (separate from the
   // SSE one so each owns its own channel set cleanly).
   const pushSubscriber = redis.duplicate();
+  // Third one for the forwarder ride stream — only when that feed is enabled.
+  const forwarderSubscriber = serverEnv.FORWARDER_TOKEN ? redis.duplicate() : null;
 
   const config = {
     corsOrigins: serverEnv.CORS_ORIGINS,
@@ -79,6 +81,8 @@ async function main() {
     memberSync: { token: serverEnv.MEMBER_SYNC_TOKEN },
     // Read-only daily earnings for the finance panel.
     financeSync: { token: serverEnv.FINANCE_SYNC_TOKEN },
+    // Read-only bot-ride feed for the group forwarder (multibot).
+    forwarder: { token: serverEnv.FORWARDER_TOKEN },
     // Vehicle papers (Phase 32): botuser lookup node(s).
     vehicleLookup: { nodes: serverEnv.LOOKUP_NODES, secret: serverEnv.LOOKUP_SECRET, stub: serverEnv.VEHICLE_LOOKUP_STUB },
   };
@@ -152,7 +156,7 @@ async function main() {
 
   // Unset key → fuel route search falls back to a straight line (no Google call).
   const googleRoutes = serverEnv.GOOGLE_MAPS_SERVER_KEY ? createGoogleRoutesClient({ apiKey: serverEnv.GOOGLE_MAPS_SERVER_KEY }) : null;
-  const app = buildApp({ prisma, redis, logger, config, identity, smsOtp, testLogin, subscriber, cashfree, surepass, chatStore, pushSender, pushSubscriber, uploads, googleRoutes });
+  const app = buildApp({ prisma, redis, logger, config, identity, smsOtp, testLogin, subscriber, cashfree, surepass, chatStore, pushSender, pushSubscriber, forwarderSubscriber, uploads, googleRoutes });
   const server = app.listen(serverEnv.PORT, () => {
     logger.info({ port: serverEnv.PORT, env: serverEnv.NODE_ENV }, 'easecab api listening');
   });
@@ -218,9 +222,11 @@ async function main() {
     server.close(async () => {
       await app.locals.rideFeed?.close().catch(() => {});
       await app.locals.pushDispatcher?.close().catch(() => {});
+      await app.locals.forwarderFeed?.close().catch(() => {});
       await prisma.$disconnect().catch(() => {});
       subscriber.disconnect();
       pushSubscriber.disconnect();
+      forwarderSubscriber?.disconnect();
       redis.disconnect();
       process.exit(0);
     });

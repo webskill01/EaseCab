@@ -148,6 +148,9 @@ const serverEnvSchema = envSchema.extend({
   // Read-only daily earnings for the EaseCab Finance panel. Unset → /finance-sync is
   // not mounted.
   FINANCE_SYNC_TOKEN: z.string().min(32).optional(),
+  // Read-only bot-ride feed for the WhatsApp group forwarder (x-forwarder-token).
+  // Required in production (parseServerEnv); unset elsewhere → route not mounted.
+  FORWARDER_TOKEN: z.string().min(32).optional(),
   // Google Routes API server key (fuel pickup → drop, Phase 30.7). IP-restricted to the
   // VPS, Routes API only. Unset → straight-line fallback (approx: true).
   GOOGLE_MAPS_SERVER_KEY: z.string().min(30).optional(),
@@ -236,6 +239,9 @@ function parseServerEnv(raw) {
   }
   if (Boolean(d.OTP_TEST_PHONE) !== Boolean(d.OTP_TEST_CODE)) {
     return { success: false, errors: ['OTP_TEST_PHONE/OTP_TEST_CODE: set both or neither'] };
+  }
+  if (d.NODE_ENV === 'production' && !d.FORWARDER_TOKEN) {
+    return { success: false, errors: ['FORWARDER_TOKEN: required in production'] };
   }
   if (!d.VEHICLE_LOOKUP_STUB && (d.LOOKUP_NODES.length === 0 || !d.LOOKUP_SECRET)) {
     return { success: false, errors: ['LOOKUP_NODES/LOOKUP_SECRET: required when VEHICLE_LOOKUP_STUB=false'] };

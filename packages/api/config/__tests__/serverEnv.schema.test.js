@@ -209,3 +209,10 @@ test('OTP_TEST_PHONE and OTP_TEST_CODE must be set together', () => {
   assert.equal(half.success, false);
   assert.equal(parseServerEnv({ ...BASE, OTP_TEST_PHONE: '+919876543210', OTP_TEST_CODE: '424242' }).success, true);
 });
+
+test('FORWARDER_TOKEN is optional outside production, required (32+) in production', () => {
+  assert.equal(parseServerEnv(BASE).success, true);
+  assert.deepEqual(parseServerEnv({ ...BASE, NODE_ENV: 'production' }).errors, ['FORWARDER_TOKEN: required in production']);
+  assert.equal(parseServerEnv({ ...BASE, NODE_ENV: 'production', FORWARDER_TOKEN: 'short' }).success, false);
+  assert.equal(parseServerEnv({ ...BASE, NODE_ENV: 'production', FORWARDER_TOKEN: 'f'.repeat(40) }).success, true);
+});

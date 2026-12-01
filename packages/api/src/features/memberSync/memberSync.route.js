@@ -21,16 +21,16 @@ function tokenMatches(given, expected) {
  * x-token gate shared by the read-only sync APIs. An IP with AUTH_MAX_FAILURES bad
  * tokens in the window gets 429, checked BEFORE the token so a blocked guesser can't
  * land a hit (CLAUDE.md §6).
- * @param {{ name: string, token: string, redis: import('ioredis').Redis, logger: { warn: Function } }} deps
+ * @param {{ name: string, token: string, header?: string, redis: import('ioredis').Redis, logger: { warn: Function } }} deps
  * @returns {import('express').RequestHandler}
  */
-function createSyncTokenGate({ name, token, redis, logger }) {
+function createSyncTokenGate({ name, token, header = 'x-token', redis, logger }) {
   return async (req, _res, next) => {
     const failKey = redisKey(name, 'auth-fail', req.ip);
     if (Number(await redis.get(failKey)) >= MEMBER_SYNC.AUTH_MAX_FAILURES) {
       throw AppError.fromCode(ERROR_CODES.RATE_LIMITED);
     }
-    if (!tokenMatches(req.headers['x-token'], token)) {
+    if (!tokenMatches(req.headers[header], token)) {
       await fixedWindowIncr(redis, failKey, MEMBER_SYNC.AUTH_WINDOW_SEC);
       logger.warn(`${name}: rejected token`);
       throw new AppError(ERROR_CODES.AUTH_REQUIRED, 'Invalid or missing token', HTTP_STATUS.UNAUTHORIZED);

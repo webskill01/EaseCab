@@ -226,6 +226,7 @@ model Ride {
   @@index([createdAt])
   @@index([pickupCityId])
   @@index([dropCityId])
+  @@index([receivedAt, id]) // forwarder keyset paging
   @@map("rides")
 }
 

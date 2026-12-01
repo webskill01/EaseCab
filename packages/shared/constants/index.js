@@ -27,6 +27,7 @@ module.exports = {
   ...require('./reports'),
   ...require('./users'),
   ...require('./memberSync'),
+  ...require('./forwarder'),
   ...require('./referrals'),
   ...require('./borderTax'),
   ...require('./groupMode'),

@@ -19,6 +19,7 @@ module.exports = {
   ...require('./users.schema'),
   ...require('./blocks.schema'),
   ...require('./memberSync.schema'),
+  ...require('./forwarder.schema'),
   ...require('./referrals.schema'),
   ...require('./waSessions.schema'),
   ...require('./borderTax.schema'),
