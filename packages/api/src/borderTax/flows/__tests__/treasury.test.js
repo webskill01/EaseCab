@@ -223,6 +223,12 @@ test('pickSession: bad proxy session → fresh ones (up to 3), then bank_down be
   assert.ok(logs.some((m) => /treasury probe 2: socket disconnected/.test(m)));
 });
 
+test('pickSession: proxy 407 (quota/auth gone) is a failed probe, not ok (HR 4acbd1b9)', async () => {
+  const { pickSession } = require('../treasury');
+  const ctx = { request: { get: async () => ({ status: () => 407 }) } };
+  await assert.rejects(pickSession(ctx, { host: 'egras.test', probe: 'https://egras.test/' }, null, { log: () => {} }), (e) => e.failureCode === 'bank_down');
+});
+
 test('slow treasury load is waited out, not re-posted (238a9491: the 2nd post bounced back to Vahan)', async (t) => {
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }

@@ -202,7 +202,8 @@ async function pickSession(context, cfg, respawn, io) {
   for (let i = 1; ; i += 1) {
     const t0 = Date.now();
     const why = await context.request.get(cfg.probe, { timeout: PROBE_MS, ignoreHTTPSErrors: true })
-      .then((r) => (r.status() < 500 ? null : `HTTP ${r.status()}`), (e) => e.message.split('\n')[0].slice(0, 100));
+      // 407 = proxy refused us (RedScrape ran out, HR 4acbd1b9 1 Dec): passed as ok → filing locked at the bank
+      .then((r) => (r.status() < 500 && r.status() !== 407 ? null : `HTTP ${r.status()}`), (e) => e.message.split('\n')[0].slice(0, 100));
     io.log?.(`treasury probe ${i}: ${why || 'ok'} in ${Date.now() - t0}ms`);
     if (!why) return context;
     if (i >= PROBE_TRIES || !respawn) throw portalError(BORDER_TAX_FAILURE.BANK_DOWN, `${cfg.host} unreachable on ${i} proxy sessions`);
