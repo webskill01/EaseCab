@@ -258,5 +258,90 @@
     }
    ]
   }
+ },
+ "taxSlab/getStateWise": {
+  "req": null,
+  "res": [
+   {
+    "vehicleClass": {
+     "code": 71
+    },
+    "vehicleType": {
+     "code": 1
+    },
+    "taxMode": {
+     "code": 1
+    },
+    "taxPurCd": {
+     "code": 58,
+     "slNo": 1,
+     "descr": "MV Tax"
+    }
+   },
+   {
+    "vehicleClass": {
+     "code": 71
+    },
+    "vehicleType": {
+     "code": 1
+    },
+    "taxMode": {
+     "code": 4
+    },
+    "taxPurCd": {
+     "code": 58,
+     "slNo": 1,
+     "descr": "MV Tax"
+    }
+   },
+   {
+    "vehicleClass": {
+     "code": 71
+    },
+    "vehicleType": {
+     "code": 1
+    },
+    "taxMode": {
+     "code": 5
+    },
+    "taxPurCd": {
+     "code": 58,
+     "slNo": 1,
+     "descr": "MV Tax"
+    }
+   },
+   {
+    "vehicleClass": {
+     "code": 71
+    },
+    "vehicleType": {
+     "code": 1
+    },
+    "taxMode": {
+     "code": 6
+    },
+    "taxPurCd": {
+     "code": 58,
+     "slNo": 1,
+     "descr": "MV Tax"
+    }
+   },
+   {
+    "vehicleClass": {
+     "code": 71
+    },
+    "vehicleType": {
+     "code": 1
+    },
+    "taxMode": {
+     "code": 7
+    },
+    "taxPurCd": {
+     "code": 58,
+     "slNo": 1,
+     "descr": "MV Tax"
+    }
+   }
+  ]
  }
 }

@@ -50,6 +50,7 @@ function shadowPay(seen, job, sent) {
     checkpost: BORDER_TAX_STATES[job.stateCd].portal?.[job.checkpost]?.[1] ?? code,
   };
   const ours = payBody({ job: { ...job, taxMode }, v: seen['rpt/VahanDtls'].res, excl: seen.getExclDriverDtls.res, form,
+    slabs: seen['taxSlab/getStateWise'].res,
     district, calc: seen['tax/fee/CalculationForPayment'].res, testAmount: seen.getSelectedState.res.testAmount, from, upto });
   return diffNames(ours, sent);
 }

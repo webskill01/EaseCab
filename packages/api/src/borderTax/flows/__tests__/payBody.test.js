@@ -17,3 +17,15 @@ test('shadowPay: names the differing fields, never values', () => {
   const sent = { ...pay.req, amount: 101, rtoName: 'KARNAL', extra: 'x' };
   assert.deepStrictEqual(shadowPay(seen, JOB, sent).sort(), ['amount', 'extra', 'rtoName']);
 });
+
+test('payBody: purCdDto = first slab of class + tax mode; permitValidity = Vahan permitUpto (HP b0e6f8c5, 1 Dec)', () => {
+  const { payBody } = require('../payBody');
+  const srt = { vehicleClass: { code: 71 }, taxMode: { code: '1' }, taxPurCd: { code: 105 } };
+  const other = { vehicleClass: { code: 72 }, taxMode: { code: '1' }, taxPurCd: { code: 99 } };
+  const body = payBody({
+    job: { ...JOB, stateCd: 'HP', permitType: '35' }, v: { ...seen['rpt/VahanDtls'].res, permitUpto: 1909765800000 },
+    excl: {}, form: {}, slabs: [other, srt], district: {}, calc: { taxList: [] }, from: new Date(), upto: new Date(),
+  });
+  assert.strictEqual(body.purCdDto, 105);
+  assert.strictEqual(body.permitValidity, '2030-07-09 00:00:00');
+});

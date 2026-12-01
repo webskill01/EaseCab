@@ -10,7 +10,7 @@ const { BORDER_TAX_STATES, TAX_MODE } = require('@easecab/shared');
 const { istInput } = require('./checkpostv4');
 
 const MODULE = 'NON NCR';
-const MV_TAX = 58;
+const code = (x) => String(x && typeof x === 'object' ? x.code : x);
 const dt = (d) => `${istInput(d).replace('T', ' ')}:00`; // "YYYY-MM-DD HH:mm:ss" IST
 const day = (ms) => (ms === null || ms === undefined ? null : `${istInput(new Date(ms)).slice(0, 10)} 00:00:00`); // Vahan dates = IST midnights
 const ZEROS = (keys) => Object.fromEntries(keys.split(' ').map((k) => [k, '0']));
@@ -21,18 +21,22 @@ const ZEROS = (keys) => Object.fromEntries(keys.split(' ').map((k) => [k, '0']))
  * @param {object} ctx.v VahanDtls
  * @param {{ rtoPayOnline: string }} ctx.excl getExclDriverDtls
  * @param {{ permitNo?: boolean, tempVehicleAllowed?: boolean }} ctx.form showFormAllField
+ * @param {object[]} ctx.slabs taxSlab/getStateWise
  * @param {{ code: string, name: string, checkpost: string }} ctx.district rtoCode / rtoName / checkpost code
  * @param {{ totalAmount: number, taxList: object[] }} ctx.calc CalculationForPayment answer
  * @param {string} ctx.testAmount getSelectedState
  * @param {Date} ctx.from @param {Date} ctx.upto @param {Date} [ctx.now]
  */
-function payBody({ job, v, excl, form, district, calc, testAmount, from, upto, now = new Date() }) {
+function payBody({ job, v, excl, form, slabs, district, calc, testAmount, from, upto, now = new Date() }) {
   const st = BORDER_TAX_STATES[job.stateCd];
+  const taxMode = job.taxMode || TAX_MODE.DAYS;
+  // main.js: first slab of the class + tax mode, in list order (HR/UP/PB 58 MV Tax, HP 105 Special Road Tax)
+  const head = slabs.find((s) => code(s.vehicleClass) === code(v.vhClass) && code(s.taxMode) === taxMode);
   return {
     stateCd: job.stateCd, rtoCode: district.code, rtoCodePayment: district.code, rtoName: district.name,
-    paymentId: 'NA', purCdDto: MV_TAX, regnNo: v.regnNo, ownerName: v.ownerNameTemp, mobileNo: v.mobileNoTemp, // *Temp = full values; plain = masked for display
+    paymentId: 'NA', purCdDto: head.taxPurCd.code, regnNo: v.regnNo, ownerName: v.ownerNameTemp, mobileNo: v.mobileNoTemp, // *Temp = full values; plain = masked for display
     fromDate: dt(from), uptoDate: dt(upto), amount: calc.totalAmount, opDt: '', fees: '0', fine: '0',
-    checkpostModule: MODULE, vehicleCategory: v.vchCatg, taxModeDto: job.taxMode || TAX_MODE.DAYS,
+    checkpostModule: MODULE, vehicleCategory: v.vchCatg, taxModeDto: taxMode,
     vchTypeDto: v.classType, vchClass: v.vhClass, convertedVchClass: '',
     ...ZEROS('heightAmt widthAmt lengthAmt creditAmt debitAmt frontAmt'),
     userId: '', active: true, testAmount, chassisNo: v.chasiNo, serviceType: st.serviceType,
@@ -40,7 +44,7 @@ function payBody({ job, v, excl, form, district, calc, testAmount, from, upto, n
     rcptDate: `${istInput(now)}:${String(now.getSeconds()).padStart(2, '0')}+0530`,
     vchUlWt: v.unldWt, vchWt: v.ldWt, fromState: v.stateCd, permitType: String(job.permitType), permitCategory: '',
     sleeperCap: v.sleeperCap, ownerType: '', makerStatus: '', bankCode: 'ONLINE', paymentMode: 'I',
-    checkpostName: district.checkpost, issuingAuthority: '', permitValidity: null, basePermitValidity: day(v.permitUptoDate),
+    checkpostName: district.checkpost, issuingAuthority: '', permitValidity: day(v.permitUpto), basePermitValidity: day(v.permitUptoDate),
     permitNo: form.permitNo ? v.permitNo : '0', insValidity: day(v.insUpto), fitnessValidity: day(v.fitValid), puccValidity: day(v.puccValidity),
     permitAuthNo: '0', permitAuthValidity: null, greenTaxUpto: null, cessUpto: null, entryExitStatus: 'NO',
     ...ZEROS('uptoDateString fromDateString destinationName'),

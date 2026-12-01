@@ -191,8 +191,10 @@ async function solveCaptcha(page, io, opts) {
     const verdict = await Promise.race([ok, bad]);
     // no verdict yet: a slow next page (eTransPgi >15s, HR 6165f0c4) gets one more VERDICT_MS before failing
     if (verdict === true || (verdict === null && (await done().then(() => true, () => false)))) return;
-    if (verdict === null) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, (await alertText(page)) || `no verdict after captcha ${step}`);
     const alert = await alertText(page);
+    // a refusal popup that is not a captcha mismatch ("No data found", HR 754e5fe7 1 Dec) lands here: give it its own code
+    if (verdict === null) opts.refuse?.(alert);
+    if (verdict === null) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, alert || `no verdict after captcha ${step}`);
     if (LOCKOUT.test(alert)) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, `portal lockout: ${alert.slice(0, 120)}`);
     opts.refuse?.(alert);
     io.log?.(`captcha ${step} rejected: ${alert.slice(0, 120)}`);
