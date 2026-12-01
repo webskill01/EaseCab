@@ -93,6 +93,8 @@ test('httpQuote: Vahan lockout on the server IP → same quote again via proxyFe
     if (url.endsWith('getExclDriverDtls')) return { ok: true, text: async () => JSON.stringify({ exDriverCondt: '0' }) };
     if (url.endsWith('getSelectedState')) return { ok: true, text: async () => JSON.stringify({ testAmount: '0' }) };
     if (url.endsWith('noOfDays')) return { ok: true, text: async () => '1' };
+    if (url.endsWith('getAll/districts')) return { ok: true, text: async () => JSON.stringify([{ rtoCode: '1', rtoName: 'AMBALA' }]) };
+    if (url.endsWith('urlConfigDetails')) return { ok: true, text: async () => JSON.stringify({ urlRequest: 'https://vahan.parivahan.gov.in/eTransPgi/vahanPGIWebService' }) };
     return { ok: true, text: async () => JSON.stringify(url.endsWith('getStateWise') ? [] : { dateTime: true }) };
   };
   const seen = [];

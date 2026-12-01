@@ -47,15 +47,18 @@ function evp(pass, salt) {
   return [d.subarray(0, 32), d.subarray(32, 48)];
 }
 
+/** CryptoJS.AES.encrypt(text, pass).toString(): base64 of "Salted__"+salt+ct. */
+function aesPass(text, pass) {
+  const salt = crypto.randomBytes(8);
+  const [key, iv] = evp(pass, salt);
+  return Buffer.concat([Buffer.from('Salted__'), salt, cbc('enc', key, iv, text)]).toString('base64');
+}
+
 /** Request body as main.js encrypts it: "Salted__"+salt+ct (pass) or iv+ct with key SHA256(pass) (sha). */
 function encryptBody(base, obj) {
   const [pass, , scheme] = CIPHERS[base];
   const json = JSON.stringify(obj);
-  if (scheme === 'pass') {
-    const salt = crypto.randomBytes(8);
-    const [key, iv] = evp(pass, salt);
-    return Buffer.concat([Buffer.from('Salted__'), salt, cbc('enc', key, iv, json)]).toString('base64');
-  }
+  if (scheme === 'pass') return aesPass(json, pass);
   const iv = crypto.randomBytes(16);
   return Buffer.concat([iv, cbc('enc', crypto.createHash('sha256').update(pass).digest(), iv, json)]).toString('base64');
 }
@@ -98,4 +101,4 @@ function createApi({ fetch = globalThis.fetch } = {}) {
   return { call };
 }
 
-module.exports = { API, CIPHERS, encryptBody, decryptBody, createApi };
+module.exports = { API, CIPHERS, encryptBody, decryptBody, createApi, aesPass };

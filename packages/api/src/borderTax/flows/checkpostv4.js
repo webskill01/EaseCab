@@ -277,6 +277,8 @@ async function fileCheckpost(page, job, io) {
   const cfg = TREASURY[job.stateCd];
   const probed = cfg?.probe && page.context().respawn ? pickSession(page.context(), cfg, page.context().respawn, io) : null;
   probed?.catch(() => {}); // its error surfaces when bankHandoff awaits it
+  const http = await require('./httpFile').fileHttp(page, job, io, probed); // HR over HTTP; null = browser below. Lazy: it requires this file
+  if (http) return http;
   // io.progress(n) = steps done, the app's checklist ticks on these (real progress, not a timer)
   watchApi(page, io, job); // payload shapes for the HTTP filing (30 Nov) — masked, no values
   await vahanLookup(page, job, io);
@@ -292,8 +294,7 @@ async function fileCheckpost(page, job, io) {
   // past Pay Online: any failure must clear the pending row (HR ed9c8959 had no clear, no push)
   const handoff = await bankHandoff(page, job.stateCd, io, probed).catch((e) => { throw Object.assign(e, { atBank: true }); });
   if (handoff.live) return { ...quote, payPage: handoff.live, ref: handoff.ref, pay: handoff.pay }; // runner shows the QR
-  // No bank-page hand-off any more (2026-11-13): the driver paying outside the app left a pending
-  // portal transaction (amount mismatch / vehicle locked). No QR → fail; the runner clears the lock.
+  // no bank-page hand-off since 2026-11-13 (paying outside the app left pending locks): no QR → fail, runner clears the lock
   throw portalError(BORDER_TAX_FAILURE.NO_QR, `no in-app QR page (bank ${new URL(handoff.action).hostname})`);
 }
 

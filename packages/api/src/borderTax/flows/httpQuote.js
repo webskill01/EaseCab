@@ -13,6 +13,7 @@ const { BORDER_TAX_FAILURE, BORDER_TAX_STATES, TAX_MODE } = require('@easecab/sh
 const { portalError } = require('./portal');
 const { istInput, portalWindow } = require('./checkpostv4');
 const { API, createApi } = require('./checkpostApi');
+const { payBody } = require('./payBody');
 
 const MODULE = 'NON NCR';
 const CAPTCHA_LEN = 6;
@@ -27,6 +28,11 @@ const SAME_STATE = /same state vehicle/i;
 // Vahan locks an IP for 15 min after ~7 lookups inside ~10 min (2-min gaps never trip it; 90s gaps did on the 7th, 30 Nov)
 const LOCKOUT = /maximum number of attempts/i;
 const LOCKOUT_MS = 15 * 60_000;
+// = tax paid elsewhere for this window (PB01E4323 17 Nov, HR 68261794 1 Dec): the browser path calls it already_paid too
+const ZERO_TAX = /amount is zero/i;
+const PGI_URL = /^https:\/\/vahan\.parivahan\.gov\.in\/eTransPgi\//; // urlConfigDetails.urlRequest: where Pay Online's blob is posted
+const DAY_MS = 86_400_000;
+const VALIDITY = Object.freeze(['taxValidity', 'insUpto', 'puccValidity', 'fitValid', 'permitUpto']);
 let directLockedUntil = 0; // ponytail: per process (the worker is one); share via Redis if filings ever run in several
 
 const code = (x) => String(x && typeof x === 'object' ? x.code : x);
@@ -123,15 +129,39 @@ async function taxWindow(call, j, dateOnly) {
   return { from, upto: fromTaxTo(r.tax_to) };
 }
 
-/** State screen config, driver rule, slabs and test-amount flag — four independent admin reads. */
+/** State screen config, driver rule, slabs, test-amount flag, districts, payment URL — independent admin reads. */
 async function stateSetup(call, stateCd) {
-  const [form, excl, slabs, state] = await Promise.all([
+  const [form, excl, slabs, state, districts, urls] = await Promise.all([
     call(API.ADMIN, 'showFormAllField', { stateCd, checkpostModule: MODULE }),
     call(API.ADMIN, 'getExclDriverDtls', stateCd),
     call(API.ADMIN, 'taxSlab/getStateWise', { checkpostModule: MODULE, stateCd }),
     call(API.ADMIN, 'getSelectedState', stateCd, { plain: true }),
+    call(API.ADMIN, 'getAll/districts', stateCd),
+    call(API.ADMIN, 'urlConfigDetails'),
   ]);
-  return { form, exDriverCondt: excl.exDriverCondt, slabs, testAmount: state.testAmount };
+  return { form, excl, exDriverCondt: excl.exDriverCondt, slabs, testAmount: state.testAmount, districts, pgiUrl: urls?.urlRequest };
+}
+
+/**
+ * The district + checkpost the browser would pick (checkpostv4 pickCheckpost): the state's code map (RJ/UK), the
+ * district by label (HR/HP/UP: one checkpost each, same code), or the portal's first district.
+ */
+function pickDistrict(districts, job) {
+  const codes = BORDER_TAX_STATES[job.stateCd].portal?.[job.checkpost];
+  const d = codes ? districts.find((x) => String(x.rtoCode) === codes[0])
+    : job.checkpost ? districts.find((x) => x.rtoName === job.checkpost) : districts[0];
+  if (!d) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, `http quote: no district for checkpost ${job.checkpost}`);
+  return { code: String(d.rtoCode), name: d.rtoName, checkpost: codes?.[1] ?? String(d.rtoCode) };
+}
+
+/**
+ * First Vahan validity (road tax, insurance, PUC, fitness, permit) not running past today, or null. main.js refuses
+ * these on the client with its own messages; HTTP has no such screen, so the browser path takes those vehicles.
+ * ponytail: "past today" is stricter than the portal's own compare — a borderline vehicle just files in the browser.
+ */
+function lapsedValidity(v, now = new Date()) {
+  const tomorrow = new Date(`${istInput(now).slice(0, 10)}T00:00:00+05:30`).getTime() + DAY_MS;
+  return VALIDITY.find((k) => v[k] !== null && v[k] !== undefined && v[k] < tomorrow) || null;
 }
 
 /**
@@ -166,8 +196,12 @@ async function quoteVia(job, { readCaptcha, log = () => {} }, fetch) {
   if (pending !== 'success') throw portalError(BORDER_TAX_FAILURE.VEHICLE_PENDING, String(pending).slice(0, 200));
   const dateOnly = !setup.form.dateTime; // UP: whole IST days, through 23:59 of the last one
   const { from, upto } = await taxWindow(call, j, dateOnly); // before the captcha: a date failure costs no Vahan try
+  if (!PGI_URL.test(String(setup.pgiUrl))) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, 'http quote: unexpected payment URL');
+  const district = pickDistrict(setup.districts, j);
   const v = await vahan(call, j, readCaptcha);
   log(`http vahan: class ${v.vhClass} ${v.vchCatg} seats ${v.seatCap}`);
+  const lapsed = lapsedValidity(v);
+  if (lapsed) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, `http quote: Vahan ${lapsed} not past today`);
   const noOfDays = await call(API.TAX, 'noOfDays', { taxFrom: daysArg(from, dateOnly), tax_to: daysArg(upto, dateOnly), dateAndTime: !dateOnly });
   const paid = await call(API.REPORT, 'report/checkAlreadyPaidTax', { regnNo: j.vehicleNo, stateCd: j.stateCd, purCd: 58,
     checkpostModule: MODULE, taxFrom: paidArg(from, dateOnly), taxUpto: paidArg(upto, dateOnly) });
@@ -177,8 +211,26 @@ async function quoteVia(job, { readCaptcha, log = () => {} }, fetch) {
   const calc = await call(API.TAX, 'tax/fee/CalculationForPayment',
     calcBody(slabs, v, { ...setup, job: j, noOfDays, from, upto }), { plain: true }); // main.js posts this one unencrypted
   // null taxList = the portal's own refusal; its msg is what the browser shows (main.js getTaxCalculation)
-  if (!calc?.taxList || !(calc.totalAmount > 0)) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, calc?.msg || 'http quote: no amount');
-  return { from, upto, taxPaise: Math.round(calc.totalAmount * 100), taxList: calc.taxList };
+  if (!calc?.taxList || !(calc.totalAmount > 0)) {
+    const msg = calc?.msg || 'http quote: no amount';
+    throw portalError(ZERO_TAX.test(msg) ? BORDER_TAX_FAILURE.ALREADY_PAID : BORDER_TAX_FAILURE.PORTAL_ERROR, msg);
+  }
+  return { from, upto, taxPaise: Math.round(calc.totalAmount * 100), taxList: calc.taxList, pay: { call, job: j, v, setup, district, calc } };
 }
 
-module.exports = { httpQuote, pickSlabs, calcBody, fromTaxTo };
+/**
+ * Pay Online over HTTP: payBody (shadow-matched on live filings) → submitTaxPaymentDetails1. This mints the payment
+ * id, i.e. the pending row on the portal — only after the driver OKs the fare.
+ * @param {{ from: Date, upto: Date, pay: object }} quote httpQuote's answer
+ * @returns {Promise<{ pgiUrl: string, response: string, paymentId: string, amount: string }>}
+ */
+async function httpPay({ from, upto, pay: { call, job, v, setup, district, calc } }) {
+  const body = payBody({ job, v, excl: setup.excl, form: setup.form, slabs: setup.slabs, district, calc, testAmount: setup.testAmount, from, upto });
+  const res = await call(API.PAYMENT, 'submitTaxPaymentDetails1', body);
+  if (!res?.response || !res.paymentId) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, 'Pay Online answered no payment id');
+  // the driver OK'd calc's amount: a different one at the bank must not reach the QR
+  if (Number(res.amount) !== Number(calc.totalAmount)) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, `Pay Online amount ${res.amount} ≠ quote ${calc.totalAmount}`);
+  return { pgiUrl: setup.pgiUrl, response: String(res.response), paymentId: String(res.paymentId), amount: String(res.amount) };
+}
+
+module.exports = { httpQuote, httpPay, pickSlabs, calcBody, fromTaxTo, pickDistrict, lapsedValidity };
