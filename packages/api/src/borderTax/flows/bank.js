@@ -83,6 +83,7 @@ async function bankHandoff(page, stateCd, io, probed = null) {
   let reachedTreasury;
   let viaTreasury; // first request to the treasury page = fallback hand-off
   let staying = false; // in-app QR: once on the bank, every later navigation is followed
+  let treasuryFailed = false; // may land before passTreasury listens (Submit click held until it did: HR cf582e71 waited 90s, 1 Dec)
   let moved = null; // probe picked a fresh proxy session: the treasury request is posted there, once
   const ref = { grn: null }; // eGRAS alert "Please note down GRN/TransactionID…: 161831387" — finds the receipt later
   const captured = new Promise((resolve) => { found = resolve; });
@@ -126,6 +127,8 @@ async function bankHandoff(page, stateCd, io, probed = null) {
   const onFailed = (r) => {
     if (!r.isNavigationRequest()) return;
     const u = new URL(r.url());
+    // only the context passTreasury watches: the original post aborted for a probed session's re-post is no failure
+    if (u.hostname === treasury?.host && r.frame().page().context() === (moved || page.context())) treasuryFailed = true;
     io?.log?.(`bank nav failed ${u.hostname}${u.pathname}: ${r.failure()?.errorText}`);
   };
   const wire = async (context) => {
@@ -150,7 +153,7 @@ async function bankHandoff(page, stateCd, io, probed = null) {
   // ponytail: a SweetAlert confirm after Submit was seen once on HP — click it if it shows, no wait otherwise
   page.locator('.swal2-popup button.swal2-confirm:visible').click({ timeout: 10_000 }).catch(() => {});
   const first = await Promise.race([captured, atTreasury, page.waitForTimeout(HANDOFF_MS).then(() => null)]);
-  const handoff = first === true ? (await passTreasury(moved || page.context(), treasury, captured, io, viaTreasury, respawn)) || viaTreasury : first;
+  const handoff = first === true ? (await passTreasury(moved || page.context(), treasury, captured, io, viaTreasury, respawn, () => treasuryFailed)) || viaTreasury : first;
   if (!handoff) throw portalError(BORDER_TAX_FAILURE.NO_HANDOFF, `no bank page after Submit (${gateway}) — at ${await whereStuck(page)}`);
   return handoff;
 }

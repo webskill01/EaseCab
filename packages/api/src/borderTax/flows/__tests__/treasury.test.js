@@ -128,6 +128,31 @@ test('treasury dead on the first IP → re-posted on a fresh proxy session, then
   assert.ok(logs.some((m) => /fresh proxy session/.test(m)));
 });
 
+test('treasury post already failed before the wait started → re-posted at once, not after 90s (HR cf582e71)', async (t) => {
+  let chromium;
+  try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
+  t.after(stopOcr);
+  if (!(await ocrReady())) return t.skip('ddddocr not installed');
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const dead = await browser.newContext(); // no treasury tab: the failure landed before passTreasury listened
+  await (await dead.newPage()).goto('about:blank');
+  let found;
+  const captured = new Promise((r) => { found = r; });
+  const respawn = async () => {
+    const c = await browser.newContext();
+    await c.route(`${BANK}*`, (route) => { found(route.request().postData()); return route.abort(); });
+    await c.route(`https://${HOST}/**`, (route) => route.fulfill({ contentType: 'text/html', body: HIMKOSH() }));
+    c.on('page', (p) => p.on('dialog', (d) => d.accept()));
+    return c;
+  };
+  const again = { method: 'POST', action: `https://${HOST}/echallan`, fields: [['grn', '1']] };
+  const started = Date.now();
+  const bank = await passTreasury(dead, TREASURY.HP, captured, { log: () => {} }, again, respawn, () => true); // real 90s findMs
+  assert.match(bank, /code=4bpd6c/);
+  assert.ok(Date.now() - started < 30_000, `took ${Date.now() - started}ms`);
+});
+
 test('treasury tab hangs mid-load → treated as not loaded: re-posted on a fresh session (was a bare timeout → portal_error, lock left)', async (t) => {
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }

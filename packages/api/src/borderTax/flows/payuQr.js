@@ -23,6 +23,7 @@ const IDLE_MS = 5000; // no QR tab by then → switch the checkout to its QR vie
 const QR_POLL_MS = 400;
 const GENERATE_GAP_MS = 2000;
 const BLANK_MS = 8000; // nothing on the checkout this long → reload (normal QR shows in ~5s)
+const RELOADS = 2; // the last one gets the full QR_WAIT_MS
 const QR_CANDIDATES = 4; // square images tried per poll (logos, icons, the QR)
 const MISS_DIR = path.join(os.tmpdir(), 'easecab-payu-misses');
 const UPI_RE = /upi:\/\/pay\?[^"'\s\\<>]+/;
@@ -170,11 +171,12 @@ async function openQr(page, io) {
   // HR f8c73e27 (30 Nov): on api.payu.in but DOMContentLoaded never came in 25s → URL commit is enough
   await page.waitForURL(/api\.payu\.in/, { waitUntil: 'commit', timeout: QR_WAIT_MS });
   let found = await showQr(page, true);
-  // checkout rendered nothing (HR d549dc6c 2026-11-15: no button on the page) → reload once
-  if (!found && (await isBlank(page))) {
-    io.log(`PayU checkout blank (${new URL(page.url()).pathname}) — reloading`);
+  // checkout rendered nothing (HR d549dc6c 2026-11-15: no button on the page) → reload; a reload can come up
+  // blank again (1 in 3 HR blanks took 20-38s after it, late Nov), so that one bails at BLANK_MS too
+  for (let n = 1; !found && n <= RELOADS && (await isBlank(page)); n += 1) {
+    io.log(`PayU checkout blank (${new URL(page.url()).pathname}) — reload ${n}`);
     await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
-    found = await showQr(page);
+    found = await showQr(page, n < RELOADS);
   }
   if (!found) {
     const file = await keepMissShot(page);

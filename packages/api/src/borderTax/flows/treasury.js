@@ -122,7 +122,7 @@ async function attempt(page, cfg, captured, io) {
 }
 
 /** The context page that reached the treasury host (same tab or a popup). */
-async function treasuryPage(context, host, findMs = FIND_MS, loadMs = LOAD_MS) {
+async function treasuryPage(context, host, findMs = FIND_MS, loadMs = LOAD_MS, gone = () => false) {
   // slow = waited out (findMs to commit, loadMs to domcontentloaded); a failed navigation ends the wait at once
   let failed = null;
   const failedP = new Promise((r) => { failed = r; });
@@ -131,7 +131,7 @@ async function treasuryPage(context, host, findMs = FIND_MS, loadMs = LOAD_MS) {
   try {
     let dead = false;
     failedP.then(() => { dead = true; });
-    for (let waited = 0; waited < findMs && !dead; waited += 500) {
+    for (let waited = 0; waited < findMs && !dead && !gone(); waited += 500) {
       const p = context.pages().find((x) => { try { return new URL(x.url()).hostname === host; } catch { return false; } });
       // hung tab = not loaded → re-post on a fresh IP / treasury_down (clears the lock); a throw here was portal_error, lock left (HR d354b3da 2026-11-21)
       if (p) return Promise.race([p.waitForLoadState('domcontentloaded', { timeout: loadMs }).then(() => p, () => null), failedP]);
@@ -161,11 +161,12 @@ async function repost(context, req, io) {
  * @param {{ host: string, mode: RegExp, bank: RegExp }} cfg
  * @param {Promise<?object>} captured resolves with the bank hand-off once a page leaves the treasury
  * @param {?() => Promise<import('playwright').BrowserContext>} [respawn] wired context on a new proxy session
+ * @param {() => boolean} [gone] true once the first treasury navigation failed (seen by bank.js before this listens)
  * @returns {Promise<?object>} bank page, or null → the filing fails no_qr (never handed to the driver)
  * @throws TREASURY_DOWN when the treasury page never loads, even after the re-post
  */
-async function passTreasury(context, cfg, captured, io, again = null, respawn = null) {
-  let page = await treasuryPage(context, cfg.host, cfg.findMs, cfg.loadMs);
+async function passTreasury(context, cfg, captured, io, again = null, respawn = null, gone = undefined) {
+  let page = await treasuryPage(context, cfg.host, cfg.findMs, cfg.loadMs, gone); // gone: first post already failed
   if (!page && again) { // first load died/hung: post the same challan request again, on a new proxy IP when there is one
     const fresh = respawn && (await respawn().catch((e) => void io.log?.(`treasury: fresh proxy session failed: ${e.message.split('\n')[0]}`)));
     if (fresh) io.log?.('treasury pass-through: switching to a fresh proxy session');

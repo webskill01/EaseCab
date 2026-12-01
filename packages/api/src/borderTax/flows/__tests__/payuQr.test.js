@@ -35,8 +35,32 @@ test('openQr: blank PayU checkout (footer links only) → reload after ~8s (not 
   await page.goto('https://api.payu.in/public/#/x/paymentoptions');
   const { qr } = await openQr(page, { log: (m) => logs.push(m) });
   assert.match(qr, /^data:image\/png;base64,/);
-  assert.ok(logs.some((m) => /blank.*reloading/.test(m)), logs.join('\n'));
+  assert.ok(logs.some((m) => /blank.*reload 1/.test(m)), logs.join('\n'));
   assert.ok(Date.now() - started < 20_000, `took ${Date.now() - started}ms`);
+});
+
+test('openQr: checkout blank again after the reload → reloaded once more, not a 25s wait (HR cf582e71)', async (t) => {
+  let chromium;
+  try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
+  let browser;
+  try { browser = await chromium.launch(); } catch { return t.skip('chromium not launchable (CI)'); }
+  t.after(() => browser.close());
+  const { openQr } = require('../payuQr');
+  const png = require('fs').readFileSync(require('path').join(__dirname, 'fixtures/upi-qr.png')).toString('base64');
+  let loads = 0;
+  const context = await browser.newContext();
+  await context.route('https://api.payu.in/**', (route) => {
+    loads += 1;
+    const body = loads <= 2 ? '<body><a href="#">Privacy Policy</a></body>' : `<body><button>Pay</button><img width="200" height="200" src="data:image/png;base64,${png}"></body>`;
+    return route.fulfill({ contentType: 'text/html', body });
+  });
+  const page = await context.newPage();
+  const logs = [];
+  const started = Date.now();
+  await page.goto('https://api.payu.in/public/#/x/paymentoptions');
+  await openQr(page, { log: (m) => logs.push(m) });
+  assert.ok(logs.some((m) => /reload 2/.test(m)), logs.join(' | '));
+  assert.ok(Date.now() - started < 25_000, `took ${Date.now() - started}ms`);
 });
 
 test('findQr: skips a bigger square logo, takes the QR that decodes; logo only → null', async (t) => {
