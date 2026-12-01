@@ -32,3 +32,12 @@ test('merged legacy landmark aliases resolve to expected cities', () => {
   assert.strictEqual(find('ajmeri gate railway station')?.canonicalName, 'Delhi');
   assert.strictEqual(find('pkl')?.canonicalName, 'Panchkula');
 });
+
+test('bare names resolve to the corridor city, not the far namesake', () => {
+  const find = (alias) => CITIES.filter((c) => c.aliases.map((a) => a.toLowerCase()).includes(alias));
+  // HP over UP Hamirpur / CG Bilaspur: neither namesake is in the table; Punjab groups mean HP.
+  assert.deepStrictEqual(find('hamirpur').map((c) => c.canonicalName), ['Hamirpur (HP)']);
+  assert.deepStrictEqual(find('bilaspur').map((c) => c.canonicalName), ['Bilaspur (HP)']);
+  assert.deepStrictEqual(find('kotakpur').map((c) => c.canonicalName), ['Kotkapura']);
+  assert.deepStrictEqual(find('gurgaon').map((c) => c.canonicalName), ['Gurugram']);
+});
