@@ -16,6 +16,9 @@ const HEADERS = Object.freeze({
 
 const CATEGORY_RE = /^[A-Z0-9]{1,10}$/;
 
+/** Checkpost refuses a stateCd equal to the vehicle's own state. */
+const stateFor = (regnNo) => (regnNo.startsWith(VEHICLE_LOOKUP.CHECKPOST_STATE) ? VEHICLE_LOOKUP.CHECKPOST_STATE_ALT : VEHICLE_LOOKUP.CHECKPOST_STATE);
+
 /** VahanDtls record → { dates, regnDate, category }. Only dates + vehicle category leave this function (no owner/mobile/chassis). */
 function toDates(rec) {
   const dates = {};
@@ -42,9 +45,11 @@ function createCheckpost({ fetch = globalThis.fetch, readCaptcha }) {
       const img = g.imageData.startsWith('data:') ? g.imageData : `data:image/png;base64,${g.imageData}`;
       const code = await readCaptcha(img, VEHICLE_LOOKUP.CAPTCHA_LEN);
       if (code.length !== VEHICLE_LOOKUP.CAPTCHA_LEN) continue; // short read → fresh captcha, no submit
-      const v = await post('rpt/VahanDtls', { regnNo, stateCd: VEHICLE_LOOKUP.CHECKPOST_STATE, urlInsurance: '', token: code });
+      const v = await post('rpt/VahanDtls', { regnNo, stateCd: stateFor(regnNo), urlInsurance: '', token: code });
       if (v?.status === 'Success') return { status: LOOKUP_RESULT.OK, ...toDates(v) };
-      if (/not\s*found|no\s*record/i.test(v?.message || '')) return { status: LOOKUP_RESULT.NOT_FOUND };
+      if (/not\s*found|no\s*record/i.test(v?.aitpStatusDesc || v?.message || '')) return { status: LOOKUP_RESULT.NOT_FOUND };
+      // ponytail: 'Failed' = portal can't fetch this regn (every CH plate, 2026-12-01); new captchas won't help, root's retry ladder will
+      if (v?.status === 'Failed') return { status: LOOKUP_RESULT.BLOCKED };
     }
     return { status: LOOKUP_RESULT.CAPTCHA_FAILED };
   }
@@ -58,7 +63,17 @@ function createCheckpost({ fetch = globalThis.fetch, readCaptcha }) {
  * @param {{ proxyUrl?: string, readCaptcha: Function, fetchFor?: typeof proxyFetchFor }} deps
  */
 function createProxiedCheckpost({ proxyUrl, readCaptcha, fetchFor = proxyFetchFor }) {
-  return { lookup: (regnNo) => createCheckpost({ readCaptcha, fetch: fetchFor(proxyUrl, { sid: crypto.randomUUID() }) }).lookup(regnNo) };
+  async function lookup(regnNo) {
+    for (let tryNo = 1; ; tryNo += 1) {
+      try {
+        return await createCheckpost({ readCaptcha, fetch: fetchFor(proxyUrl, { sid: crypto.randomUUID() }) }).lookup(regnNo);
+      } catch (err) {
+        // 'fetch failed' = proxy tunnel refused (dead exit IP), fails fast; timeouts are not retried (root's node timeout)
+        if (err.message !== 'fetch failed' || tryNo >= VEHICLE_LOOKUP.PROXY_TRIES) throw err;
+      }
+    }
+  }
+  return { lookup };
 }
 
 module.exports = { createCheckpost, createProxiedCheckpost, toDates };

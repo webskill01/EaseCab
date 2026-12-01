@@ -28,7 +28,9 @@ const VEHICLE_LOOKUP = Object.freeze({
   GAP_SEC: 160, // server-IP fallback only (no LOOKUP_PROXY_URL): Vahan locks on the ~7th lookup in a sliding ~10 min (lockout 15 min); 120 s proven safe
   CAPTCHA_TRIES: 4, // portal refuses turn >= 4
   CAPTCHA_LEN: 6,
-  CHECKPOST_STATE: 'HR', // stateCd the Checkpost report accepts for any regn
+  CHECKPOST_STATE: 'HR', // stateCd the Checkpost report accepts for any regn…
+  CHECKPOST_STATE_ALT: 'PB', // …except HR plates: "Payment of same state vehicle is not allowed"
+  PROXY_TRIES: 3, // ~45% of proxy exits 502 the CONNECT (2026-12-01): fresh sid each try
   REFRESH_WINDOW_SEC: 3600, // manual Refresh 1/hour per vehicle per user
   MONTHLY_DAYS: 30,
   AFTER_EXPIRY_DAYS: 3,

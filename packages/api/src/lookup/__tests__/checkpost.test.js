@@ -65,3 +65,34 @@ test('proxied: each lookup gets a fresh sid, its calls share one fetch', async (
   assert.strictEqual(sids.length, 2);
   assert.notStrictEqual(sids[0], sids[1]);
 });
+
+test('lookup: HR plate is sent with stateCd PB (portal refuses same-state)', async () => {
+  const { decrypt, REQ_KEY } = require('../checkpostCipher');
+  const sent = [];
+  const fetch = async (url, opts) => {
+    sent.push(decrypt(opts.body, REQ_KEY));
+    const body = url.includes('gencode') ? IMG : FIXTURE;
+    return { status: 200, text: async () => encrypt(body, RES_KEY) };
+  };
+  const cp = createCheckpost({ fetch, readCaptcha: async () => 'abc123' });
+  await cp.lookup('HR55BA2083');
+  await cp.lookup('PB01C9079');
+  assert.deepStrictEqual(sent.filter((b) => b.token).map((b) => b.stateCd), ['PB', 'HR']);
+});
+
+test('lookup: portal status Failed → blocked, no more captchas', async () => {
+  const fetch = fakeFetch({ 'report/gencode': [IMG], 'rpt/VahanDtls': [{ status: 'Failed', aitpStatusDesc: 'We are unable to get the details of this vehicle..' }] });
+  const r = await createCheckpost({ fetch, readCaptcha: async () => 'abc123' }).lookup('CH01CE7100');
+  assert.strictEqual(r.status, 'blocked');
+  assert.strictEqual(fetch.calls.length, 2);
+});
+
+test('proxied: dead proxy exit (fetch failed) retries on a fresh sid, gives up after PROXY_TRIES', async () => {
+  const dead = async () => { throw new TypeError('fetch failed'); };
+  let n = 0;
+  const flaky = createProxiedCheckpost({ readCaptcha: async () => 'abc123', fetchFor: () => (++n < 3 ? dead : fakeFetch({ 'report/gencode': [IMG], 'rpt/VahanDtls': [FIXTURE] })) });
+  assert.strictEqual((await flaky.lookup('PB01C9079')).status, 'ok');
+  assert.strictEqual(n, 3);
+  const allDead = createProxiedCheckpost({ readCaptcha: async () => 'abc123', fetchFor: () => dead });
+  await assert.rejects(allDead.lookup('PB01C9079'), /fetch failed/);
+});
