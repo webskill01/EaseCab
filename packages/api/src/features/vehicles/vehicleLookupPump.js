@@ -13,7 +13,7 @@ function createVehicleLookupPump({ repo, lookup, service, notifyFound, logger = 
   async function one(vehicle, nodeIdx, now) {
     let result;
     try {
-      result = await lookup.checkpost(vehicle.regnNo, nodeIdx);
+      result = await lookup.checkpost(vehicle.regnNo, nodeIdx, vehicle.chassis5);
     } catch (err) {
       if (!(err instanceof NodeDownError)) throw err;
       logger.warn({ vehicleId: vehicle.id, err: err.message }, 'lookup node down, requeued');

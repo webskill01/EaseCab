@@ -39,3 +39,12 @@ test('challan stub: one pending + one disposed, no photos', async () => {
   const r = await createLookupClient({ stub: true }).challan('PB01C9079', '2022-05-31', []);
   assert.deepStrictEqual(r.challans.map((c) => c.status), ['Pending', 'Disposed']);
 });
+
+test('checkpost sends chassis5 only when stored', async () => {
+  const bodies = [];
+  const fetch = async (_u, opt) => { bodies.push(JSON.parse(opt.body)); return { ok: true, status: 200, json: async () => ({ status: 'ok', dates: {} }) }; };
+  const c = createLookupClient({ nodes: ['http://a:4100'], secret: 'k', fetch });
+  await c.checkpost('CH01CE7100', 0, 'AB123');
+  await c.checkpost('PB01C9079', 0, null);
+  assert.deepStrictEqual(bodies, [{ regnNo: 'CH01CE7100', chassis5: 'AB123' }, { regnNo: 'PB01C9079' }]);
+});

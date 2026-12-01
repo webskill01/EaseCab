@@ -2,7 +2,8 @@
 
 const crypto = require('node:crypto');
 const express = require('express');
-const { vehicleAddSchema, challanNodeSchema } = require('@easecab/shared');
+const { vehicleAddSchema, challanNodeSchema, checkpostNodeSchema } = require('@easecab/shared');
+const { isVahanOnly } = require('./vahanFallback');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -16,9 +17,10 @@ function secretOk(given, secret) {
 /**
  * Stateless lookup node (botuser VPS). Internal API, root-only: not under /api/v1 and not in the public envelope.
  * Checkpost calls run one at a time with `gapMs` between them (per-IP portal limit); eChallan has its own queue.
- * @param {{ secret: string, gapMs: number, checkpost: { lookup: Function }, chassis: { check: Function }, echallan: { check: Function }, challanGapMs?: number, logger?: object }} deps
+ * CH plates skip Checkpost (no data there) and go to `vahan` (Pay Your Tax + PUC, needs chassis5).
+ * @param {{ secret: string, gapMs: number, checkpost: { lookup: Function }, vahan: { lookup: Function }, chassis: { check: Function }, echallan: { check: Function }, challanGapMs?: number, logger?: object }} deps
  */
-function buildLookupApp({ secret, gapMs, checkpost, chassis, echallan, challanGapMs = 0, logger = console }) {
+function buildLookupApp({ secret, gapMs, checkpost, vahan, chassis, echallan, challanGapMs = 0, logger = console }) {
   const app = express();
   app.use(express.json({ limit: '16kb' })); // /challan skip list: up to 200 challan nos
   app.get('/ping', (_req, res) => res.json({ ok: true }));
@@ -52,9 +54,14 @@ function buildLookupApp({ secret, gapMs, checkpost, chassis, echallan, challanGa
     }
   };
 
-  app.post('/checkpost', handle(vehicleAddSchema.pick({ regnNo: true }), ({ regnNo }) => serial(() => checkpost.lookup(regnNo))));
+  app.post('/checkpost', handle(checkpostNodeSchema, ({ regnNo, chassis5 }) => (isVahanOnly(regnNo) ? vahan.lookup(regnNo, chassis5) : serial(() => checkpost.lookup(regnNo)))));
   app.post('/chassis', handle(vehicleAddSchema, ({ regnNo, chassis5 }) => chassis.check(regnNo, chassis5)));
-  app.post('/challan', handle(challanNodeSchema, (body) => serialChallan(() => echallan.check(body))));
+  // one retry on a fresh browser: eChallan sometimes never answers GET DETAILS (2026-12-01), the root doesn't auto-retry
+  const challanTwice = (body) => echallan.check(body).catch((err) => {
+    logger.error({ msg: err.message, path: '/challan' }, 'echallan retry');
+    return echallan.check(body);
+  });
+  app.post('/challan', handle(challanNodeSchema, (body) => serialChallan(() => challanTwice(body))));
   return app;
 }
 

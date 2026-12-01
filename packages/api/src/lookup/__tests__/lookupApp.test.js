@@ -62,3 +62,20 @@ test('challan runs one browser at a time, separate from checkpost', async () => 
   await Promise.all([1, 2, 3].map(() => request(app).post('/challan').set('x-lookup-secret', SECRET).send({ regnNo: 'PB01C9079', regnDate: '2022-05-31' })));
   assert.strictEqual(peak, 1);
 });
+
+test('CH plate skips Checkpost and goes to the Vahan fallback with chassis5', async () => {
+  const seen = [];
+  const vahan = { lookup: async (r, c) => { seen.push([r, c]); return { status: 'ok', source: 'vahan_tax', dates: { tax: '2027-03-31' } }; } };
+  const checkpost = { lookup: async () => assert.fail('CH must not hit Checkpost') };
+  const res = await request(buildLookupApp(deps({ vahan, checkpost }))).post('/checkpost').set('x-lookup-secret', SECRET).send({ regnNo: 'CH01CE7100', chassis5: 'ab123' }).expect(200);
+  assert.strictEqual(res.body.source, 'vahan_tax');
+  assert.deepStrictEqual(seen, [['CH01CE7100', 'AB123']]);
+});
+
+test('challan: eChallan throws once → one retry, then the answer', async () => {
+  let n = 0;
+  const echallan = { check: async () => { n += 1; if (n === 1) throw new Error('echallan no answer'); return { status: 'ok', challans: [] }; } };
+  const app = buildLookupApp(deps({ echallan, logger: { error() {} } }));
+  await request(app).post('/challan').set('x-lookup-secret', SECRET).send({ regnNo: 'CH01CE7100', regnDate: '2021-06-21' }).expect(200);
+  assert.strictEqual(n, 2);
+});

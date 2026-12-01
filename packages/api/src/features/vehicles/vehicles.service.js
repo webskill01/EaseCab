@@ -49,13 +49,15 @@ function present(v, now = new Date()) {
       await repo.saveLookup(vehicle.id, { status: VEHICLE_LOOKUP_STATUS.FAILED, fails, nextLookupAt: retryAt(fails, now), now });
       return { found: false };
     }
-    const hasIns = Boolean(result.dates[VEHICLE_DOC.INSURANCE]);
-    const fails = hasIns ? 0 : vehicle.lookupFails + 1;
-    const status = hasIns ? VEHICLE_LOOKUP_STATUS.OK : VEHICLE_LOOKUP_STATUS.PARTIAL;
-    const nextLookupAt = hasIns ? nextLookupAfter(result.dates, now) : retryAt(fails, now);
-    await repo.saveLookup(vehicle.id, { status, fails, nextLookupAt, regnDate: result.regnDate, category: CATEGORY_RE.test(result.category) ? result.category : null, dates: result.dates, source: VEHICLE_DOC_SOURCE.CHECKPOST, now });
+    // Vahan fallback (CH plates) never has insurance: complete = tax or fitness read
+    const vahan = result.source === VEHICLE_DOC_SOURCE.VAHAN_TAX;
+    const done = vahan ? Boolean(result.dates[VEHICLE_DOC.TAX] || result.dates[VEHICLE_DOC.FITNESS]) : Boolean(result.dates[VEHICLE_DOC.INSURANCE]);
+    const fails = done ? 0 : vehicle.lookupFails + 1;
+    const status = done ? VEHICLE_LOOKUP_STATUS.OK : VEHICLE_LOOKUP_STATUS.PARTIAL;
+    const nextLookupAt = done ? nextLookupAfter(result.dates, now) : retryAt(fails, now);
+    await repo.saveLookup(vehicle.id, { status, fails, nextLookupAt, regnDate: result.regnDate, category: CATEGORY_RE.test(result.category) ? result.category : null, dates: result.dates, source: vahan ? VEHICLE_DOC_SOURCE.VAHAN_TAX : VEHICLE_DOC_SOURCE.CHECKPOST, now });
     const wasMissing = [VEHICLE_LOOKUP_STATUS.PARTIAL, VEHICLE_LOOKUP_STATUS.FAILED].includes(vehicle.lookupStatus);
-    return { found: hasIns && wasMissing };
+    return { found: done && wasMissing };
   }
 
 /**
@@ -86,7 +88,7 @@ function createVehiclesService({ repo, lookup, isMember, incr, onChallanOff = as
       if (res.status === LOOKUP_RESULT.BLOCKED) throw new AppError(ERROR_CODES.INTERNAL_ERROR, 'Govt portal not responding', 503);
       if (res.notFound) throw new AppError(ERROR_CODES.VALIDATION_ERROR, 'Vehicle not found on Vahan', 422);
       if (!res.match) throw new AppError(ERROR_CODES.VALIDATION_ERROR, 'Chassis number does not match', 422);
-      const { vehicleId } = await repo.saveForUser(userId, regnNo, now, { papers, challan, regnDate: res.regnDate || null });
+      const { vehicleId } = await repo.saveForUser(userId, regnNo, now, { papers, challan, chassis5, regnDate: res.regnDate || null });
       return this.get(userId, vehicleId);
     },
 

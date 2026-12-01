@@ -124,12 +124,12 @@ test('remove: free user → SUBSCRIPTION_EXPIRED; member removes', async () => {
   await member.remove('u1', 'v1');
 });
 
-test('add passes ticks + VAHAN regn date to the repo', async () => {
+test('add passes ticks + chassis5 + VAHAN regn date to the repo', async () => {
   const repo = fakeRepo(); let saved;
   repo.saveForUser = async (...a) => { saved = a; return { vehicleId: 'v1' }; };
   const svc = createVehiclesService({ repo, lookup: { chassis: async () => ({ match: true, regnDate: '2022-05-31' }) }, isMember: async () => false, incr: async () => 1, onChallanOff: async () => {} });
   await svc.add('u1', { regnNo: 'PB01C9079', chassis5: '20897', papers: true, challan: false }, NOW);
-  assert.deepStrictEqual(saved, ['u1', 'PB01C9079', NOW, { papers: true, challan: false, regnDate: '2022-05-31' }]);
+  assert.deepStrictEqual(saved, ['u1', 'PB01C9079', NOW, { papers: true, challan: false, chassis5: '20897', regnDate: '2022-05-31' }]);
 });
 
 test('add: a vehicle already saved skips the limit', async () => {
@@ -162,4 +162,14 @@ test('remove fires onChallanOff', async () => {
   const svc = createVehiclesService({ repo, lookup: {}, isMember: async () => true, incr: async () => 1, onChallanOff: async (id) => off.push(id) });
   await svc.remove('u1', 'v1');
   assert.deepStrictEqual(off, ['v1']);
+});
+
+test('applyLookup: Vahan fallback (CH) with tax only → ok, vahan_tax source, no retry ladder', async () => {
+  const repo = fakeRepo();
+  const svc = createVehiclesService({ repo, lookup: {}, isMember: async () => true, incr: fakeRedisCounter() });
+  await svc.applyLookup({ id: 'v1', lookupStatus: 'failed', lookupFails: 1 }, { status: 'ok', source: 'vahan_tax', dates: { tax: '2027-03-31' }, regnDate: '2021-06-21' }, NOW);
+  const [, saved] = repo.calls.saved[0];
+  assert.strictEqual(saved.status, 'ok');
+  assert.strictEqual(saved.fails, 0);
+  assert.strictEqual(saved.source, 'vahan_tax');
 });

@@ -26,6 +26,9 @@ const vehicleCreateSchema = vehicleAddSchema
 const vehicleToolsSchema = z.object({ papers: z.boolean().optional(), challan: z.boolean().optional() }).strict()
   .refine((b) => b.papers !== undefined || b.challan !== undefined, { message: 'Nothing to change' });
 
+/** Root → node POST /checkpost. chassis5 (when stored) feeds the Vahan + PUC fallback for VAHAN_ONLY_PREFIXES plates. */
+const checkpostNodeSchema = vehicleAddSchema.partial({ chassis5: true });
+
 /** Root → node POST /challan. skipPhotos = challan nos that already have photos in R2. */
 const challanNodeSchema = z.object({
   regnNo: regnNoSchema,
@@ -57,4 +60,4 @@ const lookupEnvSchema = z.object({
   LOOKUP_PROXY_URL: z.string().url().optional(), // Checkpost lookups via proxy (one IP each); unset = server IP + GAP_SEC
 });
 
-module.exports = { normaliseRegnNo, regnNoSchema, vehicleAddSchema, vehicleAlertsSchema, vehicleIdParamSchema, adminVehiclesQuerySchema, lookupEnvSchema, vehicleCreateSchema, vehicleToolsSchema, challanNodeSchema };
+module.exports = { normaliseRegnNo, regnNoSchema, vehicleAddSchema, vehicleAlertsSchema, vehicleIdParamSchema, adminVehiclesQuerySchema, lookupEnvSchema, vehicleCreateSchema, vehicleToolsSchema, challanNodeSchema, checkpostNodeSchema };

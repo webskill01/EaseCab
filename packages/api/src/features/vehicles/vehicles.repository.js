@@ -30,12 +30,12 @@ function createVehiclesRepository(prisma) {
     async countForUser(userId) { return prisma.userVehicle.count({ where: { userId } }); },
     async hasForUser(userId, regnNo) { return (await prisma.userVehicle.count({ where: { userId, vehicle: { regnNo } } })) > 0; },
     /** Upsert the vehicle and link it; ticked tools switch on (never off). Challan on -> queued for a check. @returns {Promise<{ vehicleId: string, isNew: boolean }>} */
-    async saveForUser(userId, regnNo, now, { papers, challan, regnDate }) {
+    async saveForUser(userId, regnNo, now, { papers, challan, regnDate, chassis5 }) {
       const challanQueue = challan ? { challanStatus: CHALLAN_CHECK.QUEUED, challanNextAt: now } : {};
       const vehicle = await prisma.vehicle.upsert({
         where: { regnNo },
-        create: { regnNo, nextLookupAt: now, regnDate: toDate(regnDate), ...challanQueue },
-        update: { ...(regnDate ? { regnDate: toDate(regnDate) } : {}), ...challanQueue },
+        create: { regnNo, chassis5, nextLookupAt: now, regnDate: toDate(regnDate), ...challanQueue },
+        update: { chassis5, ...(regnDate ? { regnDate: toDate(regnDate) } : {}), ...challanQueue },
         select: { id: true, lastLookupAt: true },
       });
       const on = { ...(papers ? { papersOn: true } : {}), ...(challan ? { challanOn: true } : {}) };
@@ -58,7 +58,7 @@ function createVehiclesRepository(prisma) {
     // EXPLAIN ANALYZE: TODO before merge (Phase 32 Task 10 note), run on the test DB.
     /** Due vehicles, oldest first, skipping any with a border tax filing still running and any no one saves any more. */
     async findDue(now, limit) {
-      const due = await prisma.vehicle.findMany({ where: { nextLookupAt: { lte: now }, owners: { some: { papersOn: true } } }, orderBy: { nextLookupAt: 'asc' }, take: limit * 3, select: { id: true, regnNo: true, lookupStatus: true, lookupFails: true } });
+      const due = await prisma.vehicle.findMany({ where: { nextLookupAt: { lte: now }, owners: { some: { papersOn: true } } }, orderBy: { nextLookupAt: 'asc' }, take: limit * 3, select: { id: true, regnNo: true, chassis5: true, lookupStatus: true, lookupFails: true } });
       if (due.length === 0) return [];
       const busy = await prisma.borderTaxRequest.findMany({ where: { vehicleNo: { in: due.map((v) => v.regnNo) }, status: { notIn: [...BORDER_TAX_FINAL_STATUSES] } }, select: { vehicleNo: true } });
       const busySet = new Set(busy.map((b) => b.vehicleNo));

@@ -41,9 +41,9 @@ function createLookupClient({ nodes = [], secret, stub = false, fetch = globalTh
   return {
     nodeCount: stub ? 1 : nodes.length,
     /** @returns {Promise<{ status: string, dates?: object, regnDate?: string|null }>} */
-    async checkpost(regnNo, nodeIdx = 0) {
+    async checkpost(regnNo, nodeIdx = 0, chassis5 = null) {
       if (stub) return { status: LOOKUP_RESULT.OK, dates: stubDates(), regnDate: '2022-05-31', category: 'LPV' };
-      return call(nodeIdx, '/checkpost', { regnNo });
+      return call(nodeIdx, '/checkpost', chassis5 ? { regnNo, chassis5 } : { regnNo });
     },
     /** @returns {Promise<{ match: boolean } | { status: 'blocked' }>} */
     async chassis(regnNo, chassis5) {

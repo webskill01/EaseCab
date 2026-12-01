@@ -5,6 +5,8 @@ const { lookupEnvSchema, VEHICLE_LOOKUP, CHALLAN } = require('@easecab/shared');
 const { readCaptcha, stopOcr } = require('../borderTax/ocr');
 const { createProxiedCheckpost } = require('./checkpost');
 const { createVahanChassis } = require('./vahanChassis');
+const { createPuc } = require('./puc');
+const { createVahanFallback } = require('./vahanFallback');
 const { createEchallan } = require('./echallan');
 const { buildLookupApp } = require('./app');
 
@@ -20,6 +22,7 @@ const app = buildLookupApp({
   gapMs: env.data.LOOKUP_PROXY_URL ? 0 : VEHICLE_LOOKUP.GAP_SEC * 1000, // proxy: new IP per lookup, no per-IP gap
   checkpost: createProxiedCheckpost({ proxyUrl: env.data.LOOKUP_PROXY_URL, readCaptcha }),
   chassis: createVahanChassis(),
+  vahan: createVahanFallback({ chassis: createVahanChassis(), puc: createPuc({ readCaptcha }) }),
   echallan: createEchallan({ chromium, readCaptcha }),
   challanGapMs: CHALLAN.GAP_SEC * 1000,
 });

@@ -30,6 +30,7 @@ const VEHICLE_LOOKUP = Object.freeze({
   CAPTCHA_LEN: 6,
   CHECKPOST_STATE: 'HR', // stateCd the Checkpost report accepts for any regn…
   CHECKPOST_STATE_ALT: 'PB', // …except HR plates: "Payment of same state vehicle is not allowed"
+  VAHAN_ONLY_PREFIXES: Object.freeze(['CH']), // Checkpost has no data for CH plates (no border tax): Pay Your Tax + PUC portal instead
   PROXY_TRIES: 3, // ~45% of proxy exits 502 the CONNECT (2026-12-01): fresh sid each try
   REFRESH_WINDOW_SEC: 3600, // manual Refresh 1/hour per vehicle per user
   MONTHLY_DAYS: 30,

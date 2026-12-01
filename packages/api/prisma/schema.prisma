@@ -872,6 +872,7 @@ model Vehicle {
   regnNo       String    @unique @map("regn_no")
   regnDate     DateTime? @map("regn_date") @db.Date
   category     String? // Checkpost vchCatg (LPV, LGV…), shown in admin
+  chassis5     String?   @db.VarChar(5) // last 5 of chassis, kept for the Vahan/PUC fallback (CH plates)
   lookupStatus String    @default("pending") @map("lookup_status") // VEHICLE_LOOKUP_STATUS
   lookupFails  Int       @default(0) @map("lookup_fails")
   lastLookupAt DateTime? @map("last_lookup_at") @db.Timestamptz(6)
