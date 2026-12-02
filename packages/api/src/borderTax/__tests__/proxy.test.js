@@ -8,12 +8,13 @@ const { proxyFor } = require('../proxy');
 const URL_ = 'http://r_abc-country-in:p%40ss@v2.example.test:5000';
 
 test('HR filing → its own sticky session on the proxy; Vahan + PayU bypassed', () => {
-  assert.deepStrictEqual(proxyFor(URL_, { stateCd: 'HR', sid: '7210aa0f-1253-45d1-bd29-509e12460f46' }), {
-    server: 'http://v2.example.test:5000',
-    username: 'r_abc-country-in-sid-7210aa0f1253',
-    password: 'p@ss',
-    bypass: BORDER_TAX.PROXY_BYPASS,
-  });
+  const { bypass, ...p } = proxyFor(URL_, { stateCd: 'HR', sid: '7210aa0f-1253-45d1-bd29-509e12460f46' });
+  assert.deepStrictEqual(p, { server: 'http://v2.example.test:5000', username: 'r_abc-country-in-sid-7210aa0f1253', password: 'p@ss' });
+  // Chromium form + the plain form Playwright's own matcher (route.fetch) needs
+  assert.ok(bypass.startsWith('*parivahan.gov.in, parivahan.gov.in, *payu.in, payu.in'));
+  // Playwright's shouldBypassProxy (playwright-core coreBundle): "." + entry, then endsWith
+  const nodeBypass = (host) => bypass.split(',').map((s) => (s.trim().startsWith('.') ? s.trim() : `.${s.trim()}`)).some((d) => `.${host}`.endsWith(d));
+  assert.ok(nodeBypass('api.payu.in') && nodeBypass('d2r1yp2w7bby2u.cloudfront.net') && !nodeBypass('egrashry.nic.in'));
   assert.ok(BORDER_TAX.PROXY_BYPASS.startsWith('*parivahan.gov.in, *payu.in'));
 });
 

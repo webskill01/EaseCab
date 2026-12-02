@@ -23,8 +23,15 @@ function sticky(url, sidRaw) {
  */
 function proxyFor(url, job) {
   if (!url || !job?.sid || !BORDER_TAX.PROXY_STATES.includes(job.stateCd)) return undefined;
-  return { ...sticky(url, job.sid), bypass: BORDER_TAX.PROXY_BYPASS };
+  return { ...sticky(url, job.sid), bypass: bothForms(BORDER_TAX.PROXY_BYPASS) };
 }
+
+/**
+ * "*x" (Chromium: x + subdomains) plus "x": route.fetch() (staticCache.js) sends from Node with Playwright's own
+ * matcher, which reads "*x" as ".*x" and never matches — PayU/cloudfront/gstatic files went via the proxy
+ * (RedScrape dashboard, 2 Dec). Its matcher takes "x" as x + subdomains; Chromium takes it as x only.
+ */
+const bothForms = (list) => list.split(',').map((s) => s.trim()).flatMap((s) => (s.startsWith('*') ? [s, s.slice(1)] : [s])).join(', ');
 
 /**
  * FALLBACK fetch for the HTTP filing's checkpostv4 calls: through the proxy on the filing's own sticky IP, any state.

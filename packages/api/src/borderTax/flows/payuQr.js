@@ -194,13 +194,13 @@ async function openQr(page, io) {
  * HP's first real payment (513710ed, 2026-11-19) was paid but never matched the post-back, so it timed out.
  * @returns {Promise<{ status: string, reason?: string, found?: object }>} PayU status ('success' when paid) @throws PAYMENT_TIMEOUT
  */
-async function payStatus(context, back) {
+async function payStatus(context, back, contexts = () => [context]) {
   const watch = watchStatus(context, back);
   try {
     const end = Date.now() + (BORDER_TAX.PAY_WAIT_SEC + BORDER_TAX.PAY_GRACE_SEC) * 1000;
     while (Date.now() < end) {
       if (watch.status() !== null) return { status: watch.status(), reason: watch.reason() };
-      const found = await receiptOn(context);
+      const found = await receiptOn(contexts());
       if (found) return { status: 'success', found };
       await new Promise((r) => setTimeout(r, STATUS_POLL_MS));
     }
@@ -231,9 +231,9 @@ function watchStatus(context, back) {
   return { status: () => status, reason: () => reason, stop: () => context.off('request', onReq) };
 }
 
-/** A context page showing the checkpost receipt (number + its QR drawn), or null. */
-async function receiptOn(context) {
-  for (const p of context.pages()) {
+/** A page of the context(s) showing the checkpost receipt (number + its QR drawn), or null. */
+async function receiptOn(contexts) {
+  for (const p of [contexts].flat().flatMap((c) => c.pages())) {
     const text = await p.locator('body').innerText().catch(() => '');
     const m = text.match(RECEIPT_RE);
     if (m && (await p.locator('qrcode canvas').count().catch(() => 0))) return { page: p, receiptNo: m[1] };
@@ -242,9 +242,9 @@ async function receiptOn(context) {
 }
 
 /** receiptOn polled up to RECEIPT_WAIT_SEC. */
-async function receiptPage(context) {
+async function receiptPage(contexts) {
   for (let t = 0; t < BORDER_TAX.RECEIPT_WAIT_SEC; t += 2) {
-    const found = await receiptOn(context);
+    const found = await receiptOn(contexts());
     if (found) return found;
     await new Promise((r) => setTimeout(r, 2000));
   }
@@ -284,11 +284,13 @@ async function receiptPdf(page, log) {
  * @returns {Promise<{ receiptNo: ?string, pdf: ?Buffer }>}
  * @throws PAYMENT_TIMEOUT, PAYMENT_FAILED
  */
-async function awaitPaid(page, io, back) {
-  const { status, reason, found: early } = await payStatus(page.context(), back);
+async function awaitPaid(page, io, back, also = () => null) {
+  // also: the session bank.js re-sent a failed bank return on (ref.resent) — its receipt page counts too
+  const contexts = () => [page.context(), also()].filter((c) => c && typeof c.pages === 'function');
+  const { status, reason, found: early } = await payStatus(page.context(), back, contexts);
   io.log(`PayU status: ${early ? 'receipt page seen' : status || 'none'}${reason ? ` (${reason})` : ''}`);
   if (status !== 'success') throw portalError(F.PAYMENT_FAILED, `PayU status ${status || 'none'}${reason ? ` (${reason})` : ''}`);
-  const found = early || (await receiptPage(page.context()));
+  const found = early || (await receiptPage(contexts));
   if (!found) return { receiptNo: null, pdf: null };
   io.log(`receipt ${found.receiptNo}`);
   return { receiptNo: found.receiptNo, pdf: await receiptPdf(found.page, io.log) };

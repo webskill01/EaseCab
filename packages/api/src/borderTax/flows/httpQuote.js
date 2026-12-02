@@ -31,9 +31,17 @@ const LOCKOUT_MS = 15 * 60_000;
 // = tax paid elsewhere for this window (PB01E4323 17 Nov, HR 68261794 1 Dec): the browser path calls it already_paid too
 const ZERO_TAX = /amount is zero/i;
 const PGI_URL = /^https:\/\/vahan\.parivahan\.gov\.in\/eTransPgi\//; // urlConfigDetails.urlRequest: where Pay Online's blob is posted
-const DAY_MS = 86_400_000;
-// not permitUpto: the portal files a lapsed permit (HR 0e2e317c/a449935e 2 Dec went through the browser fine)
-const VALIDITY = Object.freeze(['taxValidity', 'insUpto', 'puccValidity', 'fitValid']);
+// main.js calculateTax refuses these when before today (yyyy-MM-dd compare: the expiry day itself still files).
+// code = the portal's own refusal → final here, no browser re-run (it would burn a Vahan lookup to say the same);
+// null → the browser files it: insurance is checked against Vahan's insurer feed too ("No valid insurance" passed on a
+// retry, HP 8464fed6) and road tax is on the screen only where the state's form flags it (taxValidty: UP, not HR).
+// Not permitUpto: the portal files a lapsed permit (HR 0e2e317c/a449935e 2 Dec went through the browser fine).
+const VALIDITY = Object.freeze([
+  { key: 'fitValid', code: BORDER_TAX_FAILURE.FITNESS_EXPIRED, msg: 'Fitness Validity Must Be Greater Than Or Equal Current Date..' },
+  { key: 'puccValidity', code: BORDER_TAX_FAILURE.PUCC_EXPIRED, msg: 'PUCC Validity Must Be Greater Than Or Equal Current Date..' },
+  { key: 'insUpto', code: null },
+  { key: 'taxValidity', code: null, flag: 'taxValidty' },
+]);
 let directLockedUntil = 0; // ponytail: per process (the worker is one); share via Redis if filings ever run in several
 
 const code = (x) => String(x && typeof x === 'object' ? x.code : x);
@@ -156,13 +164,15 @@ function pickDistrict(districts, job) {
 }
 
 /**
- * First Vahan validity (road tax, insurance, PUC, fitness, permit) not running past today, or null. main.js refuses
- * these on the client with its own messages; HTTP has no such screen, so the browser path takes those vehicles.
- * ponytail: "past today" is stricter than the portal's own compare — a borderline vehicle just files in the browser.
+ * First Vahan validity the portal would refuse (a VALIDITY entry), or null. A missing date counts too.
+ * @param {object} v VahanDtls
+ * @param {object} form showFormAllField
+ * @param {Date} [now]
  */
-function lapsedValidity(v, now = new Date()) {
-  const tomorrow = new Date(`${istInput(now).slice(0, 10)}T00:00:00+05:30`).getTime() + DAY_MS;
-  return VALIDITY.find((k) => v[k] !== null && v[k] !== undefined && v[k] < tomorrow) || null;
+function lapsedValidity(v, form, now = new Date()) {
+  const today = istInput(now).slice(0, 10);
+  const lapsed = (x) => x === null || x === undefined || x === '' || istInput(new Date(x)).slice(0, 10) < today;
+  return VALIDITY.find((c) => (!c.flag || form?.[c.flag]) && lapsed(v[c.key])) || null;
 }
 
 /**
@@ -201,8 +211,10 @@ async function quoteVia(job, { readCaptcha, log = () => {} }, fetch) {
   const district = pickDistrict(setup.districts, j);
   const v = await vahan(call, j, readCaptcha);
   log(`http vahan: class ${v.vhClass} ${v.vchCatg} seats ${v.seatCap}`);
-  const lapsed = lapsedValidity(v);
-  if (lapsed) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, `http quote: Vahan ${lapsed} not past today`);
+  const lapsed = lapsedValidity(v, setup.form);
+  // only the portal's refusal of a real date is final; a missing one (or insurance / road tax) → the browser
+  if (lapsed?.code && v[lapsed.key]) throw portalError(lapsed.code, lapsed.msg);
+  if (lapsed) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, `http quote: Vahan ${lapsed.key} lapsed or missing`);
   const noOfDays = await call(API.TAX, 'noOfDays', { taxFrom: daysArg(from, dateOnly), tax_to: daysArg(upto, dateOnly), dateAndTime: !dateOnly });
   const paid = await call(API.REPORT, 'report/checkAlreadyPaidTax', { regnNo: j.vehicleNo, stateCd: j.stateCd, purCd: 58,
     checkpostModule: MODULE, taxFrom: paidArg(from, dateOnly), taxUpto: paidArg(upto, dateOnly) });

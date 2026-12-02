@@ -32,6 +32,9 @@ const HEADERS = Object.freeze({
 const CALL_MS = 30_000; // CalculationForPayment on HP can take well over 4s; Pay Online must not be cut short
 const QUICK_MS = 12_000; // the rest: one hung 30s on HR b7b1cf84 (2 Dec) while the browser's took ~5s → fall back sooner
 const SLOW = Object.freeze(['tax/fee/CalculationForPayment', 'submitTaxPaymentDetails1']);
+// a quick call that hung is asked once more (read-only, so safe) before the filing falls back to the browser —
+// not VahanDtls: each one counts toward Vahan's per-IP lockout and spends its captcha
+const NO_RETRY = Object.freeze([...SLOW, 'rpt/VahanDtls']);
 
 const cbc = (dir, key, iv, data) => {
   const c = dir === 'enc' ? crypto.createCipheriv('aes-256-cbc', key, iv) : crypto.createDecipheriv('aes-256-cbc', key, iv);
@@ -92,7 +95,15 @@ const plainBody = (b) => (typeof b === 'string' ? b : JSON.stringify(b));
  *   body undefined → GET; `plain` sends it unencrypted: getSelectedState a bare "HR", CalculationForPayment JSON.
  */
 function createApi({ fetch = globalThis.fetch } = {}) {
-  async function call(base, path, body, { plain = false } = {}) {
+  async function call(base, path, body, opts = {}) {
+    try {
+      return await once(base, path, body, opts);
+    } catch (e) {
+      if (!e.timedOut || NO_RETRY.includes(path)) throw e;
+      return once(base, path, body, opts);
+    }
+  }
+  async function once(base, path, body, { plain = false } = {}) {
     const ms = SLOW.includes(path) ? CALL_MS : QUICK_MS;
     const init = { headers: HEADERS, signal: AbortSignal.timeout(ms) };
     if (body !== undefined) Object.assign(init, { method: 'POST', body: plain ? plainBody(body) : encryptBody(base, body) });
@@ -102,7 +113,7 @@ function createApi({ fetch = globalThis.fetch } = {}) {
       r = await fetch(`${HOST}${base}/${path}`, init);
       text = await r.text();
     } catch (e) {
-      if (e.name === 'TimeoutError') throw new Error(`${path} no answer in ${ms / 1000}s`); // which call hung
+      if (e.name === 'TimeoutError') throw Object.assign(new Error(`${path} no answer in ${ms / 1000}s`), { timedOut: true }); // which call hung
       throw e;
     }
     if (!r.ok) throw Object.assign(new Error(`${path} HTTP ${r.status}`), { status: r.status });

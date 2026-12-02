@@ -1,5 +1,5 @@
 'use strict';
-/* global document, window -- page.evaluate callbacks run in the browser */
+/* global document, window, location, localStorage, sessionStorage -- page.evaluate callbacks run in the browser */
 
 /**
  * eTransPgi → bank page hand-off for the checkpostv4 flow (split out of checkpostv4.js 2026-11-12).
@@ -13,6 +13,7 @@ const VAHAN_HOST = 'vahan.parivahan.gov.in';
 const HANDOFF_MS = 60_000;
 const TERMS_MS = 5_000; // gateway pick → terms checkbox enabled (instant normally)
 const FORM_TYPE = /application\/x-www-form-urlencoded/i;
+const RETURN_PATH = /BankResponseHandling/i; // eGRAS page PayU posts the result to
 // eTransPgi gateway: HR lists several (EGRAS-PNBA → PayU mapped live 2026-11-03), HP only CTP;
 // UP/UK (SBI Multi Bank) and RJ (IFMS) list one — taken as offered
 const GATEWAY = Object.freeze({ HR: 'EGRAS-PNBA', HP: 'CTP' });
@@ -29,6 +30,35 @@ function toHandoff(req) {
   // ponytail: only urlencoded bodies seen (SBIePay: encdata + merchant_code); multipart would need its own path
   if (!FORM_TYPE.test(req.headers()['content-type'] || '')) return null;
   return { method: 'POST', action: url.href, fields: [...new URLSearchParams(req.postData() || '')] };
+}
+
+/**
+ * checkpostv4's return page reads payment id + amount from its localStorage (set at Pay Online, in the first
+ * session) — a fresh session's is empty → no receipt in-session (5 HR moved-session filings needed the pending check).
+ * Copied once per tab (sessionStorage mark: the return page's own localStorage.clear() must not bring it back).
+ */
+async function carryStorage(from, to) {
+  const keep = (await from.storageState()).origins.filter((o) => /(^|\.)parivahan\.gov\.in$/.test(new URL(o.origin).hostname));
+  if (!keep.length) return;
+  await to.addInitScript((list) => {
+    const o = list.find((x) => x.origin === location.origin);
+    if (!o || sessionStorage.getItem('ecLs')) return;
+    sessionStorage.setItem('ecLs', '1');
+    for (const { name, value } of o.localStorage) if (localStorage.getItem(name) === null) localStorage.setItem(name, value);
+  }, keep);
+}
+
+/**
+ * PayU's post-back to eGRAS died on the proxy (ERR_TUNNEL_CONNECTION_FAILED, 1 seen) → paid with no receipt until
+ * the 31-min pending check. That same post once more on a fresh session; ref.resent = its context (awaitPaid watches it).
+ */
+function resendReturn(req, ref, reprobe, io) {
+  const h = !ref.resent && reprobe && toHandoff(req);
+  if (!h) return null;
+  ref.resent = true;
+  io?.log?.('pay: bank return failed — re-sending it on a fresh proxy session');
+  return reprobe().then(async (c) => { ref.resent = c; await repost(c, h, io); })
+    .catch((e) => io?.log?.(`pay: bank return re-send failed: ${e.message.split('\n')[0]}`));
 }
 
 /** Where the filing got stuck (host + path only — query strings can carry the vehicle no.). */
@@ -131,8 +161,10 @@ async function bankHandoff(page, stateCd, io, probed = null) {
     // only the context passTreasury watches: the original post aborted for a probed session's re-post is no failure
     if (u.hostname === treasury?.host && r.frame().page().context() === (moved || page.context())) treasuryFailed = true;
     io?.log?.(`bank nav failed ${u.hostname}${u.pathname}: ${r.failure()?.errorText}`);
+    if (staying && RETURN_PATH.test(u.pathname) && !/ERR_ABORTED/.test(r.failure()?.errorText || '')) resendReturn(r, ref, reprobe, io);
   };
   const wire = async (context) => {
+    if (context !== page.context()) await carryStorage(page.context(), context);
     await context.route('**/*', onRoute);
     context.on('page', (p) => p.on('dialog', onDialog));
     context.on('requestfailed', onFailed);
@@ -161,4 +193,4 @@ async function bankHandoff(page, stateCd, io, probed = null) {
   return handoff;
 }
 
-module.exports = { bankHandoff, toHandoff, pickGateway };
+module.exports = { bankHandoff, toHandoff, pickGateway, carryStorage, resendReturn };

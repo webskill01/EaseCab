@@ -55,12 +55,21 @@ test('HTTP quote: "Road Tax amount is zero" = already paid elsewhere (HR 6826179
   await assert.rejects(httpQuote(JOB, deps(fetch)), (e) => e.failureCode === 'already_paid');
 });
 
-test('HTTP quote: a lapsed Vahan validity → error (the browser path files it and shows the portal\'s refusal)', async (t) => {
+test('HTTP quote: lapsed insurance → plain error (the browser files it: its insurer check glitches)', async (t) => {
   frozen(t);
   const v = { ...FIX['rpt/VahanDtls'].res, insUpto: Date.parse('2020-01-01T00:00:00+05:30') };
   const { fetch, sent } = portal({ 'rpt/VahanDtls': v });
-  await assert.rejects(httpQuote(JOB, deps(fetch)), /insUpto/);
+  await assert.rejects(httpQuote(JOB, deps(fetch)), (e) => e.failureCode === 'portal_error' && /insUpto/.test(e.message));
   assert.ok(!('submitTaxPaymentDetails1' in sent));
+});
+
+test('HTTP quote: lapsed fitness / PUC → the portal\'s own refusal, final (no browser re-run)', async (t) => {
+  frozen(t);
+  const old = Date.parse('2026-11-30T00:00:00+05:30');
+  for (const [key, code] of [['fitValid', 'fitness_expired'], ['puccValidity', 'pucc_expired']]) {
+    const { fetch } = portal({ 'rpt/VahanDtls': { ...FIX['rpt/VahanDtls'].res, [key]: old } });
+    await assert.rejects(httpQuote(JOB, deps(fetch)), (e) => e.failureCode === code && /Current Date/.test(e.message));
+  }
 });
 
 test('HTTP quote: a payment URL off vahan eTransPgi stops before Vahan', async (t) => {
@@ -76,11 +85,16 @@ test('httpPay: Pay Online amount ≠ the quote the driver OK\'d → error, never
   await assert.rejects(httpPay(await httpQuote(JOB, deps(fetch))), /amount 200/);
 });
 
-test('lapsedValidity: today or earlier lapses, tomorrow on is fine, null is ignored', () => {
+test('lapsedValidity: before today lapses, the expiry day itself files (portal compare), missing lapses', () => {
   const now = new Date('2026-12-01T15:00:00+05:30');
   const day = (d) => Date.parse(`${d}T00:00:00+05:30`);
-  assert.strictEqual(lapsedValidity({ insUpto: day('2026-12-01'), fitValid: FAR }, now), 'insUpto');
-  assert.strictEqual(lapsedValidity({ insUpto: day('2026-12-02'), taxValidity: null }, now), null);
+  const ok = { fitValid: FAR, puccValidity: FAR, insUpto: FAR, taxValidity: FAR };
+  assert.strictEqual(lapsedValidity({ ...ok, insUpto: day('2026-12-01') }, {}, now), null);
+  assert.strictEqual(lapsedValidity({ ...ok, insUpto: day('2026-11-30') }, {}, now).key, 'insUpto');
+  assert.strictEqual(lapsedValidity({ ...ok, puccValidity: null }, {}, now).key, 'puccValidity');
+  // road tax only where the state's screen asks for it (UP taxValidty; HR does not)
+  assert.strictEqual(lapsedValidity({ ...ok, taxValidity: day('2020-01-01') }, {}, now), null);
+  assert.strictEqual(lapsedValidity({ ...ok, taxValidity: day('2020-01-01') }, { taxValidty: true }, now).key, 'taxValidity');
 });
 
 test('pickDistrict: by label, else the portal\'s first; unknown label → error', () => {
