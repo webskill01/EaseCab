@@ -10,7 +10,7 @@ export function StateSwitches() {
   return (
     <section className="mb-4 rounded-ec-card border border-ec-line bg-white p-4 shadow-ec-card">
       <p className="text-sm font-semibold text-ec-ink">States open to drivers</p>
-      <p className="mt-0.5 text-xs text-ec-ink60">Switch a state off when its portal is down. Drivers stop seeing it; filings already running still finish.</p>
+      <p className="mt-0.5 text-xs text-ec-ink60">Switch a state off when its portal is down. Drivers still see it, marked "site down"; anyone who taps Pay is notified when you switch it back on. Filings already running still finish.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {states.map((s) => (
           <button

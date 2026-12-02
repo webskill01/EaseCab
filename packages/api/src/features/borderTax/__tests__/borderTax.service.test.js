@@ -72,12 +72,13 @@ test('create: members only — no / lapsed subscription is SUBSCRIPTION_EXPIRED,
   }
 });
 
-test('create: a state the admin paused is refused (422), the rest stay live', async () => {
+test('create: a state the admin switched off stays listed, reads as down, Pay → 503 + kept for the back-on push', async () => {
   const repo = fakeRepo({}, { paused: ['HR'] });
   const svc = createBorderTaxService({ repo, logger });
-  await assert.rejects(svc.create('u1', input()), (e) => e.statusCode === 422);
-  assert.strictEqual(repo.queue.length, 0);
-  assert.deepStrictEqual(await svc.liveStates(), ['UP', 'HP', 'PB']);
+  await assert.rejects(svc.create('u1', input()), (e) => e.statusCode === 503 && e.meta.portalDown === 'HR');
+  assert.deepStrictEqual([repo.queue.length, repo.waiting], [0, [['HR', 'u1']]]);
+  assert.ok((await svc.liveStates()).includes('HR'));
+  assert.deepStrictEqual(await svc.downSites(), ['HR']);
 });
 
 test('create: second live filing for the same vehicle is a 409', async () => {

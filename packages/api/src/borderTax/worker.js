@@ -111,6 +111,7 @@ async function main() {
   };
   // a down site is back: push every driver it stopped (refused at Pay or failed on it), once
   const onUp = async (site) => {
+    if ((await repo.pausedStates()).includes(site)) return; // still switched off in the panel: its waiters keep waiting
     const users = await repo.takeWaitingUp(site);
     const name = site === BORDER_TAX.PORTAL_KEY ? UP_PUSH.PORTAL : UP_PUSH.STATE.replace('{state}', BORDER_TAX_STATES[site]?.name || site);
     for (const u of users) await pushTo(u, UP_PUSH, UP_PUSH.BODY.replace('{site}', name)).catch((err) => logger.warn({ site, err: err.message }, 'site-up push failed'));
@@ -129,6 +130,16 @@ async function main() {
   const watchTick = () => watch().catch((err) => logger.warn({ err: err.message }, 'treasury watch failed'));
   watchTick();
   const watchTimer = setInterval(watchTick, BORDER_TAX.TREASURY_WATCH_SEC * 1000);
+  // a state switched back on in the panel → push the drivers it refused (unless its govt site is still down:
+  // the watcher pushes them when that comes back). ponytail: switched on while the worker restarts = no push.
+  let wasPaused = await repo.pausedStates();
+  const resumeTick = async () => {
+    const [paused, sites] = await Promise.all([repo.pausedStates(), repo.siteState()]);
+    const back = wasPaused.filter((s) => !paused.includes(s) && sites[s] !== '0' && sites[BORDER_TAX.PORTAL_KEY] !== '0');
+    wasPaused = paused;
+    for (const s of back) await onUp(s);
+  };
+  const resumeTimer = setInterval(() => resumeTick().catch((err) => logger.warn({ err: err.message }, 'state resume check failed')), BORDER_TAX.RESUME_CHECK_SEC * 1000);
 
   logger.info({ recovered: await service.recoverAfterRestart() }, 'border tax worker up');
   if (await ocrReady()) logger.info('captcha OCR ready');
@@ -159,6 +170,7 @@ async function main() {
     draining = true;
     clearInterval(sweepTimer);
     clearInterval(watchTimer);
+    clearInterval(resumeTimer);
     logger.info({ signal, active }, 'border tax worker draining: no new filings, running ones finish');
     const until = Date.now() + DRAIN_MS;
     while (active && Date.now() < until) await new Promise((r) => setTimeout(r, 1000));

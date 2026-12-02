@@ -207,7 +207,14 @@
       "complete": "Complete your payment",
       "windowEnds": "Payment window ends in",
       "beforeT": "Pay before the timer ends",
-      "beforeS": "If you don't pay in time, this QR expires and the govt site holds this vehicle for about 30 minutes before you can file again."
+      "beforeS": "If you don't pay in time, this QR expires and the govt site holds this vehicle for about 30 minutes before you can file again.",
+      "fetchTitle": "Getting your receipt",
+      "fetchSub": "Your payment is confirmed. The govt site is slow to send the receipt — we are getting it for you.",
+      "fetchIn": "Receipt expected in",
+      "fetchSoon": "Any moment now",
+      "fetchBg": "We keep trying in the background",
+      "fetchNotify": "You'll get a notification when it's ready — you can close this.",
+      "fetchIssue": "Problem with this payment?"
     },
     "historyMore": "Show older filings",
     "unlock": {
@@ -248,7 +255,7 @@
       "sub": "Payment received for {vehicle} ({state}). Your receipt is ready.",
       "cta": "View receipt"
     },
-    "siteDown": "The govt border tax site is down right now. Filing won't go through until it's back.",
+    "siteDown": "This state's govt site is down right now, so its filings aren't working yet. Try again in some time — tap Pay and we'll notify you when it's back.",
     "result": {
       "noCharge": "No money charged",
       "paid": "Border tax paid",

@@ -246,6 +246,7 @@ const BORDER_TAX = Object.freeze({
   PORTAL_KEY: 'CHECKPOST', // watcher key for the checkpostv4 portal itself (down = every state), beside state codes
   WAIT_UP_TTL_SEC: 86_400, // a driver stopped by a down site is pushed when it's back, within a day
   TREASURY_WATCH_SEC: 180, // treasury/bank host down/up check → Telegram on change (2 readings in a row)
+  RESUME_CHECK_SEC: 30, // panel switch-on → drivers it refused are pushed within this
   UNLOCK_BANK_PENDING_SEC: 3600, // portal: "pending at the bank side" (treasury down) → ask again after this, counts as a try
   UNLOCK_TTL_SEC: 86_400, // unlock status kept for the app this long
   CREATE_RATE_LIMIT: Object.freeze({ MAX_PER_WINDOW: 5, WINDOW_SEC: 3600 }),

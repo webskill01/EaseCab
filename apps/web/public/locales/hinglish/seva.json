@@ -207,7 +207,14 @@
       "complete": "Apni payment poori karein",
       "windowEnds": "Payment ka samay khatam hoga",
       "beforeT": "Timer khatam hone se pehle pay karein",
-      "beforeS": "Time par pay nahi kiya to yeh QR band ho jayega aur govt site is gaadi ko lagbhag 30 minute rok degi, uske baad hi dobara file kar payenge."
+      "beforeS": "Time par pay nahi kiya to yeh QR band ho jayega aur govt site is gaadi ko lagbhag 30 minute rok degi, uske baad hi dobara file kar payenge.",
+      "fetchTitle": "Aapki receipt la rahe hain",
+      "fetchSub": "Aapka payment ho gaya hai. Govt site receipt dene mein time le rahi hai — hum aapke liye la rahe hain.",
+      "fetchIn": "Receipt itne time mein aayegi",
+      "fetchSoon": "Bas aane hi wali hai",
+      "fetchBg": "Hum background mein koshish karte rahenge",
+      "fetchNotify": "Receipt aate hi aapko notification milegi — ye screen band kar sakte hain.",
+      "fetchIssue": "Is payment mein dikkat hai?"
     },
     "historyMore": "Purani filings dekho",
     "unlock": {
@@ -248,7 +255,7 @@
       "sub": "{vehicle} ({state}) ki payment mil gayi. Receipt tayyar hai.",
       "cta": "Receipt dekhein"
     },
-    "siteDown": "Sarkari border tax site abhi band hai. Chalu hone tak filing nahi hogi.",
+    "siteDown": "Is state ki sarkari site abhi band hai, isliye iski filing abhi nahi chal rahi. Thodi der baad try karo — Pay dabao, site chalu hote hi notification aayega.",
     "result": {
       "noCharge": "Koi paisa nahi kata",
       "paid": "Border tax bhar gaya",

@@ -43,9 +43,17 @@ export const BT_TONE = Object.freeze({
 
 export const isFinal = (status) => BT_FINAL.includes(status)
 const RECEIPT_LOOKUP_MS = 10 * 60_000 // worker's late lookup (3 tries, 1 min apart) ends well inside this
-/** Paid, receipt still being looked up by the worker — keep polling. Time-capped: a worker restart leaves the step behind. */
+/**
+ * Paid, receipt still being looked up by the worker — keep polling. The in-session lookup is time-capped (a worker
+ * restart leaves the step behind); the pending check after it (~31 min, unlock) runs until it clears or gives up.
+ */
 export const gettingReceipt = (f, now = Date.now()) =>
-  f?.status === BT_STATUS.PAID && !f.receiptNo && (f.live?.step === 'receipt' || unlocking(f)) && now - new Date(f.paidAt).getTime() < RECEIPT_LOOKUP_MS
+  f?.status === BT_STATUS.PAID && !f.receiptNo
+  && ((f.live?.step === 'receipt' && now - new Date(f.paidAt).getTime() < RECEIPT_LOOKUP_MS) || unlocking(f))
+// in-session receipt wait + 3 lookups (~5 min) + the pending check (BORDER_TAX.UNLOCK_AFTER_SEC, 31 min)
+const RECEIPT_DUE_MS = 36 * 60_000
+/** When the receipt should be in: the pending check's own time once scheduled, else the worst case from payment. */
+export const receiptDueAt = (f) => (unlocking(f) && f.unlock.at ? new Date(f.unlock.at) : new Date(new Date(f.paidAt).getTime() + RECEIPT_DUE_MS))
 
 /** Pending-lock clear status (mirrors BORDER_TAX_UNLOCK). */
 export const BT_UNLOCK = Object.freeze({ QUEUED: 'queued', WAITING: 'waiting', CLEARED: 'cleared', PAID: 'paid', FAILED: 'failed' })

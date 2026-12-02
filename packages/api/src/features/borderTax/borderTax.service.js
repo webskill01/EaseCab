@@ -60,15 +60,18 @@ function createBorderTaxService({ repo, logger, r2 = null }) {
     return slotMs || queued ? Math.ceil(slotMs / 1000) + queued * BORDER_TAX.LOOKUP_GAP_SEC : 0;
   }
 
-  /** Live states minus the ones the admin switched off. */
+  /** Live states, switched-off ones included: the picker keeps them and shows them as down (2026-12-02). */
   async function liveStates() {
-    const paused = await repo.pausedStates();
-    return BORDER_TAX_LIVE_STATES.filter((s) => !paused.includes(s));
+    return BORDER_TAX_LIVE_STATES;
   }
 
-  /** Sites the watcher reads as down: state codes and/or BORDER_TAX.PORTAL_KEY (checkpost portal = every state). */
+  /**
+   * Sites the watcher reads as down (state codes and/or BORDER_TAX.PORTAL_KEY = every state) plus states the admin
+   * switched off: Pay on one is refused (503 portalDown) and the driver is pushed when it's back on (worker).
+   */
   async function downSites() {
-    return Object.entries(await repo.siteState()).filter(([, v]) => v === '0').map(([k]) => k);
+    const down = Object.entries(await repo.siteState()).filter(([, v]) => v === '0').map(([k]) => k);
+    return [...new Set([...down, ...(await repo.pausedStates())])];
   }
 
   /**

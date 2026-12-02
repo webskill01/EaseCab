@@ -3,7 +3,7 @@ import { createRequire } from 'node:module'
 import {
   formFrom, resumable, lateUnseen, failKey, BT_FAIL_FIX_FIRST, BT_FAIL_VEHICLE_PENDING, prepStep, prepDeadline, markPayOpened, BT_CAPTCHA_SEC, BT_PREP_SEC,
   BT_STATES, BT_STATUS, BT_FINAL, BT_SEATS, BT_MAX_DAYS, BT_MAX_AHEAD_DAYS, BT_VEHICLE_RE,
-  defaultStart, validUpto, BT_RECEIPT_KEEP_SEC, receiptGone, isFilable, isStarted, toCreateBody, emptyForm, createErrorKey, submitHandoff, toLocalInput, gettingReceipt,
+  defaultStart, validUpto, BT_RECEIPT_KEEP_SEC, receiptGone, isFilable, isStarted, toCreateBody, emptyForm, createErrorKey, submitHandoff, toLocalInput, gettingReceipt, receiptDueAt,
   canUnlock, unlocking, ownFee, reopenAfterBack, BT_FARE_SEC, BT_PORTAL_KEY, siteDown,
 } from '../borderTax'
 import { BT_LIVE_STATES } from '../states'
@@ -229,5 +229,15 @@ describe('gettingReceipt while the pending check runs', () => {
     const paidAt = new Date().toISOString()
     expect(gettingReceipt({ status: 'paid', paidAt, receiptNo: null, live: { step: 'paid' }, unlock: { status: 'queued' } })).toBe(true)
     expect(gettingReceipt({ status: 'paid', paidAt, receiptNo: 'R1', live: { step: 'paid' }, unlock: { status: 'queued' } })).toBe(false)
+  })
+  it('the pending check runs ~31 min after payment → no 10-min cap while it waits', () => {
+    const f = { status: 'paid', paidAt: '2026-12-02T09:13:00Z', receiptNo: null, live: { step: 'paid' }, unlock: { status: 'waiting', at: '2026-12-02T09:49:00Z' } }
+    expect(gettingReceipt(f, Date.parse('2026-12-02T09:40:00Z'))).toBe(true)
+    expect(gettingReceipt({ ...f, unlock: { status: 'failed' } }, Date.parse('2026-12-02T09:40:00Z'))).toBe(false)
+  })
+  it('receiptDueAt: the pending check\'s time once scheduled, else 36 min after payment', () => {
+    const f = { status: 'paid', paidAt: '2026-12-02T09:13:00Z', live: { step: 'receipt' } }
+    expect(receiptDueAt(f).toISOString()).toBe('2026-12-02T09:49:00.000Z')
+    expect(receiptDueAt({ ...f, unlock: { status: 'waiting', at: '2026-12-02T09:50:30Z' } }).toISOString()).toBe('2026-12-02T09:50:30.000Z')
   })
 })

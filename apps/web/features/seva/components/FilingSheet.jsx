@@ -11,6 +11,7 @@ import { BT_STATUS as S, BT_STATES, markPayOpened, BT_FAIL_NO_RETRY, BT_FAIL_ALR
 import { PreparingScreen } from './PreparingScreen'
 import { PayQrSheet } from './PayQrSheet'
 import { ResultHero } from './ResultHero'
+import { ReceiptPending } from './ReceiptPending'
 import { resultOf } from '../lib/btResult'
 
 /** "Payment Details" (CabsWale): vehicle, state • days, validity, tax, amount payable → pay in a new tab. */
@@ -151,5 +152,6 @@ export function FilingSheet({ id, seed, onClose, onRetry }) {
   if (f.status === S.AWAITING_PAYMENT) return <PayQrSheet f={f} onClose={() => onClose(f)} />
   if (!isFinal(f.status)) return <PreparingScreen f={f} onBack={() => onClose(f)} />
   if (f.status === S.HANDED_OFF && f.live?.handoff) return <PaymentSheet f={f} onClose={onClose} />
+  if (gettingReceipt(f)) return <ReceiptPending f={f} onClose={onClose} />
   return <ResultSheet f={f} onClose={onClose} onRetry={onRetry} />
 }
