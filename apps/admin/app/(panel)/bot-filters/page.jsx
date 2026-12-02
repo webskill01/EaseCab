@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Filter, Plus, Search, Trash2, Share2 } from 'lucide-react'
 import { useBotFilters } from '@/features/bot-filters/hooks/useBotFilters'
 import { SyncResult } from '@/features/bot-filters/components/SyncResult'
@@ -8,6 +8,7 @@ import { PageHeader } from '@/features/shell/components/PageHeader'
 import { Segmented } from '@/features/shell/components/Segmented'
 import { QueryState } from '@/features/shell/components/QueryState'
 import { Pagination } from '@/features/shell/components/Pagination'
+import { searchAdminCities } from '@/features/city-strings/services/cityStringsApi'
 import { button, pill, input } from '@/lib/ui'
 
 // Mirrors shared BOT_FILTER_LIST (the admin app doesn't bundle @easecab/shared).
@@ -17,7 +18,7 @@ const LISTS = [
   { id: 'blocked_sender', fleet: true, label: 'Blocked senders', hint: 'WhatsApp sender numbers. Same formats as blocked numbers. Also sent to the fleet panel.' },
   { id: 'ignore_keyword', fleet: true, label: 'Ignore words', hint: 'A message containing any of these is dropped. Also sent to the fleet panel.' },
   { id: 'ride_keyword', label: 'Ride words', hint: 'Words that mark a message as a ride.' },
-  { id: 'muted_pickup', label: 'Muted pickups', hint: 'Pickup locations to skip, e.g. Pune, Mumbai, Surat. A ride picking up here is dropped; the rest of that group still comes through. Matches the city or any alias of it.' },
+  { id: 'muted_pickup', label: 'Muted pickups', cities: true, hint: 'Pick a city from the suggestions. A ride picking up there is dropped (any spelling the bot recognises as that city); the rest of that group still comes through.' },
   { id: 'branding', label: 'Stamps', hint: 'Exact trailing "Forwarded Duty" lines stripped before dedup. Keep in sync with the fleet.' },
 ]
 
@@ -28,10 +29,28 @@ function AddResult({ result }) {
   return <p className="mt-2 text-xs font-medium text-emerald-700">{parts.join(' · ')}</p>
 }
 
+// City suggestions for the muted-pickups box (admin-gated city typeahead).
+function useCityOptions(q) {
+  const query = q.trim()
+  const [options, setOptions] = useState([])
+  useEffect(() => {
+    if (query.length < 2) return undefined
+    let live = true
+    const t = setTimeout(async () => {
+      let found = []
+      try { found = await searchAdminCities(query) } catch { /* suggestions only; the API still validates the add */ }
+      if (live) setOptions(found)
+    }, 200)
+    return () => { live = false; clearTimeout(t) }
+  }, [query])
+  return query.length < 2 ? [] : options
+}
+
 export default function BotFiltersPage() {
   const f = useBotFilters(LISTS[0].id)
   const [value, setValue] = useState('')
   const current = LISTS.find((l) => l.id === f.list)
+  const cityOptions = useCityOptions(current.cities ? value : '')
 
   const submit = (e) => {
     e.preventDefault()
@@ -59,7 +78,12 @@ export default function BotFiltersPage() {
           {current.fleet && <span className={pill({ tone: 'violet' })}><Share2 size={12} />fleet-synced</span>}
         </div>
         <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row">
-          <input value={value} onChange={(e) => setValue(e.target.value)} maxLength={500} placeholder={`Add to ${current.label.toLowerCase()}`} className={input} />
+          <input value={value} onChange={(e) => setValue(e.target.value)} maxLength={500} placeholder={current.cities ? 'Type a city, then pick it' : `Add to ${current.label.toLowerCase()}`} className={input} list={current.cities ? 'mute-city-options' : undefined} />
+          {current.cities && (
+            <datalist id="mute-city-options">
+              {cityOptions.map((c) => <option key={c.id} value={c.canonicalName} />)}
+            </datalist>
+          )}
           <button type="submit" disabled={f.add.isPending} className={button({ variant: 'primary' })}>
             <Plus size={15} /> Add
           </button>

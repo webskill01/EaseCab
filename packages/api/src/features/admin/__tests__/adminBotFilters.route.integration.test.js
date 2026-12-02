@@ -18,6 +18,7 @@ const CONFIG = {
 };
 
 const published = [];
+const stored = [];
 
 function fakeRedis() {
   const m = new Map();
@@ -39,10 +40,22 @@ function fakePrisma() {
       async findUnique({ where }) { return where.email === ADMIN.email ? { ...ADMIN } : null; },
       async findFirst({ where }) { return where.id === ADMIN.id ? { ...ADMIN } : null; },
     },
+    // Cities: Bareilly (alias "bareli"); "aurangabad" is an alias of two cities.
+    city: {
+      async findFirst({ where }) {
+        return where.canonicalName.equals.toLowerCase() === 'bareilly' ? { canonicalName: 'Bareilly' } : null;
+      },
+      async findMany({ where }) {
+        const a = where.aliases.some.aliasText.equals.toLowerCase();
+        if (a === 'bareli') return [{ canonicalName: 'Bareilly' }];
+        return a === 'aurangabad' ? [{ canonicalName: 'Aurangabad' }, { canonicalName: 'Aurangabad (BR)' }] : [];
+      },
+    },
     botFilterEntry: {
+      async findFirst() { return null; },
       async findMany() { return [ENTRY]; },
       async count({ where }) { return where.value ? 1 : 5; },
-      async createMany({ data }) { return { count: data.length }; },
+      async createMany({ data }) { stored.push(...data); return { count: data.length }; },
       async findUnique({ where }) { return where.id === ENTRY_ID ? { ...ENTRY } : null; },
       async delete() { return ENTRY; },
     },
@@ -92,6 +105,19 @@ test('POST numbers → 201, parsed, and the bot is notified', async () => {
   assert.strictEqual(res.status, 201);
   assert.deepStrictEqual(res.body.data, { added: 2, duplicates: 0, invalid: [], peers: [] });
   assert.strictEqual(published.length, 1);
+});
+
+test('POST muted pickup: alias/any case stored as the canonical city; unknown or ambiguous → 422', async () => {
+  const agent = await adminAgent();
+  stored.length = 0;
+  const res = await agent.post('/api/v1/admin/bot-filters').send({ list: 'muted_pickup', value: '  BARELI ' });
+  assert.strictEqual(res.status, 201);
+  assert.strictEqual(res.body.data.added, 1);
+  assert.deepStrictEqual(stored, [{ list: 'muted_pickup', value: 'Bareilly' }]);
+  for (const value of ['Bareily-x', 'aurangabad']) {
+    const bad = await agent.post('/api/v1/admin/bot-filters').send({ list: 'muted_pickup', value });
+    assert.strictEqual(bad.status, 422, value);
+  }
 });
 
 test('POST an over-long value → 422', async () => {

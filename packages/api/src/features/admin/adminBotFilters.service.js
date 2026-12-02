@@ -1,7 +1,7 @@
 'use strict';
 
 const {
-  AppError, ERROR_CODES, HTTP_STATUS, BOT_FILTERS_CHANGED_CHANNEL,
+  AppError, ERROR_CODES, HTTP_STATUS, BOT_FILTERS_CHANGED_CHANNEL, BOT_FILTER_LIST,
   BOT_FILTER_REQUIRED_LISTS, BOT_FILTER_NUMBER_LISTS, FLEET_FIELDS, parseNumbers,
 } = require('@easecab/shared');
 
@@ -59,6 +59,17 @@ function createAdminBotFiltersService({ repo, redis, logger, fleet }) {
     return results;
   }
 
+  /**
+   * Muted pickups are stored as the city's canonical name: the bot compares it to
+   * the resolved pickup city, so every alias/misspelling the resolver knows is caught.
+   * Free text ("bareli") would only ever match that exact spelling.
+   */
+  async function toCityName(value) {
+    const name = await repo.findCityName(value.trim());
+    if (!name) throw AppError.fromCode(ERROR_CODES.VALIDATION_ERROR, 'Unknown city. Pick one from the list.');
+    return name;
+  }
+
   async function deleteRow(row, mirror) {
     if (BOT_FILTER_REQUIRED_LISTS.includes(row.list) && (await repo.countByList(row.list)) <= 1) {
       throw new AppError(ERROR_CODES.VALIDATION_ERROR, 'This list cannot be empty.', HTTP_STATUS.CONFLICT);
@@ -83,7 +94,9 @@ function createAdminBotFiltersService({ repo, redis, logger, fleet }) {
      * @returns {Promise<{ added: number, duplicates: number, invalid: string[], peers: object[] }>}
      */
     async add({ list, value }, { mirror = true } = {}) {
-      const { values, invalid } = normalize(list, value);
+      const { values, invalid } = list === BOT_FILTER_LIST.MUTED_PICKUP
+        ? { values: [await toCityName(value)], invalid: [] }
+        : normalize(list, value);
       // A phrase already present in another case ("Free" vs "free") is a duplicate, like the fleet.
       const isNumbers = BOT_FILTER_NUMBER_LISTS.includes(list);
       const existing = !isNumbers && (await repo.findByValue(list, values[0]));

@@ -44,6 +44,24 @@ function createAdminBotFiltersRepository({ prisma }) {
       });
     },
 
+    /**
+     * Canonical name of the active city `text` names (canonical name or alias, any
+     * case). An alias shared by several cities is ambiguous → null.
+     * @param {string} text
+     * @returns {Promise<string|null>}
+     */
+    async findCityName(text) {
+      const exact = await prisma.city.findFirst({
+        where: { isActive: true, canonicalName: { equals: text, mode: 'insensitive' } }, select: { canonicalName: true },
+      });
+      if (exact) return exact.canonicalName;
+      const viaAlias = await prisma.city.findMany({
+        where: { isActive: true, aliases: { some: { aliasText: { equals: text, mode: 'insensitive' } } } },
+        select: { canonicalName: true }, take: 2,
+      });
+      return viaAlias.length === 1 ? viaAlias[0].canonicalName : null;
+    },
+
     /** @returns {Promise<{ list: string, value: string }[]>} every entry of the given lists. */
     async listValues(lists) {
       return prisma.botFilterEntry.findMany({ where: { list: { in: lists } }, select: { list: true, value: true } });
