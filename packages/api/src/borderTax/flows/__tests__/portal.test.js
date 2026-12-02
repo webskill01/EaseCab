@@ -20,6 +20,8 @@ test('portalError: an expired-PUC refusal gets its own code; other portal errors
   assert.strictEqual(portalError(F.PORTAL_ERROR, 'Seating capacity should be 7 to 17.\nOK').failureCode, F.SEAT_CLASS_MISMATCH); // live HR 2026-11-16
   const zero = 'i\nMV Tax Calculation of Road Tax amount is zero, it should not be. Please check details.\nOK'; // live HR 2026-11-17
   assert.strictEqual(portalError(F.PORTAL_ERROR, zero).failureCode, F.ALREADY_PAID);
+  const aitp = 'ALL INDIA TOURIST PERMIT holder are not required to pay any Fees and Taxes.\nOK'; // live HP 2026-12-02
+  assert.strictEqual(portalError(F.PORTAL_ERROR, aitp).failureCode, F.AITP_EXEMPT);
 });
 
 // Declaration captcha as checkpostv4 draws it (main.js, 2026-11-13): random code, canvas, checked in-page.

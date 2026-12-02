@@ -15,7 +15,7 @@ const { readCaptcha } = require('../ocr');
 
 const HTTP_STATES = Object.freeze(['HR']);
 // portal answers the browser would only repeat — refiling them there just burns a Vahan lookup
-const FINAL = new Set([F.ALREADY_PAID, F.VEHICLE_PENDING, F.SAME_STATE, F.VEHICLE_NOT_FOUND, F.FITNESS_EXPIRED, F.PUCC_EXPIRED]);
+const FINAL = new Set([F.ALREADY_PAID, F.VEHICLE_PENDING, F.SAME_STATE, F.VEHICLE_NOT_FOUND, F.FITNESS_EXPIRED, F.PUCC_EXPIRED, F.AITP_EXEMPT]);
 // served by page.route below, never fetched: a checkpostv4-origin page, so its localStorage is the one the return page reads
 const HANDOFF_URL = 'https://services.parivahan.gov.in/checkpostv4/easecab-pay.html';
 const STORE_KEY = 'checkpost'; // main.js sessionService: CryptoJS.AES with this passphrase

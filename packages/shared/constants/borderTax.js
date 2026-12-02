@@ -295,6 +295,7 @@ const BORDER_TAX_FAILURE = Object.freeze({
   ROAD_TAX_EXPIRED: 'road_tax_expired', // portal: the vehicle's home road tax has lapsed — driver renews first
   VEHICLE_NOT_FOUND: 'vehicle_not_found', // portal: Vahan has no record for this number (typo / not on Vahan) — driver checks it
   SAME_STATE: 'same_state', // portal: a vehicle registered in the filing state owes no border tax there
+  AITP_EXEMPT: 'aitp_exempt', // portal (HP 2026-12-02): All India Tourist Permit holders pay no fees/taxes there — nothing to file
   NO_TAX_MODE: 'no_tax_mode', // portal offers no tax mode for this vehicle at this checkpost
   PORTAL_DOWN: 'portal_down', // checkpostv4 itself not loading (main bundle hangs) — stopped before Vahan, so no lock
   BANK_DOWN: 'bank_down', // state treasury site unreachable — stopped before Vahan's Pay Online, so no lock
@@ -318,7 +319,7 @@ const BORDER_TAX_OUTCOME = Object.freeze({
 const F_ = BORDER_TAX_FAILURE;
 const BORDER_TAX_DRIVER_CODES = Object.freeze([F_.FARE_DECLINED, F_.CAPTCHA_TIMEOUT, F_.CAPTCHA_WRONG, F_.PAYMENT_TIMEOUT, F_.PAYMENT_FAILED]);
 const BORDER_TAX_VEHICLE_CODES = Object.freeze([F_.VEHICLE_PENDING, F_.ALREADY_PAID, F_.PUCC_EXPIRED, F_.FITNESS_EXPIRED,
-  F_.SEAT_CLASS_MISMATCH, F_.ROAD_TAX_EXPIRED, F_.VEHICLE_NOT_FOUND, F_.SAME_STATE, F_.NO_TAX_MODE]);
+  F_.SEAT_CLASS_MISMATCH, F_.ROAD_TAX_EXPIRED, F_.VEHICLE_NOT_FOUND, F_.SAME_STATE, F_.NO_TAX_MODE, F_.AITP_EXEMPT]);
 
 /** @param {{ status: string, failureCode?: ?string }} f @returns {string} BORDER_TAX_OUTCOME */
 function borderTaxOutcome({ status, failureCode }) {

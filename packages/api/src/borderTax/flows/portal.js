@@ -42,6 +42,7 @@ const PAPERS = Object.freeze([ // live HR runs 2026-11-11
   // HR 4b3bcf0f 2026-11-17: same inputs quoted ₹100 2h earlier; by evening those dates were "already paid"
   // (paid outside EaseCab) — the zero is the portal's clash with paid/in-flight tax → driver picks new dates
   [/Road Tax amount is zero/i, BORDER_TAX_FAILURE.ALREADY_PAID],
+  [/TOURIST PERMIT holder are not required/i, BORDER_TAX_FAILURE.AITP_EXEMPT], // HP PB01G7021 2026-12-02, retried twice
 ]);
 
 /** Error carrying a failure_code for the runner. */

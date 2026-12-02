@@ -127,7 +127,8 @@
       "payment_unknown": "The payment couldn't be confirmed. Already paid? Don't pay again — contact support.",
       "alreadyPaidT": "Tax already paid",
       "alreadyPaidS": "Tax for {from} – {to} is already paid. Pick a later start date.",
-      "fare_declined": "You stopped at the amount. File again whenever you like."
+      "fare_declined": "You stopped at the amount. File again whenever you like.",
+      "aitp_exempt": "Your cab has an All India Tourist Permit — this state charges AITP cabs no border tax. Nothing to pay here."
     },
     "live": {
       "captchaTitle": "Type the code",
