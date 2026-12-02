@@ -29,7 +29,9 @@ const HEADERS = Object.freeze({
   origin: 'https://services.parivahan.gov.in',
   referer: 'https://services.parivahan.gov.in/checkpostv4/',
 });
-const CALL_MS = 30_000; // CalculationForPayment on HP can take well over 4s
+const CALL_MS = 30_000; // CalculationForPayment on HP can take well over 4s; Pay Online must not be cut short
+const QUICK_MS = 12_000; // the rest: one hung 30s on HR b7b1cf84 (2 Dec) while the browser's took ~5s → fall back sooner
+const SLOW = Object.freeze(['tax/fee/CalculationForPayment', 'submitTaxPaymentDetails1']);
 
 const cbc = (dir, key, iv, data) => {
   const c = dir === 'enc' ? crypto.createCipheriv('aes-256-cbc', key, iv) : crypto.createDecipheriv('aes-256-cbc', key, iv);
@@ -91,10 +93,18 @@ const plainBody = (b) => (typeof b === 'string' ? b : JSON.stringify(b));
  */
 function createApi({ fetch = globalThis.fetch } = {}) {
   async function call(base, path, body, { plain = false } = {}) {
-    const init = { headers: HEADERS, signal: AbortSignal.timeout(CALL_MS) };
+    const ms = SLOW.includes(path) ? CALL_MS : QUICK_MS;
+    const init = { headers: HEADERS, signal: AbortSignal.timeout(ms) };
     if (body !== undefined) Object.assign(init, { method: 'POST', body: plain ? plainBody(body) : encryptBody(base, body) });
-    const r = await fetch(`${HOST}${base}/${path}`, init);
-    const text = await r.text();
+    let r;
+    let text;
+    try {
+      r = await fetch(`${HOST}${base}/${path}`, init);
+      text = await r.text();
+    } catch (e) {
+      if (e.name === 'TimeoutError') throw new Error(`${path} no answer in ${ms / 1000}s`); // which call hung
+      throw e;
+    }
     if (!r.ok) throw Object.assign(new Error(`${path} HTTP ${r.status}`), { status: r.status });
     return decryptBody(base, text, true);
   }

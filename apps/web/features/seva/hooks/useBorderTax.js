@@ -63,11 +63,17 @@ export function useBorderTaxActions() {
 }
 
 /** Seconds until `deadline` (ISO / Date), ticking each second; null without a deadline. */
-const tickEverySecond = (cb) => { const t = setInterval(cb, 1000); return () => clearInterval(t) }
+// on each wall-clock second (+30ms): a free-running 1s interval drifted across the boundary → a second skipped or shown twice
+const tickEverySecond = (cb) => {
+  let t
+  const next = () => { t = setTimeout(() => { cb(); next() }, 1030 - (Date.now() % 1000)) }
+  next()
+  return () => clearTimeout(t)
+}
 const nowSec = () => Math.floor(Date.now() / 1000)
 
 export function useSecondsLeft(deadline) {
   // a live 1s clock: a "now" held in state from mount made the first frame show a stale, too-long time
   const now = useSyncExternalStore(tickEverySecond, nowSec, nowSec)
-  return deadline ? Math.max(0, Math.round(new Date(deadline).getTime() / 1000 - now)) : null
+  return deadline ? Math.max(0, Math.ceil(new Date(deadline).getTime() / 1000) - now) : null
 }
