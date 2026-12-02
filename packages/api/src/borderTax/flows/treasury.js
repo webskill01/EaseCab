@@ -34,9 +34,11 @@ const VERDICT_MS = 20_000; // treasury submit → bank page
 // 90s: an in-flight post is waited out, not re-posted — 238a9491's 1st post hung 52s, the 2nd bounced back to Vahan (2026-11-23)
 const FIND_MS = 90_000;
 const UP_MS = 10_000; // treasury TCP check before filing
-// ~3-5% of proxy sessions can't reach eGRAS; the same session fails again, a new one works (VPS test 2026-11-23, both providers)
-const PROBE_MS = 10_000;
-const PROBE_TRIES = 3; // the filing's own session + 2 fresh ones
+// ~3-5% of proxy sessions can't reach eGRAS; the same session fails again, a new one works (VPS test 2026-11-23, both providers).
+// ProxyEmpire mobile (2 Dec): ~half its sessions time Chromium out at ~8s while Node's request on the same IP works,
+// so the probe is a real page load; a good session can take ~12s
+const PROBE_MS = 15_000;
+const PROBE_TRIES = 8; // own session + 7 fresh: only ~3 in 10 ProxyEmpire mobile sessions passed (2 Dec) → ~6% all-bad
 const LOAD_MS = 90_000; // committed eGRAS tab → domcontentloaded, same reasoning
 const VEHICLE = /\b[A-Z]{2}\s?\d{1,2}\s?[A-Z]{0,3}\s?\d{3,4}\b/g; // masked out of logged page text
 const GO_CLICK_MS = 8000; // then a DOM click (clickGo)
@@ -194,17 +196,30 @@ async function passTreasury(context, cfg, captured, io, again = null, respawn = 
   return null;
 }
 
+/** One Chromium load of the probe URL in its own tab (ecProbe: bank.js leaves it alone). @returns {Promise<?string>} why it failed */
+async function probeLoad(context, url) {
+  const page = await context.newPage();
+  page.ecProbe = true;
+  try {
+    const r = await page.goto(url, { waitUntil: 'commit', timeout: PROBE_MS });
+    // 407 = proxy refused us (RedScrape ran out, HR 4acbd1b9 1 Dec): passed as ok → filing locked at the bank
+    return r && r.status() < 500 && r.status() !== 407 ? null : `HTTP ${r?.status()}`;
+  } catch (e) {
+    return e.message.split('\n')[0].slice(0, 100);
+  } finally {
+    await page.close().catch(() => {});
+  }
+}
+
 /**
- * GETs cfg.probe through the context's proxy; on a failure moves to a fresh session (respawn), up to
+ * Loads cfg.probe in the context's browser (its proxy); on a failure moves to a fresh session (respawn), up to
  * PROBE_TRIES sessions. Runs before eTransPgi Submit, so giving up leaves no lock (bank_down).
  * @returns {Promise<import('playwright').BrowserContext>} the context whose session reached the treasury
  */
 async function pickSession(context, cfg, respawn, io) {
   for (let i = 1; ; i += 1) {
     const t0 = Date.now();
-    const why = await context.request.get(cfg.probe, { timeout: PROBE_MS, ignoreHTTPSErrors: true })
-      // 407 = proxy refused us (RedScrape ran out, HR 4acbd1b9 1 Dec): passed as ok → filing locked at the bank
-      .then((r) => (r.status() < 500 && r.status() !== 407 ? null : `HTTP ${r.status()}`), (e) => e.message.split('\n')[0].slice(0, 100));
+    const why = await probeLoad(context, cfg.probe);
     io.log?.(`treasury probe ${i}: ${why || 'ok'} in ${Date.now() - t0}ms`);
     if (!why) return context;
     if (i >= PROBE_TRIES || !respawn) throw portalError(BORDER_TAX_FAILURE.BANK_DOWN, `${cfg.host} unreachable on ${i} proxy sessions`);

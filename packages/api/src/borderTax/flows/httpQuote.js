@@ -32,7 +32,8 @@ const LOCKOUT_MS = 15 * 60_000;
 const ZERO_TAX = /amount is zero/i;
 const PGI_URL = /^https:\/\/vahan\.parivahan\.gov\.in\/eTransPgi\//; // urlConfigDetails.urlRequest: where Pay Online's blob is posted
 const DAY_MS = 86_400_000;
-const VALIDITY = Object.freeze(['taxValidity', 'insUpto', 'puccValidity', 'fitValid', 'permitUpto']);
+// not permitUpto: the portal files a lapsed permit (HR 0e2e317c/a449935e 2 Dec went through the browser fine)
+const VALIDITY = Object.freeze(['taxValidity', 'insUpto', 'puccValidity', 'fitValid']);
 let directLockedUntil = 0; // ponytail: per process (the worker is one); share via Redis if filings ever run in several
 
 const code = (x) => String(x && typeof x === 'object' ? x.code : x);

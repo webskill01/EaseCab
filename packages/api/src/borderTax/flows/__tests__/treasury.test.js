@@ -232,9 +232,10 @@ test('eGRAS-style Go covered by an overlay → DOM click still submits (once)', 
   assert.ok(logs.some((m) => /intercepts pointer events.*DOM click/.test(m)), logs.join('\n'));
 });
 
-test('pickSession: bad proxy session → fresh ones (up to 3), then bank_down before Submit (no lock)', async () => {
+test('pickSession: bad proxy session → fresh ones (up to 8), then bank_down before Submit (no lock)', async () => {
   const { pickSession } = require('../treasury');
-  const ctx = (ok) => ({ request: { get: async () => { if (!ok) throw new Error('socket disconnected before TLS'); return { status: () => 200 }; } } });
+  // a page load, not a Node request: ProxyEmpire mobile IPs pass Node's GET yet time Chromium out (2 Dec)
+  const ctx = (ok) => ({ newPage: async () => ({ close: async () => {}, goto: async () => { if (!ok) throw new Error('page.goto: net::ERR_TIMED_OUT'); return { status: () => 200 }; } }) });
   const cfg = { host: 'egras.test', probe: 'https://egras.test/' };
   const logs = [];
   const io = { log: (m) => logs.push(m) };
@@ -244,13 +245,13 @@ test('pickSession: bad proxy session → fresh ones (up to 3), then bank_down be
   let spawned = 0;
   assert.strictEqual(await pickSession(ctx(false), cfg, async () => { spawned += 1; return spawned === 2 ? good : ctx(false); }, io), good);
   assert.strictEqual(spawned, 2);
-  await assert.rejects(pickSession(ctx(false), cfg, async () => ctx(false), io), (e) => e.failureCode === 'bank_down' && /3 proxy sessions/.test(e.message));
-  assert.ok(logs.some((m) => /treasury probe 2: socket disconnected/.test(m)));
+  await assert.rejects(pickSession(ctx(false), cfg, async () => ctx(false), io), (e) => e.failureCode === 'bank_down' && /8 proxy sessions/.test(e.message));
+  assert.ok(logs.some((m) => /treasury probe 2: page.goto: net::ERR_TIMED_OUT/.test(m)));
 });
 
 test('pickSession: proxy 407 (quota/auth gone) is a failed probe, not ok (HR 4acbd1b9)', async () => {
   const { pickSession } = require('../treasury');
-  const ctx = { request: { get: async () => ({ status: () => 407 }) } };
+  const ctx = { newPage: async () => ({ close: async () => {}, goto: async () => ({ status: () => 407 }) }) };
   await assert.rejects(pickSession(ctx, { host: 'egras.test', probe: 'https://egras.test/' }, null, { log: () => {} }), (e) => e.failureCode === 'bank_down');
 });
 

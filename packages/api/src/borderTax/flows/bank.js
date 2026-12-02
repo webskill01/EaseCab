@@ -99,6 +99,7 @@ async function bankHandoff(page, stateCd, io, probed = null) {
     }
     const host = new URL(req.url()).hostname;
     const frame = req.frame();
+    if (frame.page().ecProbe) return route.fallback(); // treasury probe tab (pickSession), not the challan
     const top = frame === frame.page().mainFrame();
     const leaving = req.isNavigationRequest() && top && host !== VAHAN_HOST;
     if (!leaving) return route.fallback(); // fallback, not continue: eGRAS static files come from staticCache.js
@@ -125,7 +126,7 @@ async function bankHandoff(page, stateCd, io, probed = null) {
   };
   // why a bank/treasury page never loaded (HR eGRAS, 2026-11-12) — host + path + network error only
   const onFailed = (r) => {
-    if (!r.isNavigationRequest()) return;
+    if (!r.isNavigationRequest() || r.frame().page().ecProbe) return; // a probe logs its own failure
     const u = new URL(r.url());
     // only the context passTreasury watches: the original post aborted for a probed session's re-post is no failure
     if (u.hostname === treasury?.host && r.frame().page().context() === (moved || page.context())) treasuryFailed = true;
@@ -139,6 +140,8 @@ async function bankHandoff(page, stateCd, io, probed = null) {
   };
   await wire(page.context());
   const respawn = page.context().respawn && (async () => wire(await page.context().respawn()));
+  // re-post session: probed too — an unprobed fresh session failed like the first on 3/3 HR filings (2 Dec)
+  const reprobe = respawn && treasury?.probe ? async () => pickSession(await respawn(), treasury, respawn, io) : respawn;
   page.on('dialog', onDialog);
   await pickGateway(page, gateway, io);
   if (probed) {
@@ -153,7 +156,7 @@ async function bankHandoff(page, stateCd, io, probed = null) {
   // ponytail: a SweetAlert confirm after Submit was seen once on HP — click it if it shows, no wait otherwise
   page.locator('.swal2-popup button.swal2-confirm:visible').click({ timeout: 10_000 }).catch(() => {});
   const first = await Promise.race([captured, atTreasury, page.waitForTimeout(HANDOFF_MS).then(() => null)]);
-  const handoff = first === true ? (await passTreasury(moved || page.context(), treasury, captured, io, viaTreasury, respawn, () => treasuryFailed)) || viaTreasury : first;
+  const handoff = first === true ? (await passTreasury(moved || page.context(), treasury, captured, io, viaTreasury, reprobe, () => treasuryFailed)) || viaTreasury : first;
   if (!handoff) throw portalError(BORDER_TAX_FAILURE.NO_HANDOFF, `no bank page after Submit (${gateway}) — at ${await whereStuck(page)}`);
   return handoff;
 }
