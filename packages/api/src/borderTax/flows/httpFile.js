@@ -38,7 +38,9 @@ async function openPgi(page, pgi, io) {
   await page.route(HANDOFF_URL, (r) => r.fulfill({ contentType: 'text/html', body: handoffHtml(pgi) }));
   // the auto-submit can interrupt goto itself; waitForURL is the real check
   await page.goto(HANDOFF_URL, { waitUntil: 'commit' }).catch((e) => io.log(`http pay: hand-off page ${e.message.split('\n')[0].slice(0, 80)}`));
-  await page.waitForURL(/eTransPgi/, { timeout: PGI_MS });
+  // commit, not load: an eTransPgi script hung "load" 30s (HR a109a67b 2 Dec; its jquery 502s on b7b1cf84) —
+  // bankHandoff waits for #dropOperator itself and binds the terms rule when jQuery never loaded
+  await page.waitForURL(/eTransPgi/, { timeout: PGI_MS, waitUntil: 'commit' });
 }
 
 /**
