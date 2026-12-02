@@ -7,12 +7,13 @@ const { carryStorage, resendReturn } = require('../bank');
 const { receiptOn } = require('../payuQr');
 
 const CHECKPOST = 'https://services.parivahan.gov.in/checkpostv4/';
+// null when playwright or its browser is missing
+const launch = async () => { try { return await require('playwright').chromium.launch(); } catch { return null; } };
 const page = (html = '<p>x</p>') => (route) => route.fulfill({ contentType: 'text/html', body: html });
 
 test('fresh proxy session gets checkpostv4\'s payment id + amount; its own clear() is not undone', async (t) => {
-  let chromium;
-  try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
-  const browser = await chromium.launch();
+  const browser = await launch();
+  if (!browser) return t.skip('no Chromium here (CI installs no browsers)');
   t.after(() => browser.close());
   const first = await browser.newContext();
   await first.route('https://**/*', page());
@@ -36,9 +37,8 @@ test('fresh proxy session gets checkpostv4\'s payment id + amount; its own clear
 });
 
 test('failed bank return → the same POST sent once on a fresh session, which awaitPaid then watches', async (t) => {
-  let chromium;
-  try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
-  const browser = await chromium.launch();
+  const browser = await launch();
+  if (!browser) return t.skip('no Chromium here (CI installs no browsers)');
   t.after(() => browser.close());
   const fresh = await browser.newContext();
   let got;
