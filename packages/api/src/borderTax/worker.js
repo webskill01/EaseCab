@@ -110,9 +110,9 @@ async function main() {
     logger.info({ id: req.id }, 'vehicle free push sent');
   };
   // a down site is back: push every driver it stopped (refused at Pay or failed on it), once
-  const onUp = async (site) => {
+  const onUp = async (site, also = []) => {
     if ((await repo.pausedStates()).includes(site)) return; // still switched off in the panel: its waiters keep waiting
-    const users = await repo.takeWaitingUp(site);
+    const users = [...new Set([...(await repo.takeWaitingUp(site)), ...also])];
     const name = site === BORDER_TAX.PORTAL_KEY ? UP_PUSH.PORTAL : UP_PUSH.STATE.replace('{state}', BORDER_TAX_STATES[site]?.name || site);
     for (const u of users) await pushTo(u, UP_PUSH, UP_PUSH.BODY.replace('{site}', name)).catch((err) => logger.warn({ site, err: err.message }, 'site-up push failed'));
     logger.info({ site, users: users.length }, 'site back up: waiting drivers pushed');
@@ -137,7 +137,9 @@ async function main() {
     const [paused, sites] = await Promise.all([repo.pausedStates(), repo.siteState()]);
     const back = wasPaused.filter((s) => !paused.includes(s) && sites[s] !== '0' && sites[BORDER_TAX.PORTAL_KEY] !== '0');
     wasPaused = paused;
-    for (const s of back) await onUp(s);
+    // + drivers whose filing for it failed in the last day (likely why it was switched off), unless they paid since
+    const since = new Date(Date.now() - BORDER_TAX.WAIT_UP_TTL_SEC * 1000);
+    for (const s of back) await onUp(s, await repo.triedStateSince(s, since));
   };
   const resumeTimer = setInterval(() => resumeTick().catch((err) => logger.warn({ err: err.message }, 'state resume check failed')), BORDER_TAX.RESUME_CHECK_SEC * 1000);
 

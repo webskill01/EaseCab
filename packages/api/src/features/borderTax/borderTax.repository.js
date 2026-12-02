@@ -1,6 +1,6 @@
 'use strict';
 
-const { redisKey, BORDER_TAX, BORDER_TAX_KEYS: K, BORDER_TAX_FINAL_STATUSES } = require('@easecab/shared');
+const { redisKey, BORDER_TAX, BORDER_TAX_KEYS: K, BORDER_TAX_FINAL_STATUSES, BORDER_TAX_STATUS: S } = require('@easecab/shared');
 const { fixedWindowIncr } = require('../../lib/rateLimit');
 const { getCachedSub, setCachedSub } = require('../../lib/subscriptionCache');
 
@@ -75,6 +75,19 @@ function createBorderTaxRepository({ prisma, redis }) {
     },
 
     /** Ids of this vehicle's filings in a state since `since`, newest first. @returns {Promise<string[]>} */
+    /**
+     * Drivers whose filing for `stateCd` failed / expired since `since` and who haven't paid that state since.
+     * @returns {Promise<string[]>} userIds
+     */
+    async triedStateSince(stateCd, since) {
+      const rows = await prisma.borderTaxRequest.findMany({
+        where: { stateCd, createdAt: { gte: since }, status: { in: [S.FAILED, S.EXPIRED, S.PAID] } },
+        orderBy: { createdAt: 'asc' }, select: { userId: true, status: true },
+      });
+      const last = new Map(rows.map((r) => [r.userId, r.status])); // asc → each driver's latest wins
+      return [...last].filter(([, st]) => st !== S.PAID).map(([u]) => u);
+    },
+
     async recentForVehicle(vehicleNo, stateCd, since) {
       const rows = await prisma.borderTaxRequest.findMany({
         where: { vehicleNo, stateCd, createdAt: { gte: since } }, orderBy: { createdAt: 'desc' }, take: 5, select: { id: true },

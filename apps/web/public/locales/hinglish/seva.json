@@ -255,7 +255,7 @@
       "sub": "{vehicle} ({state}) ki payment mil gayi. Receipt tayyar hai.",
       "cta": "Receipt dekhein"
     },
-    "siteDown": "Is state ki sarkari site abhi band hai, isliye iski filing abhi nahi chal rahi. Thodi der baad try karo — Pay dabao, site chalu hote hi notification aayega.",
+    "siteDown": "Is state ki sarkari site abhi band hai, isliye iski filing abhi nahi chal rahi. Thodi der baad try karo.",
     "result": {
       "noCharge": "Koi paisa nahi kata",
       "paid": "Border tax bhar gaya",

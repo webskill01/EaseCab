@@ -255,7 +255,7 @@
       "sub": "Payment received for {vehicle} ({state}). Your receipt is ready.",
       "cta": "View receipt"
     },
-    "siteDown": "This state's govt site is down right now, so its filings aren't working yet. Try again in some time — tap Pay and we'll notify you when it's back.",
+    "siteDown": "This state's govt site is down right now, so its filings aren't working yet. Please try again in some time.",
     "result": {
       "noCharge": "No money charged",
       "paid": "Border tax paid",

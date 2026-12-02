@@ -54,3 +54,12 @@ test('hand-off is stored with the bank-timer TTL and read back as an object', as
   assert.deepStrictEqual(await repo.getHandoff('b1'), { method: 'POST', action: 'https://bank', fields: [['a', '1']] });
   assert.strictEqual(await repo.getHandoff('b2'), null);
 });
+
+test('triedStateSince: drivers whose latest try at the state failed; paid-after and other states left out', async () => {
+  let where;
+  const rows = [{ userId: 'u1', status: 'failed' }, { userId: 'u2', status: 'failed' }, { userId: 'u2', status: 'paid' }, { userId: 'u3', status: 'expired' }];
+  const prisma = { borderTaxRequest: { async findMany(a) { where = a.where; return rows; } } };
+  const since = new Date('2026-12-01T00:00:00Z');
+  assert.deepStrictEqual(await createBorderTaxRepository({ prisma, redis: {} }).triedStateSince('HR', since), ['u1', 'u3']);
+  assert.deepStrictEqual([where.stateCd, where.createdAt.gte], ['HR', since]);
+});
