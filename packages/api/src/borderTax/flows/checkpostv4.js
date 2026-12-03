@@ -17,7 +17,7 @@
 const { borderTaxWindow, BORDER_TAX_FAILURE, BORDER_TAX_STATES, TAX_MODE } = require('@easecab/shared');
 const { portalError, visibleBtn, alertText, solveCaptcha, VERDICT_MS } = require('./portal');
 const { bankHandoff } = require('./bank');
-const { TREASURY, treasuryUp, pickSession } = require('./treasury');
+const { TREASURY, treasuryUp, pickSession, stopProbe } = require('./treasury');
 const { checkpostUp } = require('./bundleCache');
 const { watchApi } = require('./apiShapes');
 
@@ -275,9 +275,16 @@ async function fileCheckpost(page, job, io) {
   // HR: find a proxy session that reaches eGRAS now, while Vahan runs, not after the declaration (~10 s saved,
   // 2026-11-23). Awaited in bankHandoff, before Submit → a dead proxy still fails with no lock (bank_down).
   const cfg = TREASURY[job.stateCd];
-  const probed = cfg?.probe && page.context().respawn ? pickSession(page.context(), cfg, page.context().respawn, io) : null;
+  const halt = {};
+  const probed = cfg?.probe && page.context().respawn ? pickSession(page.context(), cfg, page.context().respawn, io, halt) : null;
   probed?.catch(() => {}); // its error surfaces when bankHandoff awaits it
-  const http = await require('./httpFile').fileHttp(page, job, io, probed); // HR over HTTP; null = browser below. Lazy: it requires this file
+  // filing ended before the bank (already_paid, captcha timeout…): stop probing (161c90ff kept going, 3 Dec)
+  return fileWithProbe(page, job, io, probed).catch((e) => { stopProbe(halt); throw e; });
+}
+
+/** fileCheckpost after the treasury probe started: HTTP first, else the browser, to the bank's QR page. */
+async function fileWithProbe(page, job, io, probed) {
+  const http = await require('./httpFile').fileHttp(page, job, io, probed); // HR/HP over HTTP; null = browser below. Lazy: it requires this file
   if (http) return http;
   // io.progress(n) = steps done, the app's checklist ticks on these (real progress, not a timer)
   watchApi(page, io, job); // payload shapes for the HTTP filing (30 Nov) — masked, no values

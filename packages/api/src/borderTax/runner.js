@@ -175,8 +175,10 @@ function createRunner({ service, repo, newPage, logger, r2, alert = () => {}, on
     } catch (err) {
       // shutdown closed the browser under this filing (deploy restart): the boot sweep fails it as worker_restart (clear retry message, not portal_error)
       if (isStopping()) return void (interrupted = true, logger.info({ id, err: err.message }, 'border tax filing interrupted by shutdown'));
+      // driver cancelled / filing expired mid-run: its own status, not portal_error (29382f44, 2 Dec)
       const failureCode = err.failureCode || F.PORTAL_ERROR;
-      logger.warn({ id, failureCode, err: err.message }, 'border tax filing stopped');
+      if (err.message === STOPPED) logger.info({ id }, 'border tax filing cancelled (no longer active)');
+      else logger.warn({ id, failureCode, err: err.message }, 'border tax filing stopped');
       if (ALERT_ON.has(failureCode) && err.message !== STOPPED) alert(`${req.stateCd} filing ${id.slice(0, 8)} failed: ${failureCode} (${err.message.slice(0, 200)})`);
       await service.fail(id, failureCode);
       if (failureCode === F.VEHICLE_PENDING) await followUnlock(id, req).catch((e) => logger.warn({ id, err: e.message }, 'follow unlock failed'));

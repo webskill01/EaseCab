@@ -197,9 +197,10 @@ async function passTreasury(context, cfg, captured, io, again = null, respawn = 
 }
 
 /** One Chromium load of the probe URL in its own tab (ecProbe: bank.js leaves it alone). @returns {Promise<?string>} why it failed */
-async function probeLoad(context, url) {
+async function probeLoad(context, url, halt) {
   const page = await context.newPage();
   page.ecProbe = true;
+  if (halt) halt.page = page; // stopProbe: the filing ended before the bank -> this tab is closed mid-load
   try {
     const r = await page.goto(url, { waitUntil: 'commit', timeout: PROBE_MS });
     // 407 = proxy refused us (RedScrape ran out, HR 4acbd1b9 1 Dec): passed as ok → filing locked at the bank
@@ -214,12 +215,17 @@ async function probeLoad(context, url) {
 /**
  * Loads cfg.probe in the context's browser (its proxy); on a failure moves to a fresh session (respawn), up to
  * PROBE_TRIES sessions. Runs before eTransPgi Submit, so giving up leaves no lock (bank_down).
+ * @param {{ stopped?: boolean, page?: object }} [halt] set by stopProbe: no more loads (161c90ff, 3 Dec: kept probing after already_paid)
  * @returns {Promise<import('playwright').BrowserContext>} the context whose session reached the treasury
  */
-async function pickSession(context, cfg, respawn, io) {
+async function pickSession(context, cfg, respawn, io, halt) {
   for (let i = 1; ; i += 1) {
     const t0 = Date.now();
-    const why = await probeLoad(context, cfg.probe);
+    const why = await probeLoad(context, cfg.probe, halt);
+    if (halt?.stopped) {
+      io.log?.(`treasury probe ${i}: stopped, the filing ended first`);
+      throw portalError(BORDER_TAX_FAILURE.BANK_DOWN, 'treasury probe stopped');
+    }
     io.log?.(`treasury probe ${i}: ${why || 'ok'} in ${Date.now() - t0}ms`);
     if (!why) return context;
     if (i >= PROBE_TRIES || !respawn) throw portalError(BORDER_TAX_FAILURE.BANK_DOWN, `${cfg.host} unreachable on ${i} proxy sessions`);
@@ -244,4 +250,10 @@ function treasuryUp(host, port = 443, ms = UP_MS) {
   });
 }
 
-module.exports = { TREASURY, passTreasury, pickSession, repost, treasuryUp };
+/** Ends a running pickSession (its open probe tab closed): the filing stopped before the bank needed it. */
+function stopProbe(halt) {
+  halt.stopped = true;
+  halt.page?.close().catch(() => {});
+}
+
+module.exports = { TREASURY, passTreasury, pickSession, stopProbe, repost, treasuryUp };

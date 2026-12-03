@@ -29,3 +29,13 @@ test('payBody: purCdDto = first slab of class + tax mode; permitValidity = Vahan
   assert.strictEqual(body.purCdDto, 105);
   assert.strictEqual(body.permitValidity, '2030-07-09 00:00:00');
 });
+
+test('payBody: date-only screen (UP) sends midnight for both dates, as main.js does (UP b607734f, 3 Dec)', () => {
+  const { payBody } = require('../payBody');
+  const slab = { vehicleClass: { code: seen['rpt/VahanDtls'].res.vhClass }, taxMode: { code: '1' }, taxPurCd: { code: 58 } };
+  const args = { job: { ...JOB, stateCd: 'UP' }, v: seen['rpt/VahanDtls'].res, excl: {}, slabs: [slab], district: {}, calc: { taxList: [] },
+    from: new Date('2026-12-03T00:00:00+05:30'), upto: new Date('2026-12-03T23:59:00+05:30') };
+  const up = payBody({ ...args, form: {} });
+  assert.deepStrictEqual([up.fromDate, up.uptoDate], ['2026-12-03 00:00:00', '2026-12-03 00:00:00']);
+  assert.strictEqual(payBody({ ...args, form: { dateTime: true } }).uptoDate, '2026-12-03 23:59:00');
+});

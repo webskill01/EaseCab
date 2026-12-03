@@ -11,7 +11,8 @@ const { istInput } = require('./checkpostv4');
 
 const MODULE = 'NON NCR';
 const code = (x) => String(x && typeof x === 'object' ? x.code : x);
-const dt = (d) => `${istInput(d).replace('T', ' ')}:00`; // "YYYY-MM-DD HH:mm:ss" IST
+// "YYYY-MM-DD HH:mm:ss" IST; date-only screens (UP) send midnight for both — main.js getDateAndDateTimeToString (UP b607734f, 3 Dec)
+const dt = (d, dateOnly) => (dateOnly ? `${istInput(d).slice(0, 10)} 00:00:00` : `${istInput(d).replace('T', ' ')}:00`);
 const day = (ms) => (ms === null || ms === undefined ? null : `${istInput(new Date(ms)).slice(0, 10)} 00:00:00`); // Vahan dates = IST midnights
 const ZEROS = (keys) => Object.fromEntries(keys.split(' ').map((k) => [k, '0']));
 
@@ -20,7 +21,7 @@ const ZEROS = (keys) => Object.fromEntries(keys.split(' ').map((k) => [k, '0']))
  * @param {{ stateCd: string, permitType: string, taxMode?: string, distanceKm?: number }} ctx.job
  * @param {object} ctx.v VahanDtls
  * @param {{ rtoPayOnline: string }} ctx.excl getExclDriverDtls
- * @param {{ permitNo?: boolean, tempVehicleAllowed?: boolean }} ctx.form showFormAllField
+ * @param {{ permitNo?: boolean, tempVehicleAllowed?: boolean, dateTime?: boolean }} ctx.form showFormAllField
  * @param {object[]} ctx.slabs taxSlab/getStateWise
  * @param {{ code: string, name: string, checkpost: string }} ctx.district rtoCode / rtoName / checkpost code
  * @param {{ totalAmount: number, taxList: object[] }} ctx.calc CalculationForPayment answer
@@ -35,7 +36,7 @@ function payBody({ job, v, excl, form, slabs, district, calc, testAmount, from, 
   return {
     stateCd: job.stateCd, rtoCode: district.code, rtoCodePayment: district.code, rtoName: district.name,
     paymentId: 'NA', purCdDto: head.taxPurCd.code, regnNo: v.regnNo, ownerName: v.ownerNameTemp, mobileNo: v.mobileNoTemp, // *Temp = full values; plain = masked for display
-    fromDate: dt(from), uptoDate: dt(upto), amount: calc.totalAmount, opDt: '', fees: '0', fine: '0',
+    fromDate: dt(from, !form.dateTime), uptoDate: dt(upto, !form.dateTime), amount: calc.totalAmount, opDt: '', fees: '0', fine: '0',
     checkpostModule: MODULE, vehicleCategory: v.vchCatg, taxModeDto: taxMode,
     vchTypeDto: v.classType, vchClass: v.vhClass, convertedVchClass: '',
     ...ZEROS('heightAmt widthAmt lengthAmt creditAmt debitAmt frontAmt'),

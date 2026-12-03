@@ -255,6 +255,21 @@ test('pickSession: proxy 407 (quota/auth gone) is a failed probe, not ok (HR 4ac
   await assert.rejects(pickSession(ctx, { host: 'egras.test', probe: 'https://egras.test/' }, null, { log: () => {} }), (e) => e.failureCode === 'bank_down');
 });
 
+test('stopProbe: a filing that ended first (already_paid, 161c90ff) closes the open probe tab and spawns no more', async () => {
+  const { pickSession, stopProbe } = require('../treasury');
+  let closed = 0;
+  let spawned = 0;
+  // goto hangs until its tab is closed, as a slow proxy load would
+  const ctx = { newPage: async () => { let fail; const hung = new Promise((_, r) => { fail = r; }); return { close: async () => { closed += 1; fail(new Error('Target page closed')); }, goto: () => hung }; } };
+  const halt = {};
+  const run = pickSession(ctx, { host: 'egras.test', probe: 'https://egras.test/' }, async () => { spawned += 1; return ctx; }, { log: () => {} }, halt);
+  await new Promise((r) => setImmediate(r));
+  stopProbe(halt);
+  await assert.rejects(run, (e) => e.failureCode === 'bank_down');
+  assert.strictEqual(spawned, 0);
+  assert.ok(closed >= 1);
+});
+
 test('slow treasury load is waited out, not re-posted (238a9491: the 2nd post bounced back to Vahan)', async (t) => {
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
