@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { FUEL_TYPES } from '@easecab/shared'
-import { Plus, CurrentLocation, Spinner } from '@/components/ui/icons'
+import { Plus, CurrentLocation, Spinner, Pin, X, Check } from '@/components/ui/icons'
+import { Button } from '@/components/ui/button'
 import { Bar } from '@/components/ui/Skeleton'
 import { getCurrentPosition, geoDenied } from '@/features/notifications/services/geoClient'
 import { CityPicker } from '@/features/rides/components/CityPicker'
@@ -79,10 +80,16 @@ function PinBar({ onConfirm, onCancel }) {
   const tc = useTranslations('common')
   return (
     <>
-      <p role="status" className="absolute inset-x-4 top-4 z-20 rounded-ec-chip bg-ec-ink px-4 py-3 text-center text-[13.5px] font-bold text-white shadow-ec-float">{t('pinHint')}</p>
-      <div className="absolute inset-x-0 bottom-0 z-20 flex gap-2 bg-white px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 shadow-ec-float">
-        <button type="button" onClick={onCancel} className="h-12 flex-1 rounded-ec-chip border border-ec-line text-[15px] font-bold text-ec-ink active:scale-95">{tc('actions.cancel')}</button>
-        <button type="button" onClick={onConfirm} className="h-12 flex-[2] rounded-ec-chip bg-ec-blue text-[15px] font-bold text-white active:scale-95">{t('pinConfirm')}</button>
+      <p role="status" className="absolute inset-x-4 top-[max(16px,env(safe-area-inset-top))] z-20 flex items-center justify-center gap-2 rounded-ec-chip bg-ec-ink px-4 py-3 text-center text-[13.5px] font-bold leading-snug text-white shadow-ec-float">
+        <Pin size={18} className="shrink-0 text-ec-danger" />{t('pinHint')}
+      </p>
+      <div className="absolute inset-x-0 bottom-0 z-20 flex gap-3 rounded-t-[20px] bg-white px-5 pb-[max(20px,env(safe-area-inset-bottom))] pt-4 shadow-ec-float">
+        <Button variant="outline" size="lg" className="flex-1 px-5" onClick={onCancel}>
+          <X size={18} />{tc('actions.cancel')}
+        </Button>
+        <Button size="lg" className="flex-[1.6] px-5" onClick={onConfirm}>
+          <Check size={18} />{t('pinConfirm')}
+        </Button>
       </div>
     </>
   )
@@ -104,8 +111,8 @@ function NearBody({ geo, query, rows, onAdd }) {
   return (
     <>
       {query.data?.length ? rows : <Note>{t('empty')}</Note>}
-      <button type="button" onClick={onAdd} className="mt-2 flex h-11 w-full items-center justify-center gap-1.5 rounded-ec-chip border border-dashed border-ec-blue text-[14px] font-bold text-ec-blue active:bg-ec-sky">
-        <Plus size={18} /> {t('add.cta')}
+      <button type="button" onClick={onAdd} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-ec-chip border-[1.5px] border-dashed border-ec-blue px-4 py-2 text-center text-[14px] font-bold leading-tight text-ec-blue active:bg-ec-sky">
+        <Plus size={18} className="shrink-0" />{t('add.cta')}
       </button>
     </>
   )

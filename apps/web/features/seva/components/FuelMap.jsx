@@ -186,8 +186,8 @@ export const FuelMap = forwardRef(function FuelMap({ me: given, route, alts = NO
     <div className="absolute inset-0 bg-ec-line/40">
       <div ref={box} className="h-full w-full" aria-label={t('label')} role="region" />
       {picking && ready && (
-        // Tip of the pin sits on the map's exact centre, which is what center() returns.
-        <Pin size={44} className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full fill-white text-ec-danger drop-shadow-md" />
+        // Tip of the pin (3/24 of the icon above its bottom edge) sits on the map's exact centre, which is what center() returns.
+        <Pin size={44} className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[calc(100%-5.5px)] fill-white text-ec-danger drop-shadow-md" />
       )}
       {state === 'loading' && <div aria-hidden="true" className="ec-shimmer absolute inset-0" />}
       {state === 'failed' && (
