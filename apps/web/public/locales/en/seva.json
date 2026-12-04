@@ -57,7 +57,7 @@
     "validUpto": "Valid upto {date}, {time}",
     "validUptoLabel": "Valid upto",
     "declare": "I confirm these vehicle details are correct and accept the govt portal's declaration.",
-    "freeNote": "Free for members — you pay only the govt tax, on the official payment page.",
+    "freeNote": "Free for members",
     "submit": "Pay Now",
     "submitting": "Starting…",
     "history": "History",
@@ -116,7 +116,7 @@
       "portal_down": "The govt border tax site is down or very slow. Try again in a while.",
       "no_handoff": "The govt site didn't open the payment page. Try again.",
       "pucc_expired": "Your pollution certificate (PUC) has expired. Renew it, then file again.",
-      "insurance_unverified": "The govt portal couldn't confirm your vehicle's insurance. Please try again. If it keeps happening, check your policy.",
+      "insurance_unverified": "The govt portal couldn't confirm your insurance. Try again.",
       "fitness_expired": "Your fitness certificate has expired. Renew it, then file again.",
       "seat_class_mismatch": "Your RC's vehicle class and seats don't match, so tax can't be paid online. Get the RC fixed at the RTO, or pay at the border.",
       "vehicle_not_found": "The govt Vahan site has no record of this number. Check it on your RC.",
@@ -127,8 +127,8 @@
       "payment_unknown": "The payment couldn't be confirmed. Already paid? Don't pay again — contact support.",
       "alreadyPaidT": "Tax already paid",
       "alreadyPaidS": "Tax for {from} – {to} is already paid. Pick a later start date.",
-      "fare_declined": "Filing stopped at the amount — you cancelled or didn't confirm in time. File again whenever you like.",
-      "aitp_exempt": "Your cab has an All India Tourist Permit — this state charges AITP cabs no border tax. Nothing to pay here."
+      "fare_declined": "Stopped at the tax amount. File again anytime.",
+      "aitp_exempt": "This state charges no border tax for All India Tourist Permit cabs. Nothing to pay."
     },
     "live": {
       "captchaTitle": "Type the code",
@@ -137,7 +137,7 @@
       "captchaPh": "Code",
       "captchaSubmit": "Submit code",
       "closedTitle": "Payment link ended",
-      "closedSub": "The payment link lasts about 5 minutes. If you didn't pay, the portal holds this vehicle for about 30 minutes — file again after that.",
+      "closedSub": "The link lasted 5 minutes. Didn't pay? File again after about 30 minutes.",
       "cancel": "Cancel filing",
       "retry": "Try again",
       "support": "Contact support",
@@ -156,7 +156,7 @@
       "generic": "Couldn't start. Please try again.",
       "busy": "Govt site is busy. Try again in {time}",
       "portalDown": "The govt border tax site is down right now. You'll get a notification as soon as it's back.",
-      "vehicleLocked": "Your last payment for this vehicle is still open on the govt site. It will be free at {time}. We'll notify you.",
+      "vehicleLocked": "Your last payment for this vehicle is still open on the govt site. Free at {time} — we'll notify you.",
       "feePending": "Payment not confirmed yet. Try again in a minute.",
       "feeFailed": "Payment didn't go through. Try again.",
       "feeRequired": "Pay the ₹25 service charge to start."
@@ -169,7 +169,7 @@
       "redirect": "Redirecting to payment",
       "validity": "Validity: {from} – {to}",
       "keepOpenT": "Keep this page open",
-      "keepOpenS": "Don't close or leave this screen. Your payment details will appear here automatically.",
+      "keepOpenS": "Keep this screen open. Payment details will show here.",
       "queued": "Starting soon — the govt site allows one lookup every 2 minutes",
       "startsIn": "Starting in {time} — the govt site allows one lookup every 2 minutes"
     },
@@ -178,16 +178,14 @@
       "tax": "Border Tax",
       "payable": "Amount Payable",
       "cta": "Pay Border Tax {amount}",
-      "note": "Opens the official govt payment page in a new tab. The link works for about 5 minutes. If a govt treasury page opens first, tap Continue there. EaseCab charges nothing."
+      "note": "Govt payment page opens for 5 minutes. If a treasury page opens first, tap Continue."
     },
     "fee": {
-      "mine": "This cab's last fee in this state: {amount} for {n, plural, one {# day} other {# days}}"
+      "mine": "This cab's last tax in this state: {amount} for {n, plural, one {# day} other {# days}}"
     },
     "fare": {
-      "label": "Govt fee",
-      "govt": "This full amount goes to the govt",
+      "label": "Govt tax",
       "noCommission": "0% commission",
-      "free": "EaseCab takes no commission on tax filing — it's free for members.",
       "continue": "Continue",
       "cancel": "Cancel"
     },
@@ -205,15 +203,15 @@
       "download": "Download receipt",
       "gettingReceipt": "Paid. Getting your receipt from the govt site…",
       "expired": "QR time is over. Checking if a payment came through…",
-      "verifying": "If you've paid, please wait a little — your receipt is being fetched from the govt portal. This can take a few minutes.",
+      "verifying": "Paid? Wait a few minutes — we're getting your receipt.",
       "noRepay": "Don't pay again. Keep this screen open, or check Border Tax history for the receipt later.",
       "scanCaps": "Scan & pay with any UPI app",
       "complete": "Complete your payment",
       "windowEnds": "Payment window ends in",
       "beforeT": "Pay before the timer ends",
-      "beforeS": "If you don't pay in time, this QR expires and the govt site holds this vehicle for about 30 minutes before you can file again.",
+      "beforeS": "Pay before the QR expires, or this vehicle is locked for about 30 minutes.",
       "fetchTitle": "Getting your receipt",
-      "fetchSub": "Your payment is confirmed. The govt site is slow to send the receipt — we are getting it for you.",
+      "fetchSub": "Payment done. We're getting your receipt from the govt site.",
       "fetchIn": "Receipt expected in",
       "fetchSoon": "Any moment now",
       "fetchBg": "We keep trying in the background",
@@ -226,14 +224,14 @@
       "sending": "Asking…",
       "error": "Couldn't start. Try again in a minute.",
       "queued": "Clearing the lock on the govt portal now…",
-      "waiting": "The portal frees this vehicle at {time}, then the lock is cleared. If you already paid on the portal yourself, don't pay again.",
+      "waiting": "This vehicle is free at {time}. Already paid on the portal? Don't pay again.",
       "cleared": "Lock cleared. You can file again now.",
       "paid": "The earlier payment went through. Receipt no. {no}",
       "failed": "The portal didn't release the lock. Please contact support."
     },
     "issues": {
       "vehicle": "Enter a valid vehicle number, e.g. PB10AB1234",
-      "sameState": "This vehicle is registered in this state — border tax is only for vehicles from other states.",
+      "sameState": "This vehicle is from this state — no border tax.",
       "seats": "Select seats",
       "state": "Select a state",
       "border": "Select a border",
@@ -267,7 +265,7 @@
       "sub": "Payment received for {vehicle} ({state}). Your receipt is ready.",
       "cta": "View receipt"
     },
-    "siteDown": "This state's govt site is down right now, so its filings aren't working yet. Please try again in some time.",
+    "siteDown": "This state's govt site is down. Try again later.",
     "result": {
       "noCharge": "No money charged",
       "paid": "Border tax paid",
@@ -282,7 +280,14 @@
       "error": "Filing didn't finish"
     },
     "feeNote": "₹25 service charge",
-    "creditNote": "Service charge already paid — this filing is free."
+    "creditNote": "Service charge already paid — this filing is free.",
+    "filter": {
+      "all": "All",
+      "pending": "Pending",
+      "success": "Success",
+      "failed": "Failed",
+      "none": "No filings here."
+    }
   },
   "fuel": {
     "title": "Fuel & CNG near you",

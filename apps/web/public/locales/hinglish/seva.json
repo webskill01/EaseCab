@@ -57,7 +57,7 @@
     "validUpto": "{date}, {time} tak valid",
     "validUptoLabel": "Tak valid",
     "declare": "Main confirm karta hoon ki gaadi ki details sahi hain aur sarkari portal ka declaration maanta hoon.",
-    "freeNote": "Members ke liye free — aap sirf sarkari tax bharte hain, official payment page par.",
+    "freeNote": "Members ke liye free",
     "submit": "Pay Now",
     "submitting": "Shuru ho raha hai…",
     "history": "History",
@@ -116,7 +116,7 @@
       "portal_down": "Sarkari border tax site abhi down ya bahut slow hai. Thodi der baad try karein.",
       "no_handoff": "Sarkari site ne payment page nahi khola. Dobara try karein.",
       "pucc_expired": "Gaadi ka pollution certificate (PUC) expire ho gaya hai. Renew karke dobara bharein.",
-      "insurance_unverified": "Govt portal gaadi ka insurance confirm nahi kar paya. Dobara try karein. Baar baar ho to apni policy check karein.",
+      "insurance_unverified": "Govt portal insurance confirm nahi kar paya. Dobara try karein.",
       "fitness_expired": "Gaadi ka fitness certificate expire ho gaya hai. Renew karke dobara bharein.",
       "seat_class_mismatch": "RC mein gaadi ki class aur seats match nahi karti, isliye online tax nahi bhara ja sakta. RTO se RC theek karwayein ya border par tax bharein.",
       "vehicle_not_found": "Sarkari Vahan site par yeh gaadi number nahi mila. RC se number check karein.",
@@ -127,8 +127,8 @@
       "payment_unknown": "Payment confirm nahi hua. Pay kar diya hai to dobara na karein — support se baat karein.",
       "alreadyPaidT": "Tax pehle se bhara hai",
       "alreadyPaidS": "{from} – {to} ka tax pehle se bhara hai. Iske baad ki date chunein.",
-      "fare_declined": "Fee par filing ruk gayi — aapne cancel kiya ya time par confirm nahi kiya. Jab chahein dobara file karein.",
-      "aitp_exempt": "Aapki cab ke paas All India Tourist Permit hai — yeh state AITP cab se koi border tax nahi leti. Yahan kuch bharna nahi hai."
+      "fare_declined": "Filing tax amount par ruk gayi. Jab chahein dobara file karein.",
+      "aitp_exempt": "Yeh state All India Tourist Permit wali cab se border tax nahi leti. Kuch nahi bharna."
     },
     "live": {
       "captchaTitle": "Code likhein",
@@ -137,7 +137,7 @@
       "captchaPh": "Code",
       "captchaSubmit": "Code bhejein",
       "closedTitle": "Payment link khatam",
-      "closedSub": "Payment link lagbhag 5 minute chalta hai. Agar payment nahi kiya, to portal gaadi ko lagbhag 30 minute rok kar rakhta hai — uske baad dobara file karein.",
+      "closedSub": "Link 5 minute chalta hai. Pay nahi kiya? 30 minute baad dobara file karein.",
       "cancel": "Filing cancel karein",
       "retry": "Dobara try karein",
       "support": "Support se baat karein",
@@ -156,7 +156,7 @@
       "generic": "Shuru nahi ho saka. Dobara try karein.",
       "busy": "Govt site busy hai. {time} mein dobara try karein",
       "portalDown": "Sarkari border tax site abhi band hai. Chalu hote hi aapko notification aa jayegi.",
-      "vehicleLocked": "Is gaadi ki pichhli payment abhi govt site par khuli hai. {time} tak free ho jayegi. Hum notification bhejenge.",
+      "vehicleLocked": "Is gaadi ki pichli payment govt site par abhi khuli hai. {time} par free — hum bata denge.",
       "feePending": "Payment abhi confirm nahi hui. Ek minute baad try karein.",
       "feeFailed": "Payment nahi hui. Dobara try karein.",
       "feeRequired": "Shuru karne ke liye ₹25 service charge bharein."
@@ -169,7 +169,7 @@
       "redirect": "Payment par bheja ja raha hai",
       "validity": "Validity: {from} – {to}",
       "keepOpenT": "Ye page khula rakhein",
-      "keepOpenS": "Ye screen band na karein. Payment details yahin apne aap aa jayengi.",
+      "keepOpenS": "Ye screen khuli rakhein. Payment details yahin aayengi.",
       "queued": "Thodi der mein shuru hoga — govt site har 2 minute mein ek check allow karti hai",
       "startsIn": "{time} mein shuru — govt site har 2 minute mein ek lookup allow karti hai"
     },
@@ -178,16 +178,14 @@
       "tax": "Border Tax",
       "payable": "Kul Rashi",
       "cta": "Border Tax Bharein {amount}",
-      "note": "Official sarkari payment page naye tab mein khulega. Link lagbhag 5 minute chalta hai. Agar pehle sarkari treasury page khule, toh wahan Continue dabayein. EaseCab kuch charge nahi karta."
+      "note": "Sarkari payment page 5 minute ke liye khulega. Pehle treasury page khule to Continue dabayein."
     },
     "fee": {
-      "mine": "Is cab ki pichli fee is state mein: {amount}, {n} din"
+      "mine": "Is cab ka pichla tax is state mein: {amount}, {n} din"
     },
     "fare": {
-      "label": "Sarkari fee",
-      "govt": "Ye poora amount sarkar ko jaata hai",
+      "label": "Sarkari tax",
       "noCommission": "0% commission",
-      "free": "EaseCab tax filing par koi commission nahi leta — members ke liye bilkul free.",
       "continue": "Aage badhein",
       "cancel": "Cancel karein"
     },
@@ -205,15 +203,15 @@
       "download": "Receipt download karein",
       "gettingReceipt": "Payment ho gaya. Govt site se aapki receipt la rahe hain…",
       "expired": "QR ka time khatam. Check kar rahe hain ki payment aaya ya nahi…",
-      "verifying": "Agar aapne pay kar diya hai, toh thoda intezaar karein — aapki receipt govt portal se nikaali ja rahi hai. Isme kuch minute lag sakte hain.",
+      "verifying": "Pay kar diya? Kuch minute rukein — receipt la rahe hain.",
       "noRepay": "Dobara pay mat karein. Ye screen khuli rakhein ya baad mein Border Tax history mein receipt dekhein.",
       "scanCaps": "Kisi bhi UPI app se scan karke pay karein",
       "complete": "Apni payment poori karein",
       "windowEnds": "Payment ka samay khatam hoga",
       "beforeT": "Timer khatam hone se pehle pay karein",
-      "beforeS": "Time par pay nahi kiya to yeh QR band ho jayega aur govt site is gaadi ko lagbhag 30 minute rok degi, uske baad hi dobara file kar payenge.",
+      "beforeS": "QR band hone se pehle pay karein, warna gaadi 30 minute ke liye ruk jayegi.",
       "fetchTitle": "Aapki receipt la rahe hain",
-      "fetchSub": "Aapka payment ho gaya hai. Govt site receipt dene mein time le rahi hai — hum aapke liye la rahe hain.",
+      "fetchSub": "Payment ho gaya. Govt site se receipt la rahe hain.",
       "fetchIn": "Receipt itne time mein aayegi",
       "fetchSoon": "Bas aane hi wali hai",
       "fetchBg": "Hum background mein koshish karte rahenge",
@@ -226,14 +224,14 @@
       "sending": "Bhej rahe hain…",
       "error": "Start nahi hua. Ek minute baad try karo.",
       "queued": "Govt portal pe lock hata rahe hain…",
-      "waiting": "Portal ye gaadi {time} pe chhodega, tab lock hat jayega. Agar aapne portal pe khud pay kiya hai, to dobara pay na karein.",
+      "waiting": "Gaadi {time} par free hogi. Portal par pay kar diya? Dobara pay na karein.",
       "cleared": "Lock hat gaya. Ab dobara file kar sakte ho.",
       "paid": "Pichla payment ho chuka tha. Receipt no. {no}",
       "failed": "Lock nahi hat paya. Support se baat karo."
     },
     "issues": {
       "vehicle": "Sahi gaadi number daalein, jaise PB10AB1234",
-      "sameState": "Yeh gaadi isi state mein registered hai — border tax sirf doosre state ki gaadiyon ke liye hai.",
+      "sameState": "Yeh gaadi isi state ki hai — border tax nahi lagta.",
       "seats": "Seats chunein",
       "state": "State chunein",
       "border": "Border chunein",
@@ -267,7 +265,7 @@
       "sub": "{vehicle} ({state}) ki payment mil gayi. Receipt tayyar hai.",
       "cta": "Receipt dekhein"
     },
-    "siteDown": "Is state ki sarkari site abhi band hai, isliye iski filing abhi nahi chal rahi. Thodi der baad try karo.",
+    "siteDown": "Is state ki sarkari site band hai. Thodi der baad try karein.",
     "result": {
       "noCharge": "Koi paisa nahi kata",
       "paid": "Border tax bhar gaya",
@@ -282,7 +280,14 @@
       "error": "Filing poori nahi hui"
     },
     "feeNote": "₹25 service charge",
-    "creditNote": "Service charge pehle hi bhara hai — ye filing free hai."
+    "creditNote": "Service charge pehle hi bhara hai — ye filing free hai.",
+    "filter": {
+      "all": "Sab",
+      "pending": "Pending",
+      "success": "Success",
+      "failed": "Failed",
+      "none": "Yahan koi filing nahi."
+    }
   },
   "fuel": {
     "title": "Paas ke Fuel & CNG pump",
