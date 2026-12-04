@@ -5,7 +5,7 @@ const GROUP = Object.freeze({
   portal_error: 'siteDown', worker_restart: 'siteDown', bank_down: 'siteDown', portal_down: 'siteDown',
   treasury_down: 'siteDown', no_qr: 'siteDown', no_handoff: 'siteDown', insurance_unverified: 'siteDown',
   road_tax_expired: 'vehicle', pucc_expired: 'vehicle', fitness_expired: 'vehicle', seat_class_mismatch: 'vehicle',
-  vehicle_not_found: 'vehicle', same_state: 'vehicle', no_tax_mode: 'vehicle', aitp_exempt: 'vehicle',
+  vehicle_not_found: 'vehicle', same_state: 'vehicle', no_tax_mode: 'vehicle', aitp_exempt: 'exempt',
   captcha_timeout: 'code', captcha_wrong: 'code',
   vehicle_pending: 'locked',
   payment_failed: 'payment', payment_timeout: 'payment', payment_unknown: 'payment',
@@ -13,7 +13,7 @@ const GROUP = Object.freeze({
 })
 
 /** Groups that always stop before the payment page: nothing can have been charged. */
-const NO_CHARGE = Object.freeze(['siteDown', 'vehicle', 'code', 'declined', 'alreadyPaid', 'cancelled'])
+const NO_CHARGE = Object.freeze(['siteDown', 'vehicle', 'code', 'declined', 'alreadyPaid', 'exempt', 'cancelled'])
 /** portal_error / worker_restart can strike after the QR showed — no promise there. */
 const MAYBE_CHARGED = Object.freeze(['portal_error', 'worker_restart', 'no_handoff'])
 

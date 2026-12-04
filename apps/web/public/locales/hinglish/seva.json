@@ -127,7 +127,7 @@
       "payment_unknown": "Payment confirm nahi hua. Pay kar diya hai to dobara na karein — support se baat karein.",
       "alreadyPaidT": "Tax pehle se bhara hai",
       "alreadyPaidS": "{from} – {to} ka tax pehle se bhara hai. Iske baad ki date chunein.",
-      "fare_declined": "Aapne fee dekh kar filing rok di. Jab chahein dobara file karein.",
+      "fare_declined": "Fee par filing ruk gayi — aapne cancel kiya ya time par confirm nahi kiya. Jab chahein dobara file karein.",
       "aitp_exempt": "Aapki cab ke paas All India Tourist Permit hai — yeh state AITP cab se koi border tax nahi leti. Yahan kuch bharna nahi hai."
     },
     "live": {
@@ -267,6 +267,7 @@
       "declined": "Filing roki gayi",
       "siteDown": "Sarkari site mein dikkat",
       "vehicle": "Gaadi ke record mein dikkat",
+      "exempt": "Koi tax nahi dena",
       "code": "Captcha code mein dikkat",
       "locked": "Gaadi abhi locked hai",
       "payment": "Payment nahi mila",

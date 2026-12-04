@@ -11,5 +11,6 @@ describe('resultOf', () => {
     expect(resultOf({ status: 'failed', failureCode: 'portal_error' })).toEqual({ kind: 'siteDown', noCharge: false })
     expect(resultOf({ status: 'failed', failureCode: 'payment_timeout' })).toEqual({ kind: 'payment', noCharge: false })
     expect(resultOf({ status: 'failed', failureCode: 'something_new' })).toEqual({ kind: 'error', noCharge: false })
+    expect(resultOf({ status: 'failed', failureCode: 'aitp_exempt' })).toEqual({ kind: 'exempt', noCharge: true }) // not a vehicle problem
   })
 })

@@ -10,6 +10,7 @@ const LOOK = {
   cancelled: [Ban, 'bg-ec-sky text-ec-blueInk ring-ec-sky/60'],
   declined: [Ban, 'bg-ec-sky text-ec-blueInk ring-ec-sky/60'],
   alreadyPaid: [CalendarCheck, 'bg-ec-sky text-ec-blueInk ring-ec-sky/60'],
+  exempt: [CalendarCheck, 'bg-ec-sky text-ec-blueInk ring-ec-sky/60'], // AITP: nothing owed, not a vehicle problem
   code: [Timer, 'bg-ec-sky text-ec-blueInk ring-ec-sky/60'],
   siteDown: [Warning, 'bg-ec-warnBg text-ec-amberTx ring-ec-warnBg/60'],
   locked: [Lock, 'bg-ec-warnBg text-ec-amberTx ring-ec-warnBg/60'],
