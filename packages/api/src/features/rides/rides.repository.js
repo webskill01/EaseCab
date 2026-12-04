@@ -2,7 +2,7 @@
 
 const { RIDE_STATUS, redisKey } = require('@easecab/shared');
 const { fixedWindowIncr } = require('../../lib/rateLimit');
-const { getCachedSub, setCachedSub } = require('../../lib/subscriptionCache');
+const { getCachedSub, setCachedSub, SUB_SNAPSHOT_SELECT } = require('../../lib/subscriptionCache');
 
 /**
  * The ONLY columns of a bot ride that may reach a client (CLAUDE.md §3.10 + the
@@ -111,7 +111,7 @@ function createRidesRepository({ prisma, redis }) {
       if (cached) return cached;
       const sub = await prisma.subscription.findUnique({
         where: { userId },
-        select: { status: true, expiresAt: true },
+        select: SUB_SNAPSHOT_SELECT,
       });
       await setCachedSub(redis, userId, sub);
       return sub;

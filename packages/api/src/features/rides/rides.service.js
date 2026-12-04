@@ -1,6 +1,6 @@
 'use strict';
 
-const { AppError, ERROR_CODES, CONTACT_RATE_LIMIT, isSubscriptionActive, CONTACT_SOURCE, isRideModerator } = require('@easecab/shared');
+const { AppError, ERROR_CODES, CONTACT_RATE_LIMIT, isSubscriptionActive, hasAppAccess, CONTACT_SOURCE, isRideModerator } = require('@easecab/shared');
 const { encodeCursor, decodeCursor } = require('../../lib/cursor');
 
 // A group subject can carry an admin's phone number ("Taxi Duty 98xxxxxxxx") —
@@ -86,7 +86,7 @@ function createRidesService({ repo, uploads }) {
         throw AppError.fromCode(ERROR_CODES.NOT_FOUND);
       }
       const sub = await repo.findSubscriptionByUserId(userId);
-      if (!isSubscriptionActive(sub)) {
+      if (!hasAppAccess(sub)) {
         throw AppError.fromCode(ERROR_CODES.SUBSCRIPTION_EXPIRED);
       }
       // Throttle reveals so a subscribed account can't enumerate every ride's phone

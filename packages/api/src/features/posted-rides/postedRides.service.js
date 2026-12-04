@@ -2,7 +2,7 @@
 
 const {
   AppError, ERROR_CODES, POSTED_RIDES, POSTED_RIDE_STATUS, CONTACT_RATE_LIMIT,
-  hasSubmittedKyc, isProfileComplete, isSubscriptionActive, CONTACT_SOURCE, isRideModerator,
+  hasSubmittedKyc, isProfileComplete, hasAppAccess, CONTACT_SOURCE, isRideModerator,
 } = require('@easecab/shared');
 const { encodeCursor, decodeCursor } = require('../../lib/cursor');
 
@@ -137,7 +137,7 @@ function createPostedRidesService({ repo, logger, uploads, requireKyc = false })
         throw AppError.fromCode(ERROR_CODES.VERIFICATION_REQUIRED);
       }
       const sub = await repo.findSubscriptionByUserId(userId);
-      if (!isSubscriptionActive(sub)) {
+      if (!hasAppAccess(sub)) {
         throw AppError.fromCode(ERROR_CODES.SUBSCRIPTION_EXPIRED);
       }
       const count = await repo.incrementContactCount(userId, CONTACT_RATE_LIMIT.WINDOW_SEC);

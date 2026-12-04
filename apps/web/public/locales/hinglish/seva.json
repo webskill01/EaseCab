@@ -145,9 +145,9 @@
       "changeDate": "Date badlein"
     },
     "gate": {
-      "title": "Seva members ke liye hai",
-      "sub": "Border tax aur humara WhatsApp group membership ke saath free hai.",
-      "subscribe": "Member banein",
+      "title": "Seva: members aur ₹49 pass walon ke liye",
+      "sub": "Border tax filing FREE — koi commission nahi. ₹49 mein 24 ghante, ya ₹149/month membership.",
+      "subscribe": "₹149/month membership",
       "notNow": "Abhi nahi"
     },
     "errors": {
@@ -156,7 +156,10 @@
       "generic": "Shuru nahi ho saka. Dobara try karein.",
       "busy": "Govt site busy hai. {time} mein dobara try karein",
       "portalDown": "Sarkari border tax site abhi band hai. Chalu hote hi aapko notification aa jayegi.",
-      "vehicleLocked": "Is gaadi ki pichhli payment abhi govt site par khuli hai. {time} tak free ho jayegi. Hum notification bhejenge."
+      "vehicleLocked": "Is gaadi ki pichhli payment abhi govt site par khuli hai. {time} tak free ho jayegi. Hum notification bhejenge.",
+      "feePending": "Fee payment abhi confirm nahi hui. Ek minute baad try karein — do baar paise nahi katenge.",
+      "feeFailed": "Fee payment nahi hui. Dobara try karein.",
+      "feeRequired": "Ye filing shuru karne ke liye ₹25 service fee bharein."
     },
     "prep": {
       "title": "Aapka border tax payment taiyaar ho raha hai",
@@ -268,7 +271,9 @@
       "locked": "Gaadi abhi locked hai",
       "payment": "Payment nahi mila",
       "error": "Filing poori nahi hui"
-    }
+    },
+    "feeNote": "Har filing ki ₹25 service fee. ₹49 day pass ya ₹149 membership ke saath FREE. Filing fail hui? Agli free.",
+    "creditNote": "Fee pehle hi bhari hai — ye filing free hai."
   },
   "fuel": {
     "title": "Paas ke Fuel & CNG pump",

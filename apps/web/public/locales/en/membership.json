@@ -86,5 +86,16 @@
     },
     "error": "Couldn't load referrals. Please try again.",
     "driver": "Driver"
+  },
+  "dayPass": {
+    "headline": "Just today's duty? ₹49 for 24 hours",
+    "perks": "Call & WhatsApp drivers, post duties, border tax with no commission — all unlocked for 24 hours.",
+    "cta": "Get 24-hour pass · ₹49",
+    "pending": "Payment is processing. Your pass will turn on in a few minutes.",
+    "activeTitle": "Day pass active",
+    "activeNote": "Everything unlocked till {time}",
+    "upgradeNote": "₹149/month = a full month for the price of 3 day passes.",
+    "waOnlyTitle": "WhatsApp group is for members",
+    "waOnlyBody": "The day pass covers contacts, posting and border tax. Our WhatsApp group comes with the ₹149/month membership."
   }
 }

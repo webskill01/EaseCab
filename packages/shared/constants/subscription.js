@@ -26,6 +26,13 @@ const SUBSCRIPTION_PLANS = Object.freeze([
   Object.freeze({ id: PLAN_ID.M12, months: 12, days: 365, pricePaise: 119900 }),
 ]);
 
+/**
+ * ₹49 day pass (Phase 35): 24 h of app access for non-members, stacking on an active
+ * pass. Deliberately NOT in SUBSCRIPTION_PLANS: it writes subscriptions.day_pass_until,
+ * never expires_at, so it never counts as membership (WA groups, referrals, stats).
+ */
+const DAY_PASS = Object.freeze({ ID: 'd1', PRICE_PAISE: 4900, HOURS: 24 });
+
 /** `payments.status` lifecycle (plain string column, not a Prisma enum). */
 const PAYMENT_STATUS = Object.freeze({
   CREATED: 'created', // order created at /checkout, not yet paid
@@ -85,5 +92,5 @@ const PAYMENT_RECONCILE = Object.freeze({
 const PAYMENTS = Object.freeze({ PAGE_LIMIT_DEFAULT: 20, PAGE_LIMIT_MAX: 50 });
 
 module.exports = {
-  SUBSCRIPTION_PLAN, PLAN_ID, SUBSCRIPTION_PLANS, PAYMENT_STATUS, CASHFREE, CHECKOUT_RATE_LIMIT, VERIFY_RATE_LIMIT, WEBHOOK_RATE_LIMIT, PAYMENT_RECONCILE, PAYMENTS,
+  SUBSCRIPTION_PLAN, PLAN_ID, SUBSCRIPTION_PLANS, DAY_PASS, PAYMENT_STATUS, CASHFREE, CHECKOUT_RATE_LIMIT, VERIFY_RATE_LIMIT, WEBHOOK_RATE_LIMIT, PAYMENT_RECONCILE, PAYMENTS,
 };

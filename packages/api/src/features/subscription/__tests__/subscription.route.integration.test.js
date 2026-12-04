@@ -137,7 +137,7 @@ test('webhook with a forged signature → 422, no credit', async () => {
 test('GET /me returns the cached snapshot with isActive', async () => {
   const res = await request(appWith(fakePrisma())).get('/api/v1/subscriptions/me').set('Cookie', authCookie);
   assert.strictEqual(res.status, 200);
-  assert.deepStrictEqual(res.body.data, { status: 'expired', expiresAt: null, isActive: false }); // never paid
+  assert.deepStrictEqual(res.body.data, { status: 'expired', expiresAt: null, dayPassUntil: null, isActive: false, hasAccess: false }); // never paid
 });
 
 test('GET /payments requires auth', async () => {

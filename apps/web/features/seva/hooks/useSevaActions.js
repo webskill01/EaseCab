@@ -3,24 +3,26 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useMembership } from '@/features/subscription/hooks/useMembership'
-import { membershipView, MEMBERSHIP_STATE } from '@/features/subscription/lib/membership'
+import { hasAppAccess } from '@/features/subscription/lib/membership'
 
 /**
- * Seva buttons (feed strip + Seva tab) are members-only: a non-member's tap opens the
- * gate instead. Loading membership counts as not-member (membershipView(undefined) = EXPIRED).
+ * Seva buttons (feed strip + Seva tab) are members-only (Border Tax aside: ₹25/filing): a non-member's tap opens the
+ * gate instead. Members and day-pass holders pass; the WhatsApp group is members-only, so a
+ * pass holder gets 'waGate' (no day pass offer). Loading counts as no access.
  * Refer & Earn is NOT gated: anyone can invite (and earn a free month). Papers is NOT gated either:
  * lookups are free, only the reminder bell is members-only. Challan check is free for everyone too.
- * @returns {{ openBorderTax: () => void, openWaGroup: () => void, openFuel: () => void, openRefer: () => void, openPapers: () => void, openChallan: () => void, sheet: null | 'gate' | 'wa', close: () => void }}
+ * @returns {{ openBorderTax: () => void, openWaGroup: () => void, openFuel: () => void, openRefer: () => void, openPapers: () => void, openChallan: () => void, sheet: null | 'gate' | 'wa' | 'waGate', close: () => void }}
  */
 export function useSevaActions() {
   const router = useRouter()
   const membership = useMembership()
   const [sheet, setSheet] = useState(null)
-  const member = membershipView(membership.data).state === MEMBERSHIP_STATE.ACTIVE
+  const member = hasAppAccess(membership.data)
   const guard = (fn) => () => (member ? fn() : setSheet('gate'))
+  const paidMember = Boolean(membership.data?.isActive)
   return {
-    openBorderTax: guard(() => router.push('/seva/border-tax')),
-    openWaGroup: guard(() => setSheet('wa')),
+    openBorderTax: () => router.push('/seva/border-tax'), // open to all: non-members pay ₹25 per filing
+    openWaGroup: () => setSheet(paidMember ? 'wa' : member ? 'waGate' : 'gate'),
     openFuel: guard(() => router.push('/seva/fuel')),
     openRefer: () => router.push('/refer'),
     openPapers: () => router.push('/seva/papers'),

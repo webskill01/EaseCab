@@ -1,11 +1,12 @@
 'use strict';
 
-const { redisKey, PAYMENT_STATUS, SUBSCRIPTION_STATUS } = require('@easecab/shared');
+const { redisKey, PAYMENT_STATUS, SUBSCRIPTION_STATUS, DAY_PASS } = require('@easecab/shared');
 const { delCachedSub } = require('../../lib/subscriptionCache');
 const { fixedWindowIncr } = require('../../lib/rateLimit');
 
-const CAPTURED = Object.freeze({ where: { status: PAYMENT_STATUS.CAPTURED } });
-// A referee "paid" once any captured ₹149 is theirs — self-paid or a linked founder payment.
+// A ₹49 day pass never counts: else a pass would earn the referrer a free ₹149 month.
+const CAPTURED = Object.freeze({ where: { status: PAYMENT_STATUS.CAPTURED, amount: { not: DAY_PASS.PRICE_PAISE } } });
+// A referee "paid" once any captured membership payment is theirs — self-paid or a linked founder payment.
 const HAS_PAID = Object.freeze({
   OR: [{ payments: { some: CAPTURED.where } }, { paymentsOnBehalf: { some: CAPTURED.where } }],
 });

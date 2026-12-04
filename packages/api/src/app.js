@@ -54,6 +54,8 @@ const { createFuelRouter } = require('./features/fuel/fuel.route');
 const { createBorderTaxRepository } = require('./features/borderTax/borderTax.repository');
 const { createBorderTaxService } = require('./features/borderTax/borderTax.service');
 const { createBorderTaxRouter } = require('./features/borderTax/borderTax.route');
+const { createBorderTaxFeeRepository } = require('./features/borderTax/borderTaxFee.repository');
+const { createBorderTaxFeeService } = require('./features/borderTax/borderTaxFee.service');
 const { createPushRepository } = require('./features/push/push.repository');
 const { createPushService } = require('./features/push/push.service');
 const { createRenewalReminderService } = require('./features/push/renewalReminder.service');
@@ -250,7 +252,13 @@ function buildApp({ prisma, redis, logger, config, identity, smsOtp = null, test
     }
   };
   const subscriptionRepo = createSubscriptionRepository({ prisma, redis });
-  const subscriptionService = createSubscriptionService({ repo: subscriptionRepo, cashfree, config, onPaid });
+  // ₹25 border-tax fee (Phase 35.7): its btf_ orders settle through the same Cashfree webhook
+  const borderTaxRepo = createBorderTaxRepository({ prisma, redis });
+  const borderTaxFees = createBorderTaxFeeService({
+    repo: createBorderTaxFeeRepository({ prisma, redis }), cashfree, config,
+    findSub: borderTaxRepo.findSubscriptionByUserId, findPayer: subscriptionRepo.findPayer,
+  });
+  const subscriptionService = createSubscriptionService({ repo: subscriptionRepo, cashfree, config, onPaid, settleFee: borderTaxFees.settle });
   app.locals.subscriptionService = subscriptionService; // server.js runs the reconcile sweep on it
   app.use(
     '/api/v1/subscriptions/webhook',
@@ -491,8 +499,8 @@ function buildApp({ prisma, redis, logger, config, identity, smsOtp = null, test
   const fuelService = createFuelService({ repo: createFuelRepository({ prisma, redis }), routes: googleRoutes, logger });
   v1.use('/fuel', createFuelRouter({ service: fuelService, requireAuth, redis }));
 
-  const borderTaxService = createBorderTaxService({ repo: createBorderTaxRepository({ prisma, redis }), logger, r2: uploads });
-  v1.use('/border-tax', createBorderTaxRouter({ service: borderTaxService, requireAuth }));
+  const borderTaxService = createBorderTaxService({ repo: borderTaxRepo, logger, r2: uploads, fees: borderTaxFees });
+  v1.use('/border-tax', createBorderTaxRouter({ service: borderTaxService, fees: borderTaxFees, requireAuth }));
 
   // Push (Step 15) — authed FCM token registration + per-source notification
   // preferences. The live city-targeted fan-out runs via a dedicated subscriber,
@@ -514,10 +522,11 @@ function buildApp({ prisma, redis, logger, config, identity, smsOtp = null, test
   const vehiclesRepo = createVehiclesRepository(prisma);
   const lookupClient = createLookupClient({ nodes: config.vehicleLookup?.nodes, secret: config.vehicleLookup?.secret, stub: config.vehicleLookup?.stub ?? true });
   const isMember = async (userId) => (await subscriptionService.getStatus(userId)).isActive;
+  const hasAccess = async (userId) => (await subscriptionService.getStatus(userId)).hasAccess;
   const incr = (parts, windowSec) => fixedWindowIncr(redis, redisKey('rl', ...parts), windowSec);
   const challansRepo = createChallansRepository(prisma);
   const challansService = createChallansService({ repo: challansRepo, r2: uploads || null, incr });
-  const vehiclesService = createVehiclesService({ repo: vehiclesRepo, lookup: lookupClient, isMember, incr, onChallanOff: (id) => challansService.dropIfUnwatched(id) });
+  const vehiclesService = createVehiclesService({ repo: vehiclesRepo, lookup: lookupClient, isMember: hasAccess, incr, onChallanOff: (id) => challansService.dropIfUnwatched(id) });
   v1.use('/vehicles', createVehiclesRouter({ service: vehiclesService, requireAuth }));
   v1.use('/challans', createChallansRouter({ service: challansService, requireAuth }));
   app.locals.challanPump = createChallanPump({ repo: challansRepo, lookup: lookupClient, service: challansService, logger });

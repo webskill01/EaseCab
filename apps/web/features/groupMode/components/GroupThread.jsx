@@ -9,7 +9,7 @@ import { ContactSheet } from '@/features/rides/components/ContactSheet'
 import { pickCityName } from '@/features/rides/lib/rideView'
 import { STREAM_STATUS } from '@/features/rides/hooks/useRideStream'
 import { getMembership } from '@/features/subscription/services/subscriptionApi'
-import { membershipView } from '@/features/subscription/lib/membership'
+import { membershipView, hasAppAccess, MEMBERSHIP_STATE } from '@/features/subscription/lib/membership'
 import { env } from '@/config/env'
 import { useGroupMode, useGroupThread } from '../hooks/useGroupMode'
 import { useThreadFollow, msgKey } from '../hooks/useThreadFollow'
@@ -149,7 +149,7 @@ export function GroupThread({ groupKey }) {
       {contact && (
         <ContactSheet
           ride={contact}
-          membershipState={membership.state}
+          membershipState={hasAppAccess(membershipQuery.data) ? MEMBERSHIP_STATE.ACTIVE : membership.state}
           membershipLoading={membershipQuery.isPending}
           onClose={() => setContact(null)}
           onUpgrade={() => { setContact(null); router.push('/membership') }}

@@ -4,7 +4,11 @@ const {
   VERIFICATION_STATUS, ADMIN_VERIFICATIONS, ADMIN_STATISTICS, PAYMENT_STATUS, SUBSCRIPTION_STATUS,
   SUBSCRIPTION_PLAN,
   SUBSCRIPTION_PLANS,
+  DAY_PASS,
 } = require('@easecab/shared');
+
+// ₹49 day passes are app access, not membership: every member metric below skips them.
+const PASS = DAY_PASS.PRICE_PAISE;
 
 /** Start of the current server-day (00:00:00.000) — boundary for "today's rides". */
 function startOfToday() {
@@ -57,26 +61,31 @@ function createAdminStatsRepository({ prisma }) {
           SELECT f.d, count(*) AS n FROM (
             SELECT min((pm.updated_at AT TIME ZONE ${TIMEZONE})::date) AS d
             FROM payments pm JOIN u ON u.id = COALESCE(pm.on_behalf_of_user_id, pm.user_id)
-            WHERE pm.status::text = ${PAYMENT_STATUS.CAPTURED}
+            WHERE pm.status::text = ${PAYMENT_STATUS.CAPTURED} AND pm.amount <> ${PASS}
             GROUP BY COALESCE(pm.on_behalf_of_user_id, pm.user_id)
           ) f GROUP BY 1
         ),
         -- updated_at = capture time; created_at is when the order opened (open orders are
         -- reused, so it can be weeks earlier).
         pay AS (
-          SELECT (pm.updated_at AT TIME ZONE ${TIMEZONE})::date AS d, count(*) AS n, sum(pm.amount) AS amt
+          SELECT (pm.updated_at AT TIME ZONE ${TIMEZONE})::date AS d,
+                 count(*) FILTER (WHERE pm.amount <> ${PASS}) AS n, sum(pm.amount) AS amt,
+                 count(*) FILTER (WHERE pm.amount = ${PASS}) AS dp, sum(pm.amount) FILTER (WHERE pm.amount = ${PASS}) AS dpamt
           FROM payments pm JOIN u ON u.id = COALESCE(pm.on_behalf_of_user_id, pm.user_id)
           WHERE pm.status::text = ${PAYMENT_STATUS.CAPTURED} GROUP BY 1
-        )
+        ),
+        fee AS (SELECT (f.paid_at AT TIME ZONE ${TIMEZONE})::date AS d, count(*) AS n, sum(f.amount) AS amt FROM border_tax_fees f JOIN u ON u.id = f.user_id WHERE f.paid_at IS NOT NULL GROUP BY 1)
         SELECT g.day::date AS day,
                COALESCE(s.n, 0)::int AS "signups",
                COALESCE(p.n, 0)::int AS "paidAccounts",
                COALESCE(pay.n, 0)::int AS "payments",
-               COALESCE(pay.amt, 0)::int AS "revenuePaise"
+               COALESCE(pay.amt, 0)::int AS "revenuePaise",
+               COALESCE(pay.dp, 0)::int AS "dayPasses",
+               COALESCE(pay.dpamt, 0)::int AS "dayPassPaise", COALESCE(fee.n, 0)::int AS "btFees", COALESCE(fee.amt, 0)::int AS "btFeePaise"
         FROM generate_series(${LAUNCH_DATE}::date, (now() AT TIME ZONE ${TIMEZONE})::date, interval '1 day') AS g(day)
         LEFT JOIN s ON s.d = g.day::date
         LEFT JOIN p ON p.d = g.day::date
-        LEFT JOIN pay ON pay.d = g.day::date
+        LEFT JOIN pay ON pay.d = g.day::date LEFT JOIN fee ON fee.d = g.day::date
         ORDER BY g.day DESC`;
     },
 
@@ -111,7 +120,7 @@ function createAdminStatsRepository({ prisma }) {
             COALESCE(pl.days, GREATEST(1, round(pm.amount / ${monthPaise}::numeric)) * ${period}::int)::int AS days
           FROM payments pm JOIN u ON u.id = COALESCE(pm.on_behalf_of_user_id, pm.user_id)
           LEFT JOIN jsonb_to_recordset(${plans}::jsonb) AS pl(amount int, days int) ON pl.amount = pm.amount
-          WHERE pm.status::text = ${PAYMENT_STATUS.CAPTURED}
+          WHERE pm.status::text = ${PAYMENT_STATUS.CAPTURED} AND pm.amount <> ${PASS}
         ),
         firstpay AS (SELECT user_id, min(created_at) AS at FROM pay GROUP BY 1),
         w AS (
@@ -187,7 +196,7 @@ function createAdminStatsRepository({ prisma }) {
             COALESCE(pl.days, GREATEST(1, round(pm.amount / ${SUBSCRIPTION_PLAN.PRICE_PAISE}::numeric)) * ${period}::int)::int AS days
           FROM payments pm JOIN u ON u.id = COALESCE(pm.on_behalf_of_user_id, pm.user_id)
           LEFT JOIN jsonb_to_recordset(${plans}::jsonb) AS pl(amount int, days int) ON pl.amount = pm.amount
-          WHERE pm.status::text = ${PAYMENT_STATUS.CAPTURED}
+          WHERE pm.status::text = ${PAYMENT_STATUS.CAPTURED} AND pm.amount <> ${PASS}
         ),
         firstpay AS (SELECT user_id, min(at) AS at FROM pay GROUP BY 1),
         m AS (
@@ -229,7 +238,7 @@ function createAdminStatsRepository({ prisma }) {
         WITH p AS (
           SELECT pm.id, pm.updated_at, pm.amount, COALESCE(pm.on_behalf_of_user_id, pm.user_id) AS uid,
                  row_number() OVER (PARTITION BY COALESCE(pm.on_behalf_of_user_id, pm.user_id) ORDER BY pm.updated_at, pm.id) AS nth
-          FROM payments pm WHERE pm.status::text = ${PAYMENT_STATUS.CAPTURED}
+          FROM payments pm WHERE pm.status::text = ${PAYMENT_STATUS.CAPTURED} AND pm.amount <> ${PASS}
         )
         SELECT p.id, p.updated_at AS "paidAt", p.amount, p.nth::int AS nth, u.id AS "userId", u.name, u.phone,
                count(*) OVER ()::int AS total
@@ -252,7 +261,7 @@ function createAdminStatsRepository({ prisma }) {
       return prisma.$queryRaw`
         SELECT COALESCE(pm.on_behalf_of_user_id, pm.user_id) AS uid, pm.amount, pm.updated_at AS at
         FROM payments pm JOIN users u ON u.id = COALESCE(pm.on_behalf_of_user_id, pm.user_id)
-        WHERE pm.status::text = ${PAYMENT_STATUS.CAPTURED}
+        WHERE pm.status::text = ${PAYMENT_STATUS.CAPTURED} AND pm.amount <> ${PASS}
           AND (pm.updated_at AT TIME ZONE ${TIMEZONE})::date >= ${LAUNCH_DATE}::date
           AND u.phone <> ALL(${phones})
           AND NOT EXISTS (SELECT 1 FROM complimentary_members cm WHERE cm.user_id = u.id)

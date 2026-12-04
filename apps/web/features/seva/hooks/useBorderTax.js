@@ -1,6 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { createFiling, listFilings, listLiveStates, getFiling, getReceiptUrl, sendCaptcha, refreshCaptcha, confirmFare, cancelFiling, unlockFiling } from '../services/borderTaxApi'
+import { openCheckout } from '@/features/subscription/services/cashfreeClient'
+import { getFee, createFeeOrder, verifyFee, createFiling, listFilings, listLiveStates, getFiling, getReceiptUrl, sendCaptcha, refreshCaptcha, confirmFare, cancelFiling, unlockFiling } from '../services/borderTaxApi'
 import { isFinal, gettingReceipt, unlocking, BT_POLL_MS } from '../lib/borderTax'
 import { BT_LIVE_STATES } from '../lib/states'
 
@@ -46,6 +47,26 @@ export function useFiling(id) {
 /** Presigned receipt PDF link for a paid filing (expires — refetched when stale). */
 export function useReceiptUrl(id, enabled) {
   return useQuery({ queryKey: [...LIST_KEY, id, 'receipt'], queryFn: () => getReceiptUrl(id), enabled: Boolean(id && enabled), staleTime: 120000, retry: false })
+}
+
+/** ₹25 fee quote ({ feePaise, credit }); under LIST_KEY so a new filing refreshes it. */
+export function useFee() {
+  return useQuery({ queryKey: [...LIST_KEY, 'fee'], queryFn: getFee, staleTime: 30000 })
+}
+
+/**
+ * Pays the ₹25 fee: order → Cashfree modal → the API asks Cashfree. Never trusts the modal.
+ * @returns {Promise<'paid'|'pending'|'closed'>} closed = modal shut unpaid; throws on anything else
+ */
+export async function payFee() {
+  const order = await createFeeOrder()
+  if (order.alreadyPaid) return 'paid'
+  await openCheckout({ order })
+  const res = await verifyFee(order.orderId)
+  if (res.paid) return 'paid'
+  if (res.reason === 'pending') return 'pending'
+  if (res.reason === 'not_paid') return 'closed'
+  throw new Error('FEE_NOT_PAID')
 }
 
 /** create / captcha / fare / cancel / unlock — each refreshes the history + the open filing. */

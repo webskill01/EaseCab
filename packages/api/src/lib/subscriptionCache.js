@@ -4,11 +4,18 @@ const { redisKey, CASHFREE } = require('@easecab/shared');
 
 const key = (userId) => redisKey('sub', userId);
 
-/** Revive the timestamptz field from a JSON string back to Date (or null). */
+/**
+ * Columns every cache writer must select: all repos share one key, so a writer that
+ * dropped dayPassUntil would lock a day-pass holder out until the TTL ran out.
+ */
+const SUB_SNAPSHOT_SELECT = Object.freeze({ status: true, expiresAt: true, dayPassUntil: true });
+
+/** Revive the timestamptz fields from a JSON string back to Date (or null). */
 function revive(snap) {
   return {
     status: snap.status,
     expiresAt: snap.expiresAt ? new Date(snap.expiresAt) : null,
+    dayPassUntil: snap.dayPassUntil ? new Date(snap.dayPassUntil) : null,
   };
 }
 
@@ -38,4 +45,4 @@ async function delCachedSub(redis, userId) {
   await redis.del(key(userId));
 }
 
-module.exports = { getCachedSub, setCachedSub, delCachedSub };
+module.exports = { getCachedSub, setCachedSub, delCachedSub, SUB_SNAPSHOT_SELECT };

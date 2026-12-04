@@ -86,5 +86,16 @@
     },
     "error": "Referrals load nahi hue. Dobara try karein.",
     "driver": "Driver"
+  },
+  "dayPass": {
+    "headline": "Aaj ki duty? ₹49 mein 24 ghante",
+    "perks": "Drivers ko call & WhatsApp, duty post, border tax bina commission — 24 ghante sab unlocked.",
+    "cta": "24 ghante ka pass lo · ₹49",
+    "pending": "Payment process ho raha hai. Pass kuch minute mein apne aap chalu ho jayega.",
+    "activeTitle": "Day pass chalu",
+    "activeNote": "{time} tak sab unlocked",
+    "upgradeNote": "₹149/month = sirf 3 day pass ke daam mein pura mahina.",
+    "waOnlyTitle": "WhatsApp group sirf members ke liye",
+    "waOnlyBody": "Day pass mein contact, duty post aur border tax milte hain. Humara WhatsApp group ₹149/month membership ke saath aata hai."
   }
 }

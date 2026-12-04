@@ -2,7 +2,7 @@
 
 const express = require('express');
 const {
-  HTTP_STATUS, borderTaxCreateSchema, borderTaxCaptchaSchema, borderTaxFareSchema, borderTaxEventSchema, borderTaxIdParamSchema, borderTaxListQuerySchema,
+  HTTP_STATUS, borderTaxCreateSchema, borderTaxCaptchaSchema, borderTaxFareSchema, borderTaxFeeVerifySchema, borderTaxEventSchema, borderTaxIdParamSchema, borderTaxListQuerySchema,
 } = require('@easecab/shared');
 const { validate } = require('../../middleware/validate');
 const { sendSuccess } = require('../../http/respond');
@@ -13,6 +13,9 @@ const { sendSuccess } = require('../../http/respond');
  *   POST /api/v1/border-tax              — new filing (queued)
  *   GET  /api/v1/border-tax              — caller's filings, cursor-paginated
  *   GET  /api/v1/border-tax/states       — { live } states open for new filings (admin can pause one)
+ *   GET  /api/v1/border-tax/fee          — { feePaise, credit } what the caller pays to file (0 = free / credit)
+ *   POST /api/v1/border-tax/fee          — Cashfree order for the ₹25 fee (or { alreadyPaid })
+ *   POST /api/v1/border-tax/fee/verify   — { orderId } settle it after the modal
  *   GET  /api/v1/border-tax/:id          — one filing + live { step, captcha, deadline, handoff }
  *   POST /api/v1/border-tax/:id/captcha  — driver's captcha answer
  *   POST /api/v1/border-tax/:id/captcha/refresh — driver wants a new captcha image
@@ -24,10 +27,11 @@ const { sendSuccess } = require('../../http/respond');
  *
  * @param {object} deps
  * @param {ReturnType<import('./borderTax.service').createBorderTaxService>} deps.service
+ * @param {ReturnType<import('./borderTaxFee.service').createBorderTaxFeeService>} deps.fees
  * @param {import('express').RequestHandler} deps.requireAuth
  * @returns {import('express').Router}
  */
-function createBorderTaxRouter({ service, requireAuth }) {
+function createBorderTaxRouter({ service, fees, requireAuth }) {
   const router = express.Router();
   router.use(requireAuth);
   const idParam = validate(borderTaxIdParamSchema, 'params');
@@ -44,6 +48,18 @@ function createBorderTaxRouter({ service, requireAuth }) {
 
   router.get('/states', async (req, res) => {
     sendSuccess(res, { data: { live: await service.liveStates(), down: await service.downSites() } });
+  });
+
+  router.get('/fee', async (req, res) => {
+    sendSuccess(res, { data: await fees.quote(req.user.id) });
+  });
+
+  router.post('/fee', async (req, res) => {
+    sendSuccess(res, { data: await fees.createOrder(req.user.id) });
+  });
+
+  router.post('/fee/verify', validate(borderTaxFeeVerifySchema), async (req, res) => {
+    sendSuccess(res, { data: await fees.verify(req.user.id, req.valid.body.orderId) });
   });
 
   router.get('/:id', idParam, async (req, res) => {

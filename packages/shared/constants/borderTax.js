@@ -250,6 +250,11 @@ const BORDER_TAX = Object.freeze({
   UNLOCK_BANK_PENDING_SEC: 3600, // portal: "pending at the bank side" (treasury down) → ask again after this, counts as a try
   UNLOCK_TTL_SEC: 86_400, // unlock status kept for the app this long
   CREATE_RATE_LIMIT: Object.freeze({ MAX_PER_WINDOW: 5, WINDOW_SEC: 3600 }),
+  // ₹25 service fee for users without app access (no membership / day pass), paid upfront in the app.
+  // A filing that ends failed/expired/cancelled hands the fee back as a credit for the next one.
+  FEE_PAISE: 2500,
+  FEE_ORDER_PREFIX: 'btf_', // Cashfree order ids: btf_ + 32 hex (sub_ = memberships)
+  FEE_RATE_LIMIT: Object.freeze({ MAX_PER_WINDOW: 10, WINDOW_SEC: 3600 }), // order + verify calls per user
   LIST: Object.freeze({ DEFAULT_LIMIT: 20, MAX_LIMIT: 50 }),
   // Indian registration (PB01C9079, HP12AB1234) or Bharat series (22BH1234AA), spaces stripped.
   VEHICLE_NO_REGEX: /^(?:[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{1,4}|\d{2}BH\d{4}[A-Z]{1,2})$/,

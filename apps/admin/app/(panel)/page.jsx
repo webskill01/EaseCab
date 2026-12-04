@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { BadgeCheck, Flag, UserPlus, Crown, IndianRupee, Percent, Receipt, LayoutDashboard, ArrowRight } from 'lucide-react'
+import { BadgeCheck, Flag, UserPlus, Crown, IndianRupee, Percent, Receipt, LayoutDashboard, ArrowRight, Ticket } from 'lucide-react'
 import { useStats } from '@/features/dashboard/hooks/useStats'
 import { StatCard } from '@/features/dashboard/components/StatCard'
 import { useGrowth } from '@/features/statistics/hooks/useGrowth'
@@ -39,7 +39,7 @@ export default function DashboardPage() {
 
       {(isError || growth.isError) && <div className="mb-4"><ErrorState message="Failed to load stats." /></div>}
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-6">
         <StatCard label="Signups today" value={today ? today.signups : wait} icon={UserPlus} tone="sky" />
         <StatCard label="Paid accounts today" value={today ? today.paidAccounts : wait} icon={Crown} tone="green" hint="first-time payers" />
         {/* every captured payment = first-time payers + renewals */}
@@ -50,8 +50,15 @@ export default function DashboardPage() {
           tone="blue"
           hint={today ? `${today.renewals} renewal${today.renewals === 1 ? '' : 's'}` : null}
         />
-        <StatCard label="Revenue today" value={today ? inr(today.revenue) : wait} icon={IndianRupee} tone="violet" />
-        <div className="col-span-2 lg:col-span-1">
+        <StatCard
+          label="Day passes today"
+          value={today ? today.dayPasses : wait}
+          icon={Ticket}
+          tone="amber"
+          hint={today ? `${inr(today.dayPassRevenue)} · not counted as paid` : null}
+        />
+        <StatCard label="Revenue today" value={today ? inr(today.revenue) : wait} icon={IndianRupee} tone="violet" hint="memberships + day passes" />
+        <div>
           <StatCard
             label="Signups → paid"
             value={totals ? ratio(totals.paidAccounts, totals.signups) : wait}

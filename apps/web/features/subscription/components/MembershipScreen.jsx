@@ -2,13 +2,14 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Crown, Check, Info, Shield } from '@/components/ui/icons'
-import { membershipView, MEMBERSHIP_STATE, RENEWAL_BANNER_DAYS } from '../lib/membership'
+import { Crown, Check, Info, Shield, Timer } from '@/components/ui/icons'
+import { membershipView, passTimeLabel, MEMBERSHIP_STATE, RENEWAL_BANNER_DAYS } from '../lib/membership'
 import { formatPaymentDate } from '../lib/paymentView'
 import { useMembership } from '../hooks/useMembership'
 import { useCheckout } from '../hooks/useCheckout'
 import { PaymentHistory } from './PaymentHistory'
 import { PlanPicker } from './PlanPicker'
+import { DayPassButton } from './DayPassButton'
 import { PLANS, DEFAULT_PLAN_ID, RENEW_PLAN_ID, rupees } from '../lib/plans'
 import { ScreenSkeleton } from '@/components/ui/Skeleton'
 import { useProfile } from '@/features/profile/hooks/useProfile'
@@ -37,6 +38,26 @@ function StatusCard({ state, note, t }) {
           <p className="mt-0.5 text-[12.5px] font-semibold text-ec-ink60">{note}</p>
         </div>
       </div>
+    </section>
+  )
+}
+
+/** Non-members: ₹49 / 24 h day pass offer, or the live pass + "monthly is 3 passes" upsell. */
+function DayPassCard({ passUntil, t }) {
+  return (
+    <section className="rounded-2xl border border-ec-blue/30 bg-ec-sky p-[18px]">
+      <div className="flex items-center gap-2.5">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-ec-blue text-white"><Timer size={20} /></div>
+        <div className="min-w-0 flex-1">
+          <p className="text-[16px] font-extrabold text-ec-blueInk">{passUntil ? t('dayPass.activeTitle') : t('dayPass.headline')}</p>
+          <p className="mt-0.5 text-[12.5px] font-semibold text-ec-ink60">
+            {passUntil ? t('dayPass.activeNote', { time: passTimeLabel(passUntil) }) : t('dayPass.perks')}
+          </p>
+        </div>
+      </div>
+      {passUntil
+        ? <p className="mt-3 text-[12.5px] font-bold text-ec-blueInk">{t('dayPass.upgradeNote')}</p>
+        : <DayPassButton className="mt-3.5" />}
     </section>
   )
 }
@@ -84,6 +105,7 @@ export function MembershipScreen() {
       {checkout.succeeded ? null : (
         <>
           <StatusCard state={card} note={note} t={t} />
+          {v.state === MEMBERSHIP_STATE.ACTIVE ? null : <DayPassCard passUntil={v.passUntil} t={t} />}
           <PlanPicker value={planId} onChange={setPicked} t={t} />
 
           {checkout.errorKey && <p className="text-[13px] font-semibold text-ec-danger">{t('error.checkout')}</p>}

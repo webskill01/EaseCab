@@ -145,9 +145,9 @@
       "changeDate": "Change date"
     },
     "gate": {
-      "title": "Seva is for members",
-      "sub": "Border tax and our WhatsApp group are free with membership.",
-      "subscribe": "Become a member",
+      "title": "Seva is for members & ₹49 pass holders",
+      "sub": "Border tax filing FREE — no commission. ₹49 for 24 hours, or ₹149/month membership.",
+      "subscribe": "₹149/month membership",
       "notNow": "Not now"
     },
     "errors": {
@@ -156,7 +156,10 @@
       "generic": "Couldn't start. Please try again.",
       "busy": "Govt site is busy. Try again in {time}",
       "portalDown": "The govt border tax site is down right now. You'll get a notification as soon as it's back.",
-      "vehicleLocked": "Your last payment for this vehicle is still open on the govt site. It will be free at {time}. We'll notify you."
+      "vehicleLocked": "Your last payment for this vehicle is still open on the govt site. It will be free at {time}. We'll notify you.",
+      "feePending": "Fee payment not confirmed yet. Try again in a minute — you won't be charged twice.",
+      "feeFailed": "Fee payment didn't go through. Please try again.",
+      "feeRequired": "Pay the ₹25 service fee to start this filing."
     },
     "prep": {
       "title": "Preparing your border tax payment",
@@ -268,7 +271,9 @@
       "locked": "Vehicle locked for now",
       "payment": "Payment not received",
       "error": "Filing didn't finish"
-    }
+    },
+    "feeNote": "₹25 service fee per filing. FREE with the ₹49 day pass or ₹149 membership. Filing fails? Your next one is free.",
+    "creditNote": "Fee already paid — this filing is free."
   },
   "fuel": {
     "title": "Fuel & CNG near you",

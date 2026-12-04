@@ -1,6 +1,6 @@
 'use strict';
 
-const { AppError, ERROR_CODES, GROUP_MODE, POSTED_RIDE_STATUS, isSubscriptionActive } = require('@easecab/shared');
+const { AppError, ERROR_CODES, GROUP_MODE, POSTED_RIDE_STATUS, hasAppAccess } = require('@easecab/shared');
 const { encodeCursor, decodeCursor } = require('../../lib/cursor');
 const { toPublicRide } = require('../rides/rides.service');
 const { toPublicPostedRide } = require('../posted-rides/postedRides.service');
@@ -25,7 +25,7 @@ function page(rows, limit, key) {
  */
 function createGroupModeService({ repo }) {
   async function requirePaid(userId) {
-    if (!isSubscriptionActive(await repo.findSubscription(userId))) throw AppError.fromCode(ERROR_CODES.SUBSCRIPTION_EXPIRED);
+    if (!hasAppAccess(await repo.findSubscription(userId))) throw AppError.fromCode(ERROR_CODES.SUBSCRIPTION_EXPIRED);
   }
 
   /** Ids → city rows in the given order, dropping inactive/unknown ones. */

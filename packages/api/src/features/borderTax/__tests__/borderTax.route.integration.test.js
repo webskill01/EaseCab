@@ -33,7 +33,7 @@ function makeApp() {
     async findMany({ where }) { return rows.filter((r) => r.userId === where.userId); },
     async count({ where }) { return rows.filter((r) => match(r, where)).length; },
     async updateMany({ where, data }) { const r = rows.find((x) => match(x, where)); if (r) Object.assign(r, data); return { count: r ? 1 : 0 }; },
-  }, subscription: { async findUnique({ where }) { return subs[where.userId] || null; } } };
+  }, borderTaxFee: { async findMany() { return []; } }, subscription: { async findUnique({ where }) { return subs[where.userId] || null; } } };
   const multi = () => {
     const ops = [];
     const m = { hset: (k, f) => { ops.push(() => { hashes[k] = { ...hashes[k], ...f }; }); return m; },
@@ -65,11 +65,11 @@ test('POST /border-tax → 201 queues an HR filing (vehicle normalised, NOT APPL
   assert.deepEqual(Object.values(t.lists).flat(), [ID]);
 });
 
-test('POST /border-tax → 403 SUBSCRIPTION_EXPIRED for a non-member, nothing queued', async () => {
+test('POST /border-tax → 402 meta.feeRequired for a non-member without a fee credit, nothing queued', async () => {
   const t = makeApp();
   const res = await request(t.app).post('/api/v1/border-tax').set('Cookie', cookieFor('u3')).send(body());
-  assert.equal(res.status, 403);
-  assert.equal(res.body.error.code, 'SUBSCRIPTION_EXPIRED');
+  assert.equal(res.status, 402);
+  assert.equal(res.body.meta.feeRequired, 2500);
   assert.deepEqual([t.rows.length, Object.values(t.lists).flat().length], [0, 0]);
 });
 
@@ -204,4 +204,10 @@ test('POST /:id/event → first time per type kept; unknown type 422', async () 
   await request(t.app).post(url).set('Cookie', cookieFor('u1')).send({ type: 'pay_tapped' });
   assert.equal(t.hashes[K.job(ID)].ev_pay_tapped, first);
   assert.equal((await request(t.app).post(url).set('Cookie', cookieFor('u1')).send({ type: 'hacked' })).status, 422);
+});
+
+test('GET /border-tax/fee → ₹25 for a non-member, 0 for a member', async () => {
+  const t = makeApp();
+  assert.deepEqual((await request(t.app).get('/api/v1/border-tax/fee').set('Cookie', cookieFor('u3'))).body.data, { feePaise: 2500, credit: false });
+  assert.deepEqual((await request(t.app).get('/api/v1/border-tax/fee').set('Cookie', cookieFor('u1'))).body.data, { feePaise: 0, credit: false });
 });

@@ -34,7 +34,9 @@ describe('ContactSheet', () => {
 
   it('never-subscribed user sees the subscribe gate (no reveal call)', () => {
     renderSheet(<ContactSheet ride={ride} membershipState={MEMBERSHIP_STATE.NONE} onClose={vi.fn()} onUpgrade={vi.fn()} />)
-    expect(screen.getByText(/subscribe to contact/i)).toBeInTheDocument()
+    expect(screen.getByText(/get this duty's number/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /24-hour pass · ₹49/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /₹149\/month membership/i })).toBeInTheDocument()
     expect(screen.queryByText(/trial/i)).not.toBeInTheDocument()
     expect(contactRide).not.toHaveBeenCalled()
   })
@@ -74,7 +76,7 @@ describe('ContactSheet', () => {
   it('falls back to the gate when the server rejects with SUBSCRIPTION_EXPIRED', async () => {
     contactRide.mockRejectedValue({ code: 'SUBSCRIPTION_EXPIRED' })
     renderSheet(<ContactSheet ride={ride} membershipState={MEMBERSHIP_STATE.ACTIVE} onClose={vi.fn()} onUpgrade={vi.fn()} />)
-    await waitFor(() => expect(screen.getByText(/subscribe to contact/i)).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText(/get this duty's number/i)).toBeInTheDocument())
   })
 
   it('shows a friendly error + retry on a non-subscription failure (rate limit)', async () => {

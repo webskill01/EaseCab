@@ -1,6 +1,6 @@
 import { apiFetch } from '@/lib/api/client'
 
-/** Border Tax API (docs/API.md "Border Tax"). Members only — 403 SUBSCRIPTION_EXPIRED otherwise. */
+/** Border Tax API (docs/API.md "Border Tax"). Open to all; non-members pay the ₹25 fee first (402 meta.feeRequired otherwise). */
 
 const json = (body) => ({ method: 'POST', body: JSON.stringify(body ?? {}) })
 
@@ -35,6 +35,12 @@ export async function getReceiptUrl(id) {
   return data.url
 }
 
+/** ₹25 fee: what this driver pays to file. @returns {Promise<{feePaise: number, credit: boolean}>} */
+export const getFee = async () => (await apiFetch('/border-tax/fee')).data
+/** @returns {Promise<{orderId, paymentSessionId, amount, mode} | {alreadyPaid: true}>} */
+export const createFeeOrder = async () => (await apiFetch('/border-tax/fee', json())).data
+/** @returns {Promise<{paid: boolean, reason: ?string}>} */
+export const verifyFee = async (orderId) => (await apiFetch('/border-tax/fee/verify', json({ orderId }))).data
 export const sendCaptcha = (id, answer) => apiFetch(`/border-tax/${id}/captcha`, json({ answer }))
 export const refreshCaptcha = (id) => apiFetch(`/border-tax/${id}/captcha/refresh`, json())
 export const cancelFiling = (id) => apiFetch(`/border-tax/${id}/cancel`, json())

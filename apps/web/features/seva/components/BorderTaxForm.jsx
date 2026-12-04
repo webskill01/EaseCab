@@ -84,7 +84,7 @@ function ModePicker({ modes, value, onChange }) {
  * Border Tax form card (CabsWale layout): RC + seats, state + border, start, days, validity.
  * Controlled — the parent owns `form` and merges patches.
  */
-export function BorderTaxForm({ form, onChange, onSubmit, submitting, error, busyUntil }) {
+export function BorderTaxForm({ form, onChange, onSubmit, submitting, error, busyUntil, fee }) {
   const t = useTranslations('seva')
   const busyLeft = useSecondsLeft(error === 'busy' ? busyUntil : null) // form kept; Submit is the "try again"
   const errorText = error === 'busy' ? (busyLeft ? t('bt.errors.busy', { time: fmtClock(busyLeft) }) : null)
@@ -164,7 +164,9 @@ export function BorderTaxForm({ form, onChange, onSubmit, submitting, error, bus
           <FormIssues items={issues.map((k) => t(`bt.issues.${k}`))} />
           {errorText && <p className="rounded-xl bg-ec-dangerBg px-3 py-2 text-[13px] font-semibold text-ec-danger" role="status">{errorText}</p>}
           <div className="flex items-center gap-3">
-            <p className="flex-1 text-[12px] font-semibold leading-snug text-ec-successTx">{t('bt.freeNote')}</p>
+            {fee?.feePaise
+              ? <p className="flex-1 text-[12px] font-semibold leading-snug text-ec-ink60">{t('bt.feeNote')}</p>
+              : <p className="flex-1 text-[12px] font-semibold leading-snug text-ec-successTx">{t(fee?.credit ? 'bt.creditNote' : 'bt.freeNote')}</p>}
             <Button type="button" size="lg" className="min-w-[150px]" disabled={submitting || Boolean(busyLeft)} onClick={pay}>
               {submitting ? t('bt.submitting') : t('bt.submit')}
             </Button>

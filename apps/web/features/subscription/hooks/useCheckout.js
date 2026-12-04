@@ -15,7 +15,10 @@ export function useCheckout() {
   const [succeeded, setSucceeded] = useState(false)
   const [pending, setPending] = useState(false)
 
-  /** @param {string} [planId] - plan id (m1/m3/m6/m12); the API defaults to m1 */
+  /**
+   * @param {string} [planId] - plan id (m1/m3/m6/m12, d1 = day pass); the API defaults to m1
+   * @returns {Promise<boolean|undefined>} true once credited
+   */
   async function start(planId) {
     setErrorKey(null)
     setSucceeded(false)
@@ -36,6 +39,7 @@ export function useCheckout() {
       await qc.invalidateQueries({ queryKey: ['membership'] })
       await qc.invalidateQueries({ queryKey: ['payments'] })
       setSucceeded(true)
+      return true
     } catch {
       setErrorKey('error.checkout')
     } finally {

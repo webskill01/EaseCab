@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Crown, Whatsapp, Phone, Swap, Ban, Shield, Warning } from '@/components/ui/icons'
 import { contactRide, contactVerifiedRide, logContactRide, logContactVerifiedRide } from '../services/ridesApi'
 import { MEMBERSHIP_STATE } from '@/features/subscription/lib/membership'
+import { DayPassButton } from '@/features/subscription/components/DayPassButton'
 import { RIDE_KIND } from '../lib/rideView'
 import { useVehicleLabel } from '@/features/rides/hooks/useLocalNames'
 
@@ -106,11 +107,11 @@ export function ContactSheet({ ride, membershipState, membershipLoading = false,
       <StatusSheet tone="brand" icon={<Crown size={24} />} title={g.title} body={g.sub} onClose={onClose}>
         <div className="flex flex-col gap-3 text-left">
           <RouteLine ride={ride} />
-          <div className="flex items-center gap-3 rounded-2xl bg-ec-sky px-4 py-3.5">
-            <span className="text-[30px] font-extrabold leading-none tracking-tight text-ec-blue">₹149<span className="text-[14px] font-bold text-ec-ink60">{t('gate.perMonth')}</span></span>
-            <p className="flex-1 text-[12.5px] font-semibold leading-snug text-ec-blueInk">{t('gate.planNote')}</p>
-          </div>
-          <Button type="button" size="lg" onClick={onUpgrade} className="w-full">
+          {/* ₹49 day pass first; the Feed/GroupThread caller flips membershipState to ACTIVE once
+              ['membership'] refreshes, which re-fires the reveal. onDone only covers a server
+              SUBSCRIPTION_EXPIRED error, where that flip alone would not retry. */}
+          <DayPassButton onDone={() => { if (reveal.isError) reveal.mutate() }} />
+          <Button type="button" size="lg" variant="outline" onClick={onUpgrade} className="w-full">
             {g.cta}
           </Button>
           <Button type="button" variant="ghost" onClick={onClose} className="w-full bg-ec-bg font-bold text-ec-ink60">

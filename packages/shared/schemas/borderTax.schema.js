@@ -50,6 +50,9 @@ const borderTaxCaptchaSchema = z
   .strict();
 
 const borderTaxFareSchema = z.object({ confirm: z.boolean() }).strict();
+
+/** POST /border-tax/fee/verify — the ₹25 fee order the modal just closed on (btf_ + 32 hex). */
+const borderTaxFeeVerifySchema = z.object({ orderId: z.string().regex(/^btf_[a-f0-9]{32}$/) }).strict();
 const borderTaxEventSchema = z.object({ type: z.enum(BORDER_TAX_PAY_EVENTS) }).strict();
 
 const borderTaxIdParamSchema = z.object({ id: z.string().uuid() });
@@ -83,6 +86,6 @@ const adminBorderTaxStateParamSchema = z.object({ stateCd: z.enum(BORDER_TAX_LIV
 const adminBorderTaxStateSchema = z.object({ paused: z.boolean() });
 
 module.exports = {
-  borderTaxCreateSchema, borderTaxCaptchaSchema, borderTaxFareSchema, borderTaxEventSchema, borderTaxIdParamSchema, borderTaxReceiptQuerySchema, borderTaxListQuerySchema,
+  borderTaxCreateSchema, borderTaxCaptchaSchema, borderTaxFareSchema, borderTaxFeeVerifySchema, borderTaxEventSchema, borderTaxIdParamSchema, borderTaxReceiptQuerySchema, borderTaxListQuerySchema,
   adminBorderTaxQuerySchema, adminBorderTaxStateParamSchema, adminBorderTaxStateSchema,
 };

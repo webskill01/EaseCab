@@ -1,8 +1,9 @@
 'use strict';
 
-const { PAYMENT_STATUS, REFERRAL, ADMIN_SORT } = require('@easecab/shared');
+const { PAYMENT_STATUS, REFERRAL, ADMIN_SORT, DAY_PASS } = require('@easecab/shared');
 
-const CAPTURED = Object.freeze({ where: { status: PAYMENT_STATUS.CAPTURED } });
+// Same rule as referrals.repository: a ₹49 day pass is not a paid referral.
+const CAPTURED = Object.freeze({ where: { status: PAYMENT_STATUS.CAPTURED, amount: { not: DAY_PASS.PRICE_PAISE } } });
 const REFERRED = Object.freeze({ referredById: { not: null } });
 const HAS_PAID = Object.freeze({
   OR: [{ payments: { some: CAPTURED.where } }, { paymentsOnBehalf: { some: CAPTURED.where } }],

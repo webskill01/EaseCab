@@ -249,7 +249,7 @@ test('credit is a no-op when the redis lock is already held (duplicate)', async 
 test('getStatus returns the snapshot with isActive', async () => {
   const svc = createSubscriptionService({ repo: baseRepo(), cashfree: {}, config: CONFIG });
   const out = await svc.getStatus('u1');
-  assert.deepStrictEqual(Object.keys(out).sort(), ['expiresAt', 'isActive', 'status']);
+  assert.deepStrictEqual(Object.keys(out).sort(), ['dayPassUntil', 'expiresAt', 'hasAccess', 'isActive', 'status']);
   assert.strictEqual(out.status, 'active');
   assert.strictEqual(out.isActive, true);
 });
@@ -320,4 +320,67 @@ test('a paid 6-month order extends membership by 180 days', async () => {
   assert.deepStrictEqual(await svc.verifyPayment({ userId: 'u1', orderId: 'sub_1' }), { credited: true });
   const days = (credited.newExpiresAt.getTime() - before) / DAY;
   assert.ok(days > 179.99 && days < 180.01, `got ${days} days`);
+});
+
+test('day pass checkout charges ₹49 for a non-member', async () => {
+  let made = null;
+  const repo = baseRepo({ async createOrderRecord(a) { made = a; } });
+  const cashfree = { async createOrder(o) { return { id: o.orderId, paymentSessionId: 's' }; } };
+  const out = await createSubscriptionService({ repo, cashfree, config: CONFIG }).createCheckout('u1', 'd1');
+  assert.strictEqual(out.amount, 4900);
+  assert.strictEqual(made.amount, 4900);
+});
+
+test('day pass checkout is refused (409) while a monthly plan is active', async () => {
+  const repo = baseRepo({
+    async findSubscriptionForCredit() { return { status: 'active', expiresAt: new Date(Date.now() + DAY), paidStartedAt: new Date() }; },
+    async createOrderRecord() { throw new Error('no order'); },
+  });
+  const svc = createSubscriptionService({ repo, cashfree: {}, config: CONFIG });
+  await assert.rejects(svc.createCheckout('u1', 'd1'), (e) => e.statusCode === 409);
+});
+
+test('a paid ₹49 order sets a 24 h day pass, never touches membership or referrals', async () => {
+  let credited = null;
+  let referred = false;
+  const repo = baseRepo({
+    async findOrderRecord() { return { userId: 'u1', amount: 4900 }; },
+    async recordCaptureAndExtend(a) { credited = a; return { duplicate: false }; },
+  });
+  const svc = createSubscriptionService({ repo, cashfree: paid('7', 49), config: CONFIG, onPaid: async () => { referred = true; } });
+  const before = Date.now();
+  assert.deepStrictEqual(await svc.verifyPayment({ userId: 'u1', orderId: 'sub_1' }), { credited: true });
+  const hrs = (credited.dayPassUntil.getTime() - before) / 3_600_000;
+  assert.ok(hrs > 23.99 && hrs < 24.01, `got ${hrs} h`);
+  assert.strictEqual(credited.newExpiresAt, undefined);
+  assert.strictEqual(referred, false);
+});
+
+test('a second day pass bought while one is active adds 24 h to it', async () => {
+  const until = new Date(Date.now() + 5 * 3_600_000);
+  let credited = null;
+  const repo = baseRepo({
+    async findOrderRecord() { return { userId: 'u1', amount: 4900 }; },
+    async findSubscriptionForCredit() { return { status: 'expired', expiresAt: null, paidStartedAt: null, dayPassUntil: until }; },
+    async recordCaptureAndExtend(a) { credited = a; return { duplicate: false }; },
+  });
+  await createSubscriptionService({ repo, cashfree: paid('8', 49), config: CONFIG }).verifyPayment({ userId: 'u1', orderId: 'sub_1' });
+  assert.strictEqual(credited.dayPassUntil.getTime(), until.getTime() + DAY);
+});
+
+test('getStatus reports dayPassUntil and hasAccess for a pass holder', async () => {
+  const until = new Date(Date.now() + 3_600_000);
+  const repo = baseRepo({ async getSubscriptionCached() { return { status: 'expired', expiresAt: null, dayPassUntil: until }; } });
+  const out = await createSubscriptionService({ repo, cashfree: {}, config: CONFIG }).getStatus('u1');
+  assert.strictEqual(out.isActive, false);
+  assert.strictEqual(out.hasAccess, true);
+  assert.strictEqual(out.dayPassUntil, until);
+});
+
+test('handleWebhook: a btf_ order goes to the border-tax fee settle, never membership credit', async () => {
+  const seen = [];
+  const svc = createSubscriptionService({ repo: baseRepo(), cashfree: {}, config: CONFIG, settleFee: async (id) => { seen.push(id); return { paid: true, reason: null }; } });
+  const raw = Buffer.from(JSON.stringify({ type: 'PAYMENT_SUCCESS_WEBHOOK', data: { order: { order_id: 'btf_abc' } } }));
+  const out = await svc.handleWebhook({ rawBody: raw, timestamp: '1', signature: sign('1', raw) });
+  assert.deepStrictEqual([seen, out], [['btf_abc'], { credited: false, paid: true, reason: null }]);
 });

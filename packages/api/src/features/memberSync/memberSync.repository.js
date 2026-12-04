@@ -1,6 +1,10 @@
 'use strict';
 
-const { PAYMENT_STATUS, MEMBER_SYNC } = require('@easecab/shared');
+const { PAYMENT_STATUS, MEMBER_SYNC, DAY_PASS } = require('@easecab/shared');
+
+// ₹49 day passes are app access, not membership: the bots must never see one as a join
+// or a renewal (no WhatsApp group adds for pass holders).
+const MEMBER_PAYMENT = Object.freeze({ status: PAYMENT_STATUS.CAPTURED, amount: { not: DAY_PASS.PRICE_PAISE } });
 
 /**
  * Member-sync data access (CLAUDE.md §4 — DB only, no decisions). Read-only: the
@@ -37,7 +41,7 @@ function createMemberSyncRepository({ prisma }) {
       if (userIds.length === 0) return [];
       const rows = await prisma.payment.findMany({
         where: {
-          status: PAYMENT_STATUS.CAPTURED,
+          ...MEMBER_PAYMENT,
           OR: [{ onBehalfOfUserId: { in: userIds } }, { userId: { in: userIds }, onBehalfOfUserId: null }],
         },
         orderBy: { updatedAt: 'asc' },
@@ -53,7 +57,7 @@ function createMemberSyncRepository({ prisma }) {
      */
     async capturedPaymentsBetween(from, to) {
       const rows = await prisma.payment.findMany({
-        where: { status: PAYMENT_STATUS.CAPTURED, updatedAt: { gte: from, lt: to } },
+        where: { ...MEMBER_PAYMENT, updatedAt: { gte: from, lt: to } },
         orderBy: { updatedAt: 'asc' },
         take: MEMBER_SYNC.MAX_ROWS + 1,
         select: {

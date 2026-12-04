@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { Info } from '@/components/ui/icons'
-import { MEMBERSHIP_STATE, RENEWAL_BANNER_DAYS } from '@/features/subscription/lib/membership'
+import { MEMBERSHIP_STATE, RENEWAL_BANNER_DAYS, passTimeLabel } from '@/features/subscription/lib/membership'
 
 /** Colour set per banner variant (Tailwind classes must stay literal for the purge). */
 const TONE = Object.freeze({
@@ -13,7 +13,10 @@ const TONE = Object.freeze({
 
 /** Which banner (if any) this membership gets. null = render nothing. */
 function bannerFor(membership, t) {
-  const { state, daysLeft } = membership || {}
+  const { state, daysLeft, passUntil } = membership || {}
+  if (passUntil) {
+    return { tone: TONE.join, title: t('banner.passTitle', { time: passTimeLabel(passUntil) }), sub: t('banner.passSub'), cta: t('banner.join') }
+  }
   if (state === MEMBERSHIP_STATE.NONE) {
     return { tone: TONE.join, title: t('banner.joinTitle'), sub: t('banner.joinSub'), cta: t('banner.join') }
   }
@@ -28,7 +31,7 @@ function bannerFor(membership, t) {
 
 /**
  * Membership banner on the feed — the main path to the Membership screen, since many
- * drivers never find it in Profile. NONE → "Become a member", EXPIRED → "Renew",
+ * drivers never find it in Profile. Live day pass → "Pass till <time>" + monthly upsell, NONE → ₹49 pass / join, EXPIRED → "Renew",
  * ACTIVE with ≤7 days left → "Ends in N days". Loading (state null) and comfortably
  * active render nothing. `onUpgrade` routes to the Membership screen.
  *

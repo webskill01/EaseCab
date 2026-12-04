@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { BarChart3, UserPlus, Crown, Receipt, IndianRupee, Users, RefreshCw } from 'lucide-react'
+import { BarChart3, UserPlus, Crown, Receipt, IndianRupee, Users, RefreshCw, Ticket } from 'lucide-react'
 import { useGrowth } from '@/features/statistics/hooks/useGrowth'
 import { BarChart } from '@/features/statistics/components/BarChart'
 import { StatCard } from '@/features/dashboard/components/StatCard'
@@ -19,7 +19,9 @@ const TOTALS = [
   { key: 'paidAccounts', label: 'Paid accounts', icon: Crown, tone: 'green' },
   { key: 'payments', label: 'Payments', icon: Receipt, tone: 'amber' },
   { key: 'renewals', label: 'Renewals', icon: RefreshCw, tone: 'blue', hint: 'payments after a driver’s first', href: '/renewals' },
-  { key: 'revenue', label: 'Revenue', icon: IndianRupee, tone: 'violet', fmt: inr },
+  { key: 'dayPasses', label: 'Day passes', icon: Ticket, tone: 'amber', hint: (t) => `₹49 each · ${inr(t.dayPassRevenue)} · not in paid/renewals` },
+  { key: 'btFees', label: 'Border tax fees', icon: Ticket, tone: 'sky', hint: (t) => `₹25 each · ${inr(t.btFeeRevenue)}` },
+  { key: 'revenue', label: 'Revenue', icon: IndianRupee, tone: 'violet', fmt: inr, hint: 'memberships + day passes + BT fees' },
   { key: 'activeMembers', label: 'Active members', icon: Users, tone: 'blue', hint: 'right now, joined since launch' },
 ]
 
@@ -27,6 +29,7 @@ const METRICS = [
   { id: 'signups', label: 'Signups', color: 'bg-sky-500' },
   { id: 'paidAccounts', label: 'Paid', color: 'bg-emerald-500' },
   { id: 'renewals', label: 'Renewals', color: 'bg-blue-500' },
+  { id: 'dayPasses', label: 'Day passes', color: 'bg-amber-500' },
   { id: 'revenue', label: 'Revenue', color: 'bg-violet-500', fmt: inr },
 ]
 
@@ -35,6 +38,9 @@ const COLS = [
   { key: 'paidAccounts', label: 'Paid' },
   { key: 'payments', label: 'Payments' },
   { key: 'renewals', label: 'Renewals' },
+  { key: 'dayPasses', label: 'Day passes' },
+  { key: 'dayPassRevenue', label: 'Pass ₹', fmt: inr },
+  { key: 'btFees', label: 'BT fees' },
   { key: 'revenue', label: 'Revenue', fmt: inr },
 ]
 
@@ -60,9 +66,9 @@ export default function StatisticsPage() {
 
       {data && (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-6">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 xl:grid-cols-7">
             {TOTALS.map((t) => (
-              <StatCard key={t.key} label={t.label} icon={t.icon} tone={t.tone} hint={t.hint} href={t.href} value={(t.fmt ?? String)(data.totals[t.key])} />
+              <StatCard key={t.key} label={t.label} icon={t.icon} tone={t.tone} hint={typeof t.hint === 'function' ? t.hint(data.totals) : t.hint} href={t.href} value={(t.fmt ?? String)(data.totals[t.key])} />
             ))}
           </div>
 

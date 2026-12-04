@@ -3,7 +3,7 @@
 const {
   AppError, ERROR_CODES, BORDER_TAX, BORDER_TAX_STATUS: S, BORDER_TAX_STATES, BORDER_TAX_LIVE_STATES, BORDER_TAX_FAILURE: F,
   BORDER_TAX_UNLOCK: U,
-  borderTaxWindow, isSubscriptionActive, TAX_MODE,
+  borderTaxWindow, hasAppAccess, TAX_MODE,
 } = require('@easecab/shared');
 const { encodeCursor, decodeCursor } = require('../../lib/cursor');
 
@@ -33,11 +33,16 @@ const FROM = Object.freeze({
 });
 
 /**
- * Border-tax business rules (CLAUDE.md §4): members only, one live filing per vehicle,
- * create rate limit, the status machine, bank hand-off, crash recovery.
- * @param {{ repo: ReturnType<typeof import('./borderTax.repository').createBorderTaxRepository>, logger: import('pino').Logger, r2?: { presignGet: Function } }} deps
+ * Border-tax business rules (CLAUDE.md §4): free with access, else the ₹25 fee (credit), one live filing
+ * per vehicle, create rate limit, the status machine, bank hand-off, crash recovery.
+ * `fees` (borderTaxFee.service) defaults to members-only: no access = no credit.
+ * @param {{ repo: ReturnType<typeof import('./borderTax.repository').createBorderTaxRepository>, logger: import('pino').Logger, r2?: { presignGet: Function }, fees?: { takeCredit: Function, useCredit: Function } }} deps
  */
-function createBorderTaxService({ repo, logger, r2 = null }) {
+function createBorderTaxService({ repo, logger, r2 = null, fees = null }) {
+  const feeGate = fees || {
+    takeCredit: async (userId) => (hasAppAccess(await repo.findSubscriptionByUserId(userId)) ? {} : null),
+    useCredit: async () => true,
+  };
   /**
    * Compare-and-set status change along FROM.
    * @returns {Promise<boolean>} false if the row was no longer in an allowed source status
@@ -96,13 +101,15 @@ function createBorderTaxService({ repo, logger, r2 = null }) {
 
     /**
      * New filing from a validated borderTaxCreateSchema body; queued for the worker.
-     * Free for subscribed members — the gate fires before the rate limit so it costs nothing.
+     * Free with access (membership / day pass); everyone else needs a paid ₹25 fee credit — refused
+     * with 402 meta.feeRequired before anything else, so the app takes the fee first.
      * Govt portal busy (lanes full / lookup gap) → 429 with meta.retryAfter (sec): nothing is queued, so the
      * driver's timer never runs while the bot is not filing.
-     * @throws {AppError} SUBSCRIPTION_EXPIRED, 422 state not live yet, 503 site down (meta.portalDown), RATE_LIMITED (busy: meta.retryAfter), or 409 when the vehicle already has a live filing (meta.lockedUntil: our unpaid attempt's lock)
+     * @throws {AppError} 402 (meta.feeRequired), 422 state not live yet, 503 site down (meta.portalDown), RATE_LIMITED (busy: meta.retryAfter), or 409 when the vehicle already has a live filing (meta.lockedUntil: our unpaid attempt's lock)
      */
     async create(userId, input) {
-      if (!isSubscriptionActive(await repo.findSubscriptionByUserId(userId))) throw AppError.fromCode(ERROR_CODES.SUBSCRIPTION_EXPIRED);
+      const credit = await feeGate.takeCredit(userId);
+      if (!credit) throw Object.assign(new AppError(ERROR_CODES.VALIDATION_ERROR, 'Pay the service fee to file', 402), { meta: { feeRequired: BORDER_TAX.FEE_PAISE } });
       if (!(await liveStates()).includes(input.stateCd)) throw new AppError(ERROR_CODES.VALIDATION_ERROR, 'This state is not available yet', 422);
       const down = (await downSites()).find((k) => k === input.stateCd || k === BORDER_TAX.PORTAL_KEY);
       if (down) await repo.waitForUp(down, userId); // refused up front (would fail ~20s in), state left on; pushed when back (2026-11-21)
@@ -124,6 +131,11 @@ function createBorderTaxService({ repo, logger, r2 = null }) {
         seats: input.seats, permitType: BORDER_TAX_STATES[input.stateCd].permitType, taxMode: input.taxMode,
         taxFrom: from, taxUpto: upto, distanceKm: input.distanceKm ?? null, status: S.QUEUED,
       });
+      // the credit moves onto this filing before the worker sees it; lost to a parallel filing → never runs
+      if (!(await feeGate.useCredit(credit, row.id))) {
+        await move(row.id, S.CANCELLED);
+        throw Object.assign(new AppError(ERROR_CODES.VALIDATION_ERROR, 'Pay the service fee to file', 402), { meta: { feeRequired: BORDER_TAX.FEE_PAISE } });
+      }
       await repo.enqueue(row.id);
       return row;
     },
@@ -250,13 +262,13 @@ function createBorderTaxService({ repo, logger, r2 = null }) {
     /**
      * Driver's "Clear lock" on a vehicle_pending failure: the worker clears the vehicle's pending
      * attempts in that state (once the portal allows — 30 min after each attempt). Idempotent while one runs.
-     * @throws {AppError} NOT_FOUND, SUBSCRIPTION_EXPIRED, 409 unless the filing failed vehicle_pending
+     * Open to the filing's owner whatever their plan: a fee payer's own attempt holds the lock too.
+     * @throws {AppError} NOT_FOUND, 409 unless the filing failed vehicle_pending
      */
     async requestUnlock(userId, id) {
       const filing = await repo.findForUser(id, userId);
       if (!filing) throw AppError.fromCode(ERROR_CODES.NOT_FOUND);
       if (filing.failureCode !== F.VEHICLE_PENDING) throw new AppError(ERROR_CODES.VALIDATION_ERROR, 'Nothing to clear for this filing', 409);
-      if (!isSubscriptionActive(await repo.findSubscriptionByUserId(userId))) throw AppError.fromCode(ERROR_CODES.SUBSCRIPTION_EXPIRED);
       const cur = await repo.getUnlock(id);
       if ([U.QUEUED, U.WAITING].includes(cur.status)) return toUnlock(cur);
       await this.scheduleUnlock(id, Date.now());

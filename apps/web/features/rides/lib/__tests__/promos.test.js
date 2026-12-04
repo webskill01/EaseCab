@@ -27,4 +27,11 @@ describe('promos', () => {
     expect(shouldPopup(P[0], { opened: { x: true } }, now, lucky)).toBe(false)
     expect(shouldPopup(null, {}, now, lucky)).toBe(false)
   })
+
+  it('shouldPopup: a once promo shows on the first feed open, then never again', () => {
+    const now = at('2026-12-05T10:00:00+05:30')
+    const once = { id: 'o', once: true }
+    expect(shouldPopup(once, {}, now, () => 0.9)).toBe(true)
+    expect(shouldPopup(once, { shownDay: { o: '2026-11-01' } }, now, () => 0.1)).toBe(false)
+  })
 })

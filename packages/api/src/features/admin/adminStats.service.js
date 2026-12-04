@@ -76,12 +76,17 @@ function createAdminStatsService({ repo }) {
         paidAccounts: r.paidAccounts,
         payments: r.payments,
         renewals: r.payments - r.paidAccounts, // every payment that isn't a member's first
-        revenue: r.revenuePaise / 100,
+        dayPasses: r.dayPasses, // ₹49 passes: never in paidAccounts/payments/renewals
+        dayPassRevenue: r.dayPassPaise / 100,
+        btFees: r.btFees, // ₹25 border-tax fees (border_tax_fees, not payments)
+        btFeeRevenue: r.btFeePaise / 100,
+        revenue: (r.revenuePaise + r.btFeePaise) / 100, // all cash in: memberships + day passes + fees
       }));
       const sum = (k) => days.reduce((t, d) => t + d[k], 0);
       const totals = {
         signups: sum('signups'), paidAccounts: sum('paidAccounts'),
-        payments: sum('payments'), renewals: sum('renewals'), revenue: sum('revenue'), activeMembers,
+        payments: sum('payments'), renewals: sum('renewals'),
+        dayPasses: sum('dayPasses'), dayPassRevenue: sum('dayPassRevenue'), btFees: sum('btFees'), btFeeRevenue: sum('btFeeRevenue'), revenue: sum('revenue'), activeMembers,
       };
       return { since: ADMIN_STATISTICS.LAUNCH_DATE, totals, days };
     },

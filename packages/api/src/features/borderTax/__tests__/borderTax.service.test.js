@@ -64,10 +64,10 @@ test('create: a monthly filing stores its mode; the portal sets the end date lat
   assert.strictEqual(row.taxUpto.getTime(), row.taxFrom.getTime()); // placeholder until the quote
 });
 
-test('create: members only — no / lapsed subscription is SUBSCRIPTION_EXPIRED, nothing queued', async () => {
+test('create: no access and no fee credit → 402 meta.feeRequired, nothing queued', async () => {
   for (const sub of [null, { status: 'active', expiresAt: new Date(Date.now() - 1000) }, { status: 'cancelled', expiresAt: MEMBER.expiresAt }]) {
     const repo = fakeRepo({}, { sub });
-    await assert.rejects(createBorderTaxService({ repo, logger }).create('u1', input()), (e) => e.code === 'SUBSCRIPTION_EXPIRED');
+    await assert.rejects(createBorderTaxService({ repo, logger }).create('u1', input()), (e) => e.statusCode === 402 && e.meta.feeRequired === 2500);
     assert.strictEqual(repo.queue.length, 0);
   }
 });
@@ -243,9 +243,20 @@ test('requestUnlock: only for a vehicle_pending failure of the caller; queued no
   assert.strictEqual(repo.due.b1, 'untouched');
 });
 
-test('requestUnlock: members only', async () => {
+test('create: a fee credit pays for the filing; credit lost to a parallel filing → cancelled + 402', async () => {
+  const used = [];
+  const fees = (ok) => ({ async takeCredit() { return { feeId: 'f1', from: null }; }, async useCredit(c, id) { used.push([c.feeId, id]); return ok; } });
+  const repo = fakeRepo({}, { sub: null });
+  const row = await createBorderTaxService({ repo, logger, fees: fees(true) }).create('u1', input());
+  assert.deepStrictEqual([used, repo.queue], [[['f1', row.id]], [row.id]]);
+  const lost = fakeRepo({}, { sub: null });
+  await assert.rejects(createBorderTaxService({ repo: lost, logger, fees: fees(false) }).create('u1', input()), { statusCode: 402 });
+  assert.deepStrictEqual([lost.queue, Object.values(lost.rows)[0].status], [[], 'cancelled']);
+});
+
+test('requestUnlock: open to the filing owner without a membership (fee users too)', async () => {
   const repo = fakeRepo({ b1: { id: 'b1', userId: 'u1', status: 'failed', failureCode: 'vehicle_pending' } }, { sub: null });
-  await assert.rejects(createBorderTaxService({ repo, logger }).requestUnlock('u1', 'b1'), { code: 'SUBSCRIPTION_EXPIRED' });
+  assert.strictEqual((await createBorderTaxService({ repo, logger }).requestUnlock('u1', 'b1')).status, 'queued');
 });
 
 test('scheduleUnlock default = 31 min out (portal frees the attempt after 30) → waiting', async () => {

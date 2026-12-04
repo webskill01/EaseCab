@@ -1,7 +1,7 @@
 'use strict';
 
 const { RIDE_STATUS, POSTED_RIDE_STATUS } = require('@easecab/shared');
-const { getCachedSub, setCachedSub } = require('../../lib/subscriptionCache');
+const { getCachedSub, setCachedSub, SUB_SNAPSHOT_SELECT } = require('../../lib/subscriptionCache');
 const { PUBLIC_RIDE_SELECT } = require('../rides/rides.repository');
 const { POSTED_PUBLIC_SELECT } = require('../posted-rides/postedRides.repository');
 
@@ -58,7 +58,7 @@ function createGroupModeRepository({ prisma, redis }) {
     async findSubscription(userId) {
       const cached = await getCachedSub(redis, userId);
       if (cached) return cached;
-      const sub = await prisma.subscription.findUnique({ where: { userId }, select: { status: true, expiresAt: true } });
+      const sub = await prisma.subscription.findUnique({ where: { userId }, select: SUB_SNAPSHOT_SELECT });
       await setCachedSub(redis, userId, sub);
       return sub;
     },

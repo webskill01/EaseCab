@@ -9,7 +9,7 @@ import { useRidesFeed, FEED_SUB } from '../hooks/useRidesFeed'
 import { useCityFilter } from '../hooks/useCityFilter'
 import { getMembership } from '@/features/subscription/services/subscriptionApi'
 import { countVerifiedRides } from '../services/ridesApi'
-import { membershipView } from '@/features/subscription/lib/membership'
+import { membershipView, hasAppAccess, MEMBERSHIP_STATE } from '@/features/subscription/lib/membership'
 import { SubTabs } from './SubTabs'
 import { CityFilter } from './CityFilter'
 import { FeedBanner } from './FeedBanner'
@@ -17,7 +17,7 @@ import { LatePaidPopup } from '@/features/seva/components/LatePaidPopup'
 import { NotificationsButton } from './NotificationsButton'
 import { SevaStrip } from '@/features/seva/components/SevaStrip'
 import { PromoSheet } from './PromoSheet'
-import { activePromo, shouldPopup, readPromoState, markPromo, istDay } from '../lib/promos'
+import { PROMOS, activePromo, shouldPopup, readPromoState, markPromo, istDay } from '../lib/promos'
 import { RideCard } from './RideCard'
 import { RideCardSkeleton, CatchingUp, EmptyFeed } from './FeedStates'
 import { NewRidesPill } from './NewRidesPill'
@@ -139,12 +139,15 @@ function ClassicFeed() {
   // Picked after mount (Date + localStorage) so server and client markup match.
   const [promo, setPromo] = useState(null)
   const [promoPopup, setPromoPopup] = useState(false)
+  // Waits for membership: non-member promos (₹49 day pass) must never pop for members.
+  const access = membershipQuery.data ? hasAppAccess(membershipQuery.data) : null
   useEffect(() => {
+    if (access === null) return
     const now = new Date()
-    const p = activePromo(now)
+    const p = activePromo(now, PROMOS.filter((x) => !x.nonMember || !access))
     setPromo(p)
     if (shouldPopup(p, readPromoState(), now)) { markPromo('shownDay', p.id, istDay(now)); setPromoPopup(true) }
-  }, [])
+  }, [access])
   const openPromo = () => { markPromo('opened', promo.id, true); setPromoPopup(false); router.push(promo.href) }
 
   // Location buttons row (SCREENS §2) + Seva strip + Rides tabs + membership banner.
@@ -210,7 +213,7 @@ function ClassicFeed() {
       {contactRideVM && (
         <ContactSheet
           ride={contactRideVM}
-          membershipState={membership.state}
+          membershipState={hasAppAccess(membershipQuery.data) ? MEMBERSHIP_STATE.ACTIVE : membership.state}
           membershipLoading={membershipQuery.isPending}
           onClose={() => setContactRideVM(null)}
           onUpgrade={() => { setContactRideVM(null); goMembership() }}

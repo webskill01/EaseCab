@@ -249,3 +249,18 @@ test('removeRide: moderators hide the ride; everyone else gets NOT_FOUND', async
   assert.deepStrictEqual(hidden, ['r1']); // non-moderator never reaches the write
   await assert.rejects(() => createRidesService({ repo: repo('+916283380110', 0) }).removeRide({ userId: 'u1', rideId: 'gone' }), (e) => e.code === 'NOT_FOUND');
 });
+
+test('contactRide: a ₹49 day pass opens the gate until it runs out', async () => {
+  const repoWith = (dayPassUntil) => ({
+    findRideContactTarget: async (id) => ({ id, phoneNumber: '+919876543210' }),
+    findSubscriptionByUserId: async () => ({ status: 'expired', expiresAt: null, dayPassUntil }),
+    incrementContactCount: async () => 1,
+    recordContact: async () => {},
+  });
+  const live = await createRidesService({ repo: repoWith(new Date(Date.now() + 60_000)) }).contactRide({ userId: 'u1', rideId: 'r1' });
+  assert.ok(live);
+  await assert.rejects(
+    createRidesService({ repo: repoWith(new Date(Date.now() - 1)) }).contactRide({ userId: 'u1', rideId: 'r1' }),
+    (e) => e.code === ERROR_CODES.SUBSCRIPTION_EXPIRED,
+  );
+});

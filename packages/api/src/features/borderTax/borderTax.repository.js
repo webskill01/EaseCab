@@ -2,7 +2,7 @@
 
 const { redisKey, BORDER_TAX, BORDER_TAX_KEYS: K, BORDER_TAX_FINAL_STATUSES, BORDER_TAX_STATUS: S } = require('@easecab/shared');
 const { fixedWindowIncr } = require('../../lib/rateLimit');
-const { getCachedSub, setCachedSub } = require('../../lib/subscriptionCache');
+const { getCachedSub, setCachedSub, SUB_SNAPSHOT_SELECT } = require('../../lib/subscriptionCache');
 
 /** Columns the driver's app renders. */
 const PUBLIC_SELECT = Object.freeze({
@@ -57,7 +57,7 @@ function createBorderTaxRepository({ prisma, redis }) {
     async findSubscriptionByUserId(userId) {
       const cached = await getCachedSub(redis, userId);
       if (cached) return cached;
-      const sub = await prisma.subscription.findUnique({ where: { userId }, select: { status: true, expiresAt: true } });
+      const sub = await prisma.subscription.findUnique({ where: { userId }, select: SUB_SNAPSHOT_SELECT });
       await setCachedSub(redis, userId, sub);
       return sub;
     },

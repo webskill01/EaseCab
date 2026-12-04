@@ -1,6 +1,6 @@
 'use client'
 import { useMembership } from '@/features/subscription/hooks/useMembership'
-import { membershipView, MEMBERSHIP_STATE } from '@/features/subscription/lib/membership'
+import { hasAppAccess } from '@/features/subscription/lib/membership'
 
-/** True for an active member; loading counts as not-member (same rule as useSevaActions). */
-export const useIsMember = () => membershipView(useMembership().data).state === MEMBERSHIP_STATE.ACTIVE
+/** True for a member or a live day pass; loading counts as no access (same rule as useSevaActions). */
+export const useIsMember = () => hasAppAccess(useMembership().data)

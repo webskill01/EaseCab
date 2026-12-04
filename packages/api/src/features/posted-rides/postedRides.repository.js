@@ -2,7 +2,7 @@
 
 const { POSTED_RIDE_STATUS, POSTED_RIDES_NEW_CHANNEL, redisKey } = require('@easecab/shared');
 const { fixedWindowIncr } = require('../../lib/rateLimit');
-const { getCachedSub, setCachedSub } = require('../../lib/subscriptionCache');
+const { getCachedSub, setCachedSub, SUB_SNAPSHOT_SELECT } = require('../../lib/subscriptionCache');
 
 /** Columns of a posted ride that may reach a client — never `phone` (§3.10). */
 const POSTED_PUBLIC_SELECT = Object.freeze({
@@ -186,7 +186,7 @@ function createPostedRidesRepository({ prisma, redis }) {
       if (cached) return cached;
       const sub = await prisma.subscription.findUnique({
         where: { userId },
-        select: { status: true, expiresAt: true },
+        select: SUB_SNAPSHOT_SELECT,
       });
       await setCachedSub(redis, userId, sub);
       return sub;

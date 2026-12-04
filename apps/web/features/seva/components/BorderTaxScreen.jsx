@@ -4,15 +4,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { ChevronLeft } from '@/components/ui/icons'
-import { useMembership } from '@/features/subscription/hooks/useMembership'
-import { membershipView, MEMBERSHIP_STATE } from '@/features/subscription/lib/membership'
-import { useFilings, useBorderTaxActions } from '../hooks/useBorderTax'
+import { useFilings, useBorderTaxActions, useFee, payFee } from '../hooks/useBorderTax'
 import { emptyForm, formFrom, toCreateBody, createErrorKey, resumable, reopenAfterBack } from '../lib/borderTax'
 import { BorderTaxForm } from './BorderTaxForm'
 import { FilingHistory } from './FilingHistory'
 import { FilingSheet } from './FilingSheet'
 import { ConfirmValiditySheet } from './ConfirmValiditySheet'
-import { SevaGateSheet } from './SevaGateSheet'
 
 /** Border Tax tab: form + history; a filing opens full-screen preparing → Payment Details → result. */
 export function BorderTaxScreen() {
@@ -20,12 +17,12 @@ export function BorderTaxScreen() {
   const router = useRouter()
   const filings = useFilings()
   const { create } = useBorderTaxActions()
-  const membership = useMembership()
+  const fee = useFee()
   const [form, setForm] = useState(() => emptyForm())
   const [picked, setOpenId] = useState(undefined) // undefined = driver hasn't chosen yet
   const [dismissed, setDismissed] = useState(null) // {id, status} the driver closed a running filing at
   const [seed, setSeed] = useState(null)
-  const [gate, setGate] = useState(false)
+  const [paying, setPaying] = useState(false) // ₹25 fee checkout open
   const [confirm, setConfirm] = useState(false) // validity check before the filing starts
   const [error, setError] = useState(null)
   const [busyUntil, setBusyUntil] = useState(null) // govt portal busy: when to try again
@@ -53,15 +50,23 @@ export function BorderTaxScreen() {
   }, [filings.data])
 
   const retry = (f) => { setOpenId(null); setError(null); setForm(formFrom(f)); scroller.current?.scrollTo({ top: 0, behavior: 'smooth' }) }
-  const notMember = membership.data && membershipView(membership.data).state !== MEMBERSHIP_STATE.ACTIVE
-  const submit = () => (notMember ? setGate(true) : setConfirm(true))
-  const start = () => {
+  const submit = () => setConfirm(true)
+  // non-members pay the ₹25 fee first; a failed/cancelled filing hands it back as a credit (quote 0)
+  const start = async () => {
     setConfirm(false)
     setError(null)
+    if (fee.data?.feePaise) {
+      setPaying(true)
+      const paid = await payFee().catch(() => 'failed')
+      setPaying(false)
+      fee.refetch()
+      if (paid === 'closed') return
+      if (paid !== 'paid') return setError(paid === 'pending' ? 'feePending' : 'feeFailed')
+    }
     return create.mutate(toCreateBody(form), {
       onSuccess: (f) => { setSeed(f); setOpenId(f.id) },
       onError: (e) => {
-        if (e.code === 'SUBSCRIPTION_EXPIRED') return setGate(true)
+        if (e.status === 402) { fee.refetch(); return setError('feeRequired') }
         setBusyUntil(e.meta?.retryAfter ? new Date(Date.now() + e.meta.retryAfter * 1000) : e.meta?.lockedUntil ? new Date(e.meta.lockedUntil) : null)
         return setError(createErrorKey(e))
       },
@@ -78,13 +83,12 @@ export function BorderTaxScreen() {
         <h1 className="min-w-0 truncate text-[19px] font-extrabold tracking-tight text-ec-ink">{t('bt.title')}</h1>
       </div>
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-1">
-        <BorderTaxForm form={form} onChange={(p) => setForm((f) => ({ ...f, ...p }))} onSubmit={submit} submitting={create.isPending} error={error} busyUntil={busyUntil} />
+        <BorderTaxForm form={form} onChange={(p) => setForm((f) => ({ ...f, ...p }))} onSubmit={submit} submitting={create.isPending || paying} fee={fee.data} error={error} busyUntil={busyUntil} />
         <FilingHistory filings={filings.data ?? []} isLoading={filings.isLoading} onOpen={setOpenId}
           hasMore={filings.hasNextPage} loadingMore={filings.isFetchingNextPage} onMore={() => filings.fetchNextPage()} />
       </div>
       {openId && <FilingSheet id={openId} seed={seed} onClose={close} onRetry={retry} />}
       {confirm && <ConfirmValiditySheet form={form} onChange={() => { setConfirm(false); scroller.current?.scrollTo({ top: 0, behavior: 'smooth' }) }} onContinue={start} />}
-      {gate && <SevaGateSheet onClose={() => setGate(false)} />}
     </div>
   )
 }

@@ -40,6 +40,7 @@ function Tile({ label, badge, danger, Icon, onClick }) {
 
 export function SevaScreen() {
   const t = useTranslations('seva')
+  const tm = useTranslations('membership')
   const seva = useSevaActions()
   const due = useDueCount()
   return (
@@ -59,6 +60,7 @@ export function SevaScreen() {
       ))}
       {seva.sheet === 'wa' && <WaGroupSheet onClose={seva.close} />}
       {seva.sheet === 'gate' && <SevaGateSheet onClose={seva.close} />}
+      {seva.sheet === 'waGate' && <SevaGateSheet noPass title={tm('dayPass.waOnlyTitle')} body={tm('dayPass.waOnlyBody')} onClose={seva.close} />}
     </div>
   )
 }

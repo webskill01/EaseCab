@@ -2,7 +2,7 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { isSubscriptionActive, computeRenewal } = require('../subscriptionWindow');
+const { isSubscriptionActive, computeRenewal, hasAppAccess } = require('../subscriptionWindow');
 
 const DAY = 86_400_000;
 const now = new Date('2026-06-02T00:00:00Z');
@@ -63,4 +63,15 @@ test('computeRenewal stacks a custom-length window on remaining time', () => {
   const sub = { status: 'active', expiresAt: new Date('2026-11-11T00:00:00Z'), paidStartedAt: now };
   const { newExpiresAt } = computeRenewal(sub, now, 365);
   assert.strictEqual(newExpiresAt.toISOString(), '2027-11-11T00:00:00.000Z');
+});
+
+test('hasAppAccess: member or unexpired day pass; a pass never makes a member', () => {
+  const later = new Date(now.getTime() + DAY);
+  const earlier = new Date(now.getTime() - 1);
+  assert.strictEqual(hasAppAccess(null, now), false);
+  assert.strictEqual(hasAppAccess({ status: 'active', expiresAt: later }, now), true);
+  assert.strictEqual(hasAppAccess({ status: 'expired', expiresAt: null, dayPassUntil: later }, now), true);
+  assert.strictEqual(hasAppAccess({ status: 'expired', expiresAt: null, dayPassUntil: earlier }, now), false);
+  assert.strictEqual(hasAppAccess({ status: 'expired', expiresAt: null, dayPassUntil: null }, now), false);
+  assert.strictEqual(isSubscriptionActive({ status: 'expired', expiresAt: null, dayPassUntil: later }, now), false);
 });

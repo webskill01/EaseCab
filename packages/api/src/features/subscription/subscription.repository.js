@@ -6,7 +6,7 @@ const { redisKey, CASHFREE, PAYMENT_STATUS, SUBSCRIPTION_STATUS } = require('@ea
 const PAYMENT_HISTORY_SELECT = Object.freeze({
   id: true, amount: true, status: true, razorpayPaymentId: true, updatedAt: true,
 });
-const { getCachedSub, setCachedSub, delCachedSub } = require('../../lib/subscriptionCache');
+const { getCachedSub, setCachedSub, delCachedSub, SUB_SNAPSHOT_SELECT } = require('../../lib/subscriptionCache');
 const { fixedWindowIncr } = require('../../lib/rateLimit');
 
 /**
@@ -92,7 +92,7 @@ function createSubscriptionRepository({ prisma, redis }) {
     async findSubscriptionForCredit(userId) {
       return prisma.subscription.findUnique({
         where: { userId },
-        select: { status: true, expiresAt: true, paidStartedAt: true },
+        select: { status: true, expiresAt: true, paidStartedAt: true, dayPassUntil: true },
       });
     },
 
@@ -101,9 +101,13 @@ function createSubscriptionRepository({ prisma, redis }) {
      * if the webhook beat /checkout), and extend the subscription. The UNIQUE on
      * razorpay_payment_id makes a duplicate credit throw P2002 inside the tx → the
      * whole tx (incl. the subscription extension) rolls back → {duplicate:true}.
+     * A day pass passes `dayPassUntil` only and leaves membership columns untouched.
      * @returns {Promise<{ duplicate: boolean }>}
      */
-    async recordCaptureAndExtend({ userId, razorpayOrderId, razorpayPaymentId, amount, newExpiresAt, paidStartedAt }) {
+    async recordCaptureAndExtend({ userId, razorpayOrderId, razorpayPaymentId, amount, newExpiresAt, paidStartedAt, dayPassUntil }) {
+      const subData = dayPassUntil
+        ? { dayPassUntil }
+        : { status: SUBSCRIPTION_STATUS.ACTIVE, expiresAt: newExpiresAt, paidStartedAt };
       try {
         await prisma.$transaction(async (tx) => {
           const updated = await tx.payment.updateMany({
@@ -119,7 +123,7 @@ function createSubscriptionRepository({ prisma, redis }) {
           }
           await tx.subscription.update({
             where: { userId },
-            data: { status: SUBSCRIPTION_STATUS.ACTIVE, expiresAt: newExpiresAt, paidStartedAt },
+            data: subData,
           });
         });
         return { duplicate: false };
@@ -135,7 +139,7 @@ function createSubscriptionRepository({ prisma, redis }) {
       if (cached) return cached;
       const sub = await prisma.subscription.findUnique({
         where: { userId },
-        select: { status: true, expiresAt: true },
+        select: SUB_SNAPSHOT_SELECT,
       });
       await setCachedSub(redis, userId, sub);
       return sub;

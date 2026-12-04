@@ -17,6 +17,9 @@ export const PLANS = Object.freeze([
 export const DEFAULT_PLAN_ID = 'm1'
 export const RENEW_PLAN_ID = 'm6'
 
+/** ₹49 / 24 h day pass (shared DAY_PASS). Not in PLANS: it is no membership plan. */
+export const DAY_PASS_ID = 'd1'
+
 /**
  * Savings vs paying monthly: MRP = months × ₹149.
  * @param {{ months: number, price: number }} plan

@@ -8,6 +8,13 @@
       "cta": "Dekhein",
       "popTitle": "Naya: app se border tax bharein",
       "popSub": "Haryana, Himachal aur UP ka border tax: form bharein, UPI se pay karein, receipt app mein paayein. Members ke liye koi extra charge nahi."
+    },
+    "dayPass": {
+      "title": "Naya: ₹49 day pass",
+      "sub": "24 ghante sab unlocked",
+      "cta": "₹49 pass dekho",
+      "popTitle": "Sirf aaj ki duty? ₹49 mein ho jayega",
+      "popSub": "Bina membership 24 ghante drivers ko call & WhatsApp karo, duty post karo. Border tax filing bhi FREE — koi commission nahi."
     }
   },
   "tabs": {
@@ -65,13 +72,15 @@
   },
   "banner": {
     "expiredTitle": "Membership khatam",
-    "expiredSub": "Driver se baat karne ke liye renew karein.",
+    "expiredSub": "Renew karein, ya ₹49 day pass se aaj hi contact karein.",
     "renew": "Renew",
-    "joinTitle": "Member baniye",
-    "joinSub": "₹149/month mein drivers ko call & WhatsApp karein.",
+    "joinTitle": "₹49 mein aaj ki duty unlock",
+    "joinSub": "24 ghante call & WhatsApp — ya ₹149/month member baniye.",
     "join": "Join karein",
     "endingTitle": "{days, plural, one {Membership: # din baaki} other {Membership: # din baaki}}",
-    "endingSub": "Abhi renew karein, bache din jud jayenge."
+    "endingSub": "Abhi renew karein, bache din jud jayenge.",
+    "passTitle": "Day pass: {time} tak",
+    "passSub": "₹149/month = 3 pass ke daam mein pura mahina + WhatsApp group."
   },
   "pill": {
     "newRides": "nayi rides"
@@ -87,11 +96,11 @@
     "emptyShowAll": "Saare shehar dekho"
   },
   "gate": {
-    "contactTitle": "Contact ke liye subscribe karein",
-    "contactSub": "₹149/month mein unlimited contact.",
+    "contactTitle": "Is duty ka number lo",
+    "contactSub": "₹49 mein 24 ghante unlimited contact — ya ₹149/month membership.",
     "renewTitle": "Contact ke liye renew karein",
-    "renewSub": "Membership khatam ho gayi. Drivers ko call karne ke liye renew karein.",
-    "subscribe": "Subscribe",
+    "renewSub": "Membership khatam ho gayi. ₹49 day pass se aaj contact karein, ya renew karein.",
+    "subscribe": "₹149/month membership",
     "renew": "Abhi renew karein",
     "notNow": "Abhi nahi",
     "perMonth": "/month",

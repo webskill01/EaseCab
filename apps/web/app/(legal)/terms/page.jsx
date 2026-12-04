@@ -9,7 +9,7 @@ export default function TermsAndConditions() {
     <article className="prose prose-gray max-w-none">
       <h1>Terms &amp; Conditions</h1>
       <p className="text-sm text-gray-500">
-        Effective Date: May 30, 2026 &nbsp;·&nbsp; Last Updated: November 17, 2026
+        Effective Date: May 30, 2026 &nbsp;·&nbsp; Last Updated: December 4, 2026
       </p>
 
       <h2>1. Acceptance of Terms</h2>
@@ -67,7 +67,7 @@ export default function TermsAndConditions() {
         To post your own ride leads, you must first complete your EaseCab profile — a profile photo,
         your name, a short description, your base city, your vehicle type, and the languages you
         speak. A complete profile is <strong>not</strong> required to view contact details on ride
-        leads — viewing contacts requires only an active paid membership.
+        leads — viewing contacts requires only an active paid membership or Day Pass.
       </p>
       <p>
         <strong>EaseCab does not verify the identity of any driver or vendor.</strong> We do not
@@ -96,10 +96,22 @@ export default function TermsAndConditions() {
         one-time payment; nothing renews automatically.
       </p>
 
+      <h3>5.2A Day Pass</h3>
+      <p>
+        If you do not have an active membership, you can buy a <strong>Day Pass for ₹49</strong>. It
+        unlocks, for <strong>24 hours</strong> from the moment payment succeeds, the same in-app
+        features as a membership (including contact numbers and Border Tax Filing), except our
+        WhatsApp groups, which remain for members only. It is a one-time payment and nothing renews
+        automatically. Buying another Day Pass while one is running adds 24 hours to its end. A Day
+        Pass is not a membership: its hours are not added to any membership you buy later, and it
+        does not count towards referral rewards.
+      </p>
+
       <h3>5.3 Renewal and Stacking</h3>
       <p>
         If you renew before your current subscription expires, the remaining days are added to your
-        new plan period. Early renewal stacks — it does not reset your expiry date.
+        new plan period. Early renewal stacks — it does not reset your expiry date. Day Passes stack
+        the same way with each other (section 5.2A).
       </p>
 
       <h3>5.4 Billing</h3>
@@ -111,7 +123,7 @@ export default function TermsAndConditions() {
 
       <h3>5.5 No Refunds</h3>
       <p>
-        Subscription fees are non-refundable except as required by applicable Indian law. If you
+        Subscription and Day Pass fees are non-refundable except as required by applicable Indian law. If you
         cancel mid-period, your access continues until the end of the paid period. No credit or
         proration is issued for unused days.
       </p>
@@ -128,7 +140,7 @@ export default function TermsAndConditions() {
         <li>A real-time feed of taxi ride leads sourced from WhatsApp groups</li>
         <li>Automated deduplication to reduce repeated leads</li>
         <li>City-based filtering and targeted push notifications for new leads</li>
-        <li>In-app contact (phone number reveal) for subscribed members</li>
+        <li>In-app contact (phone number reveal) for subscribed members and Day Pass holders</li>
         <li>Ability to post your own rides (24-hour visibility)</li>
       </ul>
 
@@ -145,7 +157,13 @@ export default function TermsAndConditions() {
         </li>
         <li>
           You pay the tax yourself, from your own UPI app, directly to the state treasury. EaseCab
-          does not collect, hold or receive the tax amount and charges no fee on it.
+          does not collect, hold or receive the tax amount and takes no commission on it.
+        </li>
+        <li>
+          Filing is free for members and Day Pass holders. Everyone else pays a{' '}
+          <strong>service fee of ₹25 per filing</strong> to EaseCab, before the filing starts. This
+          fee is for filling the form only; it is separate from the tax. If the filing fails, expires
+          or is cancelled, the fee carries over to your next filing at no charge.
         </li>
         <li>
           The receipt is issued by the government portal. Its records are final. EaseCab keeps a
@@ -196,7 +214,7 @@ export default function TermsAndConditions() {
       </p>
       <ul>
         <li>
-          <strong>Viewing a contact number:</strong> requires an active paid membership
+          <strong>Viewing a contact number:</strong> requires an active paid membership or Day Pass
         </li>
         <li>
           <strong>Posting a ride:</strong> requires a complete profile

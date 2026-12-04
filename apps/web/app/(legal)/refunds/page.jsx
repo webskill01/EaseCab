@@ -11,15 +11,16 @@ export default function Refunds() {
   return (
     <article className="prose prose-gray max-w-none">
       <h1>Refund &amp; Cancellation Policy</h1>
-      <p className="text-sm text-gray-500">Last Updated: November 1, 2026</p>
+      <p className="text-sm text-gray-500">Last Updated: December 4, 2026</p>
 
       <p>
-        EaseCab sells a single digital service: a prepaid subscription that unlocks contact
+        EaseCab sells one digital service: prepaid access that unlocks contact
         details on ride leads, offered as 1 month (30 days) for <strong>&#8377;149</strong>, 3
         months (90 days) for <strong>&#8377;399</strong>, 6 months (180 days) for{' '}
-        <strong>&#8377;749</strong>, or 12 months (365 days) for <strong>&#8377;1,199</strong>. Browsing the feed
-        and posting rides are free and require no payment. This policy explains when that
-        subscription fee is and is not refunded.
+        <strong>&#8377;749</strong>, or 12 months (365 days) for <strong>&#8377;1,199</strong>. Users without
+        an active subscription can instead buy a <strong>Day Pass</strong>: 24 hours of access for{' '}
+        <strong>&#8377;49</strong>. Browsing the feed and posting rides are free and require no payment. This
+        policy explains when these fees are and are not refunded.
       </p>
 
       <h2>Cancellation</h2>
@@ -36,7 +37,7 @@ export default function Refunds() {
 
       <h2>Refunds on the subscription fee</h2>
       <p>
-        Subscription fees are <strong>non-refundable</strong>, except where a refund is required
+        Subscription, Day Pass and the ₹25 Border Tax service fee are <strong>non-refundable</strong>, except where a refund is required
         under applicable Indian law. Because access is granted in full the moment payment succeeds,
         we do not refund or pro-rate unused days if you stop using the service, delete your
         account, or are suspended for breaching our <a href="/terms">Terms &amp; Conditions</a>,
@@ -44,7 +45,12 @@ export default function Refunds() {
       </p>
       <p>
         If you pay again before your current period ends, the new plan days are added to your
-        remaining days. No time is lost and nothing is reset.
+        remaining days. No time is lost and nothing is reset. The same applies to a second Day Pass
+        bought while one is running: its 24 hours start when the first one ends.
+      </p>
+      <p>
+        If a Border Tax filing you paid the ₹25 service fee for fails, expires or is cancelled, the
+        fee is not lost: your next filing is free. It is not paid back to your bank account.
       </p>
 
       <h2>When we do refund</h2>
@@ -55,7 +61,7 @@ export default function Refunds() {
           period.
         </li>
         <li>
-          <strong>Failed transaction</strong> — money left your account but the subscription was
+          <strong>Failed transaction</strong> — money left your account but the subscription or Day Pass was
           not activated.
         </li>
         <li>

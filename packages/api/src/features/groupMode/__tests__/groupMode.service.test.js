@@ -88,3 +88,9 @@ test('saveSettings: pins kept only for surviving groups; omitted pins keep the s
   await svc.saveSettings('u1', { enabled: true, cityIds: ['c-del'] }); // older client: no `pinned`
   assert.deepEqual(r.saved.pinned, ['c-del', 'all']);
 });
+
+test('saveSettings: a live day pass is enough to turn group mode on', async () => {
+  const sub = { status: 'expired', expiresAt: null, dayPassUntil: new Date(Date.now() + 60_000) };
+  const on = await createGroupModeService({ repo: repo({ sub }) }).saveSettings('u1', { enabled: true, cityIds: [] });
+  assert.equal(on.enabled, true);
+});

@@ -23,7 +23,8 @@ test('miss returns null; set then get round-trips and revives Date fields', asyn
   assert.strictEqual(hit.status, 'active');
   assert.ok(hit.expiresAt instanceof Date);
   assert.strictEqual(hit.expiresAt.getTime(), exp.getTime());
-  assert.deepStrictEqual(Object.keys(hit).sort(), ['expiresAt', 'status']);
+  assert.deepStrictEqual(Object.keys(hit).sort(), ['dayPassUntil', 'expiresAt', 'status']);
+  assert.strictEqual(hit.dayPassUntil, null);
 });
 
 test('del removes the key', async () => {

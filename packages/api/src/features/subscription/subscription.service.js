@@ -5,11 +5,14 @@ const {
   ERROR_CODES,
   CASHFREE,
   PLAN_ID,
+  DAY_PASS,
   CHECKOUT_RATE_LIMIT,
   VERIFY_RATE_LIMIT,
   WEBHOOK_RATE_LIMIT,
+  BORDER_TAX,
   PAYMENT_RECONCILE,
   isSubscriptionActive,
+  hasAppAccess,
   computeRenewal,
   planById,
   periodDaysForAmount,
@@ -17,6 +20,21 @@ const {
 const crypto = require('node:crypto');
 const { verifyWebhookSignature } = require('../../lib/cashfreeSignature');
 const { encodeCursor, decodeCursor } = require('../../lib/cursor');
+
+const HOUR_MS = 3_600_000;
+
+/** ₹49 pass end: stacks on a still-running pass, else starts now. */
+function nextDayPassUntil(sub, now) {
+  const base = sub && sub.dayPassUntil && sub.dayPassUntil > now ? sub.dayPassUntil.getTime() : now.getTime();
+  return new Date(base + DAY_PASS.HOURS * HOUR_MS);
+}
+
+/** Price for a checkout plan id (monthly plans + the day pass), or null if unknown. */
+function priceFor(planId) {
+  if (planId === DAY_PASS.ID) return DAY_PASS.PRICE_PAISE;
+  const plan = planById(planId);
+  return plan ? plan.pricePaise : null;
+}
 
 /** Client-safe payment-history row. `paidAt` = capture time (updatedAt). */
 function toPublicPayment(p) {
@@ -36,8 +54,9 @@ function toPublicPayment(p) {
  * @param {ReturnType<import('../../lib/cashfree').createCashfreeClient>} deps.cashfree
  * @param {{ cashfree: { secretKey: string, env: 'sandbox'|'production', stub?: boolean } }} deps.config
  * @param {(userId: string) => Promise<void>} [deps.onPaid] - after a fresh credit (referral rewards); must not throw
+ * @param {(orderId: string) => Promise<object>} [deps.settleFee] - border-tax fee orders (btf_) share this webhook
  */
-function createSubscriptionService({ repo, cashfree, config, onPaid = async () => {} }) {
+function createSubscriptionService({ repo, cashfree, config, onPaid = async () => {}, settleFee = null }) {
   const { secretKey, stub, env } = config.cashfree;
 
   /** Shared idempotent credit path for an already-verified payment on a known order. */
@@ -46,20 +65,18 @@ function createSubscriptionService({ repo, cashfree, config, onPaid = async () =
     if (!acquired) return { credited: false, reason: 'duplicate' };
 
     const sub = await repo.findSubscriptionForCredit(order.userId);
-    // The amount identifies the plan (prices are unique), so the window matches what was paid.
-    const { newExpiresAt, paidStartedAt } = computeRenewal(sub, new Date(), periodDaysForAmount(order.amount));
-    const { duplicate } = await repo.recordCaptureAndExtend({
-      userId: order.userId,
-      razorpayOrderId: orderId,
-      razorpayPaymentId: paymentId,
-      amount: order.amount,
-      newExpiresAt,
-      paidStartedAt,
-    });
+    const base = { userId: order.userId, razorpayOrderId: orderId, razorpayPaymentId: paymentId, amount: order.amount };
+    // ₹49 must branch BEFORE periodDaysForAmount, whose fallback would grant it 30 days.
+    const isDayPass = order.amount === DAY_PASS.PRICE_PAISE;
+    const window = isDayPass
+      ? { dayPassUntil: nextDayPassUntil(sub, new Date()) }
+      // The amount identifies the plan (prices are unique), so the window matches what was paid.
+      : computeRenewal(sub, new Date(), periodDaysForAmount(order.amount));
+    const { duplicate } = await repo.recordCaptureAndExtend({ ...base, ...window });
     if (duplicate) return { credited: false, reason: 'duplicate' };
 
     await repo.invalidateSubCache(order.userId);
-    await onPaid(order.userId);
+    if (!isDayPass) await onPaid(order.userId); // a pass never earns a referral reward
     return { credited: true };
   }
 
@@ -88,16 +105,18 @@ function createSubscriptionService({ repo, cashfree, config, onPaid = async () =
      * Idempotent checkout — reuse the user's still-payable order for the same plan, else
      * create one (anti double-charge). The price always comes from the server's plan table.
      * @param {string} userId
-     * @param {string} [planId] - PLAN_ID value (route validates it); defaults to monthly
+     * @param {string} [planId] - PLAN_ID value or DAY_PASS.ID (route validates it); defaults to monthly
      */
     async createCheckout(userId, planId = PLAN_ID.M1) {
       const attempts = await repo.incrCheckoutAttempts(userId, CHECKOUT_RATE_LIMIT.WINDOW_SEC);
       if (attempts > CHECKOUT_RATE_LIMIT.MAX_PER_WINDOW) {
         throw AppError.fromCode(ERROR_CODES.RATE_LIMITED);
       }
-      const plan = planById(planId);
-      if (!plan) throw AppError.fromCode(ERROR_CODES.VALIDATION_ERROR);
-      const amount = plan.pricePaise;
+      const amount = priceFor(planId);
+      if (!amount) throw AppError.fromCode(ERROR_CODES.VALIDATION_ERROR);
+      if (planId === DAY_PASS.ID && isSubscriptionActive(await repo.findSubscriptionForCredit(userId))) {
+        throw new AppError(ERROR_CODES.VALIDATION_ERROR, 'Day pass is only for non-members.', 409);
+      }
       const open = await repo.findOpenOrder(userId);
       if (open) {
         const session = await cashfree.getActiveSession(open.razorpayOrderId);
@@ -160,6 +179,8 @@ function createSubscriptionService({ repo, cashfree, config, onPaid = async () =
       }
       const orderId = body.data && body.data.order && body.data.order.order_id;
       if (typeof orderId !== 'string' || !orderId) return { credited: false, reason: 'malformed' };
+      // ₹25 border-tax fee: its own table and settle (same re-fetch + amount check), never membership
+      if (settleFee && orderId.startsWith(BORDER_TAX.FEE_ORDER_PREFIX)) return { credited: false, ...(await settleFee(orderId)) };
       return settleFromGateway(orderId);
     },
 
@@ -187,7 +208,9 @@ function createSubscriptionService({ repo, cashfree, config, onPaid = async () =
       return {
         status: sub ? sub.status : null,
         expiresAt: sub ? sub.expiresAt : null,
+        dayPassUntil: sub ? sub.dayPassUntil ?? null : null,
         isActive: isSubscriptionActive(sub),
+        hasAccess: hasAppAccess(sub),
       };
     },
 

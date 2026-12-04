@@ -1,7 +1,7 @@
 'use strict';
 
 const { z } = require('zod');
-const { PAYMENTS, PLAN_ID } = require('../constants/subscription');
+const { PAYMENTS, PLAN_ID, DAY_PASS } = require('../constants/subscription');
 
 /**
  * Post-checkout verify body (CLAUDE.md §5). Only the order id — the service re-fetches
@@ -17,7 +17,7 @@ const verifyPaymentSchema = z.object({
  * only the plan id. Missing body/plan = monthly (older clients send no body).
  */
 const checkoutSchema = z.preprocess((body) => body ?? {}, z.object({
-  plan: z.enum(Object.values(PLAN_ID)).default(PLAN_ID.M1),
+  plan: z.enum([...Object.values(PLAN_ID), DAY_PASS.ID]).default(PLAN_ID.M1),
 }));
 
 /** Payment-history query — cursor keyset pagination (GET /subscription/payments, Step 21d). */

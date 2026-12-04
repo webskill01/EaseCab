@@ -5,19 +5,19 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { useRideStream } from '@/features/rides/hooks/useRideStream'
 import { RIDES_STREAM_URL } from '@/features/rides/services/ridesApi'
 import { getMembership } from '@/features/subscription/services/subscriptionApi'
-import { membershipView, MEMBERSHIP_STATE } from '@/features/subscription/lib/membership'
+import { hasAppAccess } from '@/features/subscription/lib/membership'
 import { getGroupSettings, saveGroupSettings, getGroupSummary, listGroupRides, listGroupDuties } from '../services/groupModeApi'
 import { GROUP_KEY, readSeen, mergeThread } from '../lib/groupView'
 
 const POLL_MS = 20000
 const PAGE = 50
 
-/** Toggle + saved groups + whether the user may use Group Mode (active membership). */
+/** Toggle + saved groups + whether the user may use Group Mode (member or day pass). */
 export function useGroupMode() {
   const qc = useQueryClient()
   const settings = useQuery({ queryKey: ['groupMode'], queryFn: getGroupSettings, staleTime: 300000, retry: false })
   const membership = useQuery({ queryKey: ['membership'], queryFn: getMembership, staleTime: 300000 })
-  const paid = membership.data ? membershipView(membership.data).state === MEMBERSHIP_STATE.ACTIVE : false
+  const paid = hasAppAccess(membership.data)
   // Optimistic: the switch flips and removed groups vanish at once; the server reply (names
   // for added cities) lands after, and a failed save snaps back to the server state.
   // A slow earlier save (or an in-flight GET) must not land after a newer tap and flip it back:

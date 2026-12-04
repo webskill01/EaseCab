@@ -35,6 +35,18 @@ function isSubscriptionActive(sub, now = new Date()) {
 }
 
 /**
+ * App access (contacts, border tax, group mode, papers): a member, or anyone with an
+ * unexpired ₹49 day pass. A pass never makes a member: WhatsApp groups, renewals and
+ * stats keep using isSubscriptionActive.
+ * @param {{ status: string, expiresAt?: ?Date, dayPassUntil?: ?Date }|null} sub
+ * @param {Date} [now]
+ * @returns {boolean}
+ */
+function hasAppAccess(sub, now = new Date()) {
+  return isSubscriptionActive(sub, now) || Boolean(sub && sub.dayPassUntil && sub.dayPassUntil > now);
+}
+
+/**
  * Stacking math for a successful payment (spec): the new window (`days` long) attaches
  * to the LATER of now and the user's current paid expiry (if still active) — so remaining
  * time is never wasted. paidStartedAt is set once, on the first-ever payment.
@@ -54,4 +66,4 @@ function computeRenewal(sub, now = new Date(), days = SUBSCRIPTION_PLAN.PERIOD_D
   };
 }
 
-module.exports = { isSubscriptionActive, computeRenewal, planById, periodDaysForAmount };
+module.exports = { isSubscriptionActive, hasAppAccess, computeRenewal, planById, periodDaysForAmount };

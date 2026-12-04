@@ -44,6 +44,7 @@ function Action({ onClick, Icon, label, tone, badge, badgeKey, wide }) {
  */
 export function SevaStrip() {
   const t = useTranslations('seva')
+  const tm = useTranslations('membership')
   const seva = useSevaActions()
   const due = useDueCount()
   return (
@@ -58,6 +59,7 @@ export function SevaStrip() {
       </div>
       {seva.sheet === 'wa' && <WaGroupSheet onClose={seva.close} />}
       {seva.sheet === 'gate' && <SevaGateSheet onClose={seva.close} />}
+      {seva.sheet === 'waGate' && <SevaGateSheet noPass title={tm('dayPass.waOnlyTitle')} body={tm('dayPass.waOnlyBody')} onClose={seva.close} />}
     </div>
   )
 }
