@@ -9,7 +9,7 @@ export default function PrivacyPolicy() {
     <article className="prose prose-gray max-w-none">
       <h1>Privacy Policy</h1>
       <p className="text-sm text-gray-500">
-        Effective Date: May 30, 2026 &nbsp;·&nbsp; Last Updated: November 21, 2026
+        Effective Date: May 30, 2026 &nbsp;·&nbsp; Last Updated: December 4, 2026
       </p>
 
       <h2>1. Introduction</h2>
@@ -49,14 +49,14 @@ export default function PrivacyPolicy() {
           targeted push notifications about new ride leads.
         </li>
         <li>
-          <strong>Fuel &amp; CNG finder:</strong> your precise location, sent to our server only
+          <strong>Fuel &amp; CNG finder:</strong> your approximate location, sent to our server only
           while you search, to find pumps near you or along your route. We do not save these
           searches or track your movement.
         </li>
         <li>
-          <strong>Adding a missing pump:</strong> if you choose to add a pump, your current location
-          is saved as that pump&apos;s location, linked to your account so our team can review it.
-          If you delete your account, this link is removed.
+          <strong>Adding a missing pump:</strong> if you choose to add a pump, the spot you pin on
+          the map is saved as that pump&apos;s location, linked to your account so our team can
+          review it. If you delete your account, this link is removed.
         </li>
       </ul>
 

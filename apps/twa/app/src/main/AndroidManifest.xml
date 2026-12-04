@@ -20,12 +20,16 @@
      application, the package attribute will need to reflect the correct path in order to use
      the abbreviated format. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     package="com.easecab.app">
 
     
         <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
         <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
-        <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+        <!-- No ACCESS_FINE_LOCATION: Play Minimum Scope Location policy (2027-01-27). City alerts and
+             fuel "near me" work on approximate location; a new pump is placed by pin, not GPS. -->
+        <!-- locationdelegation's own manifest declares FINE; strip it at merge time: -->
+        <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove"/>
     <queries>
         <package android:name="com.android.chrome"/>
     </queries>

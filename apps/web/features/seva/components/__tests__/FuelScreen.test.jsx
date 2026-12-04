@@ -12,8 +12,11 @@ vi.mock('../../services/fuelApi', () => api)
 vi.mock('@/features/notifications/services/geoClient', () => geo)
 vi.mock('@/features/rides/services/citiesApi', () => cities)
 vi.mock('../FuelMap', async () => {
-  const { forwardRef } = await import('react')
-  return { FuelMap: forwardRef(({ stations, route }, _ref) => <div data-testid="map">{stations.length} pins{route ? ' + road' : ''}</div>) }
+  const { forwardRef, useImperativeHandle } = await import('react')
+  return { FuelMap: forwardRef(({ stations, route, picking }, ref) => {
+    useImperativeHandle(ref, () => ({ focus: () => {}, center: () => ({ lat: 30.3456, lng: 76.3999 }), locate: async () => {} }))
+    return <div data-testid="map">{stations.length} pins{route ? ' + road' : ''}{picking ? ' + pin' : ''}</div>
+  }) }
 })
 vi.mock('next/navigation', () => ({ useRouter: () => ({ back: vi.fn(), push: vi.fn() }) }))
 
@@ -71,16 +74,29 @@ describe('FuelScreen', () => {
     expect(await screen.findByText('Sandhu CNG')).toBeInTheDocument()
   })
 
-  it('adds a missing pump at the current spot', async () => {
+  it('adds a missing pump where the driver drops the pin, not at the GPS fix', async () => {
     api.addStation.mockResolvedValue({ id: 'n1', status: 'pending' })
     const user = userEvent.setup()
     renderWithIntl(<FuelScreen />)
     await user.click(await screen.findByRole('button', { name: /add a missing pump/i }))
+    expect(screen.getByTestId('map')).toHaveTextContent('+ pin')
+    expect(screen.getByText(/pin sits on the pump/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Pump is here' }))
+    expect(screen.getByTestId('map')).not.toHaveTextContent('+ pin')
     await user.type(screen.getByLabelText('Pump name'), 'Gill Fuels')
     await user.click(screen.getByRole('button', { name: 'Petrol' }))
     await user.click(screen.getByRole('button', { name: 'Add pump' }))
-    expect(api.addStation).toHaveBeenCalledWith({ name: 'Gill Fuels', brand: 'other', fuels: ['cng', 'petrol'], ...POS })
+    expect(api.addStation).toHaveBeenCalledWith({ name: 'Gill Fuels', brand: 'other', fuels: ['cng', 'petrol'], lat: 30.3456, lng: 76.3999 })
     expect(await screen.findByText(/sent for review/)).toBeInTheDocument()
+  })
+
+  it('cancelling the pin goes back to the list without adding', async () => {
+    const user = userEvent.setup()
+    renderWithIntl(<FuelScreen />)
+    await user.click(await screen.findByRole('button', { name: /add a missing pump/i }))
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(screen.getByText('Sandhu CNG')).toBeInTheDocument()
+    expect(api.addStation).not.toHaveBeenCalled()
   })
 
   it('On my route: from my location to a picked city → road on the map + list with km along + navigate via the pump', async () => {

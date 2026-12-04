@@ -328,12 +328,14 @@
     "add": {
       "cta": "Add a missing pump",
       "title": "Add a pump",
-      "sub": "Stand at the pump and add it. Our team checks it before it shows to everyone.",
+      "sub": "Put the pin on the pump. Our team checks it before it shows to everyone.",
       "name": "Pump name",
       "namePh": "e.g. Sandhu Filling Station",
       "brand": "Company",
       "fuels": "Sells",
-      "here": "Your current location will be saved as the pump's location.",
+      "here": "The pump will be saved where you put the pin.",
+      "pinHint": "Move the map so the pin sits on the pump",
+      "pinConfirm": "Pump is here",
       "submit": "Add pump",
       "done": "Pump sent for review. Thank you!",
       "limit": "You can add up to 5 pumps a day."

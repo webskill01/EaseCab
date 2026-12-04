@@ -73,6 +73,21 @@ const RowsSkeleton = () => (
 
 const Note = ({ children }) => <p className="py-6 text-center text-[13.5px] font-medium text-ec-ink60">{children}</p>
 
+/** Add-a-pump step 1: the driver drags the map under the centre pin, then confirms the spot. */
+function PinBar({ onConfirm, onCancel }) {
+  const t = useTranslations('seva.fuel.add')
+  const tc = useTranslations('common')
+  return (
+    <>
+      <p role="status" className="absolute inset-x-4 top-4 z-20 rounded-ec-chip bg-ec-ink px-4 py-3 text-center text-[13.5px] font-bold text-white shadow-ec-float">{t('pinHint')}</p>
+      <div className="absolute inset-x-0 bottom-0 z-20 flex gap-2 bg-white px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 shadow-ec-float">
+        <button type="button" onClick={onCancel} className="h-12 flex-1 rounded-ec-chip border border-ec-line text-[15px] font-bold text-ec-ink active:scale-95">{tc('actions.cancel')}</button>
+        <button type="button" onClick={onConfirm} className="h-12 flex-[2] rounded-ec-chip bg-ec-blue text-[15px] font-bold text-white active:scale-95">{t('pinConfirm')}</button>
+      </div>
+    </>
+  )
+}
+
 /** "Near me" body: location fix, loading, error, empty, or the rows + add-a-pump. */
 function NearBody({ geo, query, rows, onAdd }) {
   const t = useTranslations('seva.fuel')
@@ -126,7 +141,7 @@ export function FuelScreen() {
   const router = useRouter()
   const s = useFuelScreen()
   const mapRef = useRef(null)
-  const [adding, setAdding] = useState(false)
+  const [adding, setAdding] = useState(null) // null | 'pin' (placing the pin) | { lat, lng } (form open)
   const [addError, setAddError] = useState(null)
   const [added, setAdded] = useState(false)
   const [locErr, setLocErr] = useState(false)
@@ -139,8 +154,11 @@ export function FuelScreen() {
     return () => clearTimeout(id)
   }, [locErr])
   const locate = () => mapRef.current?.locate().catch((err) => { console.warn('[fuel] locate failed', err?.message); setLocErr(true) })
+  const startPin = () => { setAddError(null); setAdding('pin'); mapRef.current?.focus(s.geo.pos) }
+  // ponytail: no map (key/script failed) → fall back to the phone's own position, as before pins existed.
+  const confirmPin = () => setAdding(mapRef.current?.center() ?? s.geo.pos)
   const submitAdd = (body) => add.mutate(body, {
-    onSuccess: () => { setAdding(false); setAdded(true) },
+    onSuccess: () => { setAdding(null); setAdded(true) },
     onError: (e) => setAddError(e.code === 'RATE_LIMITED' ? 'add.limit' : 'error'),
   })
   const rows = (
@@ -150,7 +168,9 @@ export function FuelScreen() {
 
   return (
     <div className="relative min-h-0 flex-1 overflow-hidden bg-ec-bg">
-      <FuelMap ref={mapRef} me={s.isCity || (s.isRoute && s.r.fromCity) ? null : s.geo.pos} route={route} alts={s.isRoute ? s.r.alts : undefined} onPickRoute={s.r.setPick} stations={s.stations} fuel={s.fuel} selectedId={s.selected?.id} onSelect={s.open} pad={MAP_PAD} />
+      <FuelMap ref={mapRef} me={s.isCity || (s.isRoute && s.r.fromCity) ? null : s.geo.pos} route={route} alts={s.isRoute ? s.r.alts : undefined} onPickRoute={s.r.setPick} stations={s.stations} fuel={s.fuel} selectedId={s.selected?.id} onSelect={s.open} pad={MAP_PAD} picking={adding === 'pin'} />
+      {adding === 'pin' && <PinBar onConfirm={confirmPin} onCancel={() => setAdding(null)} />}
+      {adding !== 'pin' && <>
       <FuelOverlay mode={s.mode} onMode={s.pickMode} fuel={s.fuel} onFuel={s.pickFuel} onBack={() => (window.history.length > 1 ? router.back() : router.push('/seva'))} />
       {locErr && <p role="alert" className="absolute inset-x-6 top-28 z-20 animate-ec-fade rounded-ec-chip bg-ec-ink px-4 py-2.5 text-center text-[12.5px] font-bold text-white shadow-ec-float">{t('map.locateFailed')}</p>}
       <FuelSheet snap={s.snap} onSnap={s.setSnap} header={s.selected ? null : <SheetTitle title={title} />}
@@ -166,11 +186,12 @@ export function FuelScreen() {
             {s.inCity.isLoading ? <RowsSkeleton /> : s.inCity.data?.stations.length === 0 ? <Note>{t('city.empty')}</Note> : rows}
           </>
         ) : (
-          <NearBody geo={s.geo} query={s.near} rows={rows} onAdd={() => { setAddError(null); setAdding(true) }} />
+          <NearBody geo={s.geo} query={s.near} rows={rows} onAdd={startPin} />
         )}
         <p className="mt-5 text-center text-[11.5px] font-medium leading-relaxed text-ec-ink40">{t('disclaimer')}</p>
       </FuelSheet>
-      {adding && <AddFuelStationSheet pos={s.geo.pos} defaultFuel={s.fuel} pending={add.isPending} error={addError} onSubmit={submitAdd} onClose={() => setAdding(false)} />}
+      </>}
+      {adding && adding !== 'pin' && <AddFuelStationSheet pos={adding} defaultFuel={s.fuel} pending={add.isPending} error={addError} onSubmit={submitAdd} onClose={() => setAdding(null)} />}
     </div>
   )
 }

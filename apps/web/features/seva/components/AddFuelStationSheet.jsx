@@ -11,7 +11,7 @@ import { GasStation } from '@/components/ui/icons'
 
 const toggle = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v])
 
-/** Add a missing station at the driver's current spot; admin reviews before it shows. */
+/** Add a missing station at the spot the driver pinned on the map; admin reviews before it shows. */
 export function AddFuelStationSheet({ pos, defaultFuel, pending, error, onSubmit, onClose }) {
   const t = useTranslations('seva.fuel')
   const tc = useTranslations('common')

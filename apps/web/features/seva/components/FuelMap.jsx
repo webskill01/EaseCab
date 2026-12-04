@@ -3,11 +3,13 @@
 import { useEffect, useImperativeHandle, useRef, useState, forwardRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { getCurrentPosition } from '@/features/notifications/services/geoClient'
+import { Pin } from '@/components/ui/icons'
 import { MAP_COLORS, pumpIcon, endIcon, meIcon } from '../lib/mapIcons'
 
 const KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY
 const FALLBACK_CENTER = Object.freeze({ lat: 30.73, lng: 76.78 }) // Chandigarh, only until fitBounds runs
 const LOCATE_ZOOM = 15
+const PIN_ZOOM = 17 // close enough to put the pin on the pump's forecourt
 const ZOOM_STEP_MS = 120
 const REVEAL_MS = 700
 const NO_ALTS = Object.freeze([])
@@ -123,7 +125,7 @@ function usePins(ready, map, { stations, fuel, selectedId, onSelect }) {
 }
 
 /** Full-bleed Google map of pumps (and the road when `route` is given, other road options in grey). Ref exposes `locate()`. */
-export const FuelMap = forwardRef(function FuelMap({ me: given, route, alts = NO_ALTS, onPickRoute, stations, fuel, selectedId, onSelect, pad }, ref) {
+export const FuelMap = forwardRef(function FuelMap({ me: given, route, alts = NO_ALTS, onPickRoute, stations, fuel, selectedId, onSelect, pad, picking }, ref) {
   const t = useTranslations('seva.fuel.map')
   const box = useRef(null)
   const map = useRef(null)
@@ -140,6 +142,13 @@ export const FuelMap = forwardRef(function FuelMap({ me: given, route, alts = NO
       const p = await getCurrentPosition()
       setLocated(p)
       if (map.current) flyTo(window.google.maps, map.current, p, LOCATE_ZOOM)
+    },
+    /** Glide to a spot (no GPS) — used to start the add-a-pump pin near the driver. */
+    focus: (p) => { if (map.current && p) flyTo(window.google.maps, map.current, p, PIN_ZOOM) },
+    /** Where the centre pin points, or null when the map never loaded. */
+    center: () => {
+      const c = map.current?.getCenter()
+      return c ? { lat: c.lat(), lng: c.lng() } : null
     },
   }), [])
 
@@ -176,6 +185,10 @@ export const FuelMap = forwardRef(function FuelMap({ me: given, route, alts = NO
   return (
     <div className="absolute inset-0 bg-ec-line/40">
       <div ref={box} className="h-full w-full" aria-label={t('label')} role="region" />
+      {picking && ready && (
+        // Tip of the pin sits on the map's exact centre, which is what center() returns.
+        <Pin size={44} className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full fill-white text-ec-danger drop-shadow-md" />
+      )}
       {state === 'loading' && <div aria-hidden="true" className="ec-shimmer absolute inset-0" />}
       {state === 'failed' && (
         <p className="absolute inset-x-6 top-1/3 text-center text-[13px] font-bold text-ec-ink60">{t('error')}</p>

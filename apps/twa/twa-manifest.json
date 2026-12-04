@@ -21,8 +21,8 @@
     "path": "../../EaseCab - Google Play package v8/signing.keystore",
     "alias": "my-key-alias"
   },
-  "appVersionName": "1.0.0.13",
-  "appVersionCode": 14,
+  "appVersionName": "1.0.0.14",
+  "appVersionCode": 15,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "webManifestUrl": "https://easecab.com/manifest.webmanifest",

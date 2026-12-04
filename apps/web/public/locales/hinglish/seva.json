@@ -328,12 +328,14 @@
     "add": {
       "cta": "Missing pump add karo",
       "title": "Pump add karo",
-      "sub": "Pump par khade hokar add karo. Sabko dikhne se pehle hamari team check karegi.",
+      "sub": "Pin ko pump par lagao. Sabko dikhne se pehle hamari team check karegi.",
       "name": "Pump ka naam",
       "namePh": "jaise Sandhu Filling Station",
       "brand": "Company",
       "fuels": "Kya milta hai",
-      "here": "Aapki abhi ki location pump ki location save hogi.",
+      "here": "Pump wahi save hoga jahan aapne pin lagaya.",
+      "pinHint": "Map ko khiskao taaki pin pump par aa jaye",
+      "pinConfirm": "Pump yahan hai",
       "submit": "Pump add karo",
       "done": "Pump review ke liye bhej diya. Shukriya!",
       "limit": "Ek din mein 5 pump tak add kar sakte ho."
