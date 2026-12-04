@@ -110,3 +110,45 @@ test('markJoined: only new/requested/later/invalid links of those groups flip to
   assert.deepStrictEqual(prisma.updates[0].where.status.in, ['new', 'requested', 'later', 'invalid']);
   assert.strictEqual(prisma.updates[0].data.status, 'joined');
 });
+
+test('see: a trading / investment group name → avoided by the bot (only while new / later)', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const prisma = fakePrisma();
+  const sock = { user: {}, groupGetInviteInfo: async () => ({ id: 'g9@g.us', subject: '𝗕𝗜𝗧𝗖𝗢𝗜𝗡 TRADING INVESTMENT COMPANY', size: 900 }) };
+  const c = createInviteCatcher({ prisma, logger, isKnownGroup: () => false });
+  await c.see(`chat.whatsapp.com/${CODE}`, 'a@g.us', sock);
+  await new Promise(setImmediate);
+  const avoid = prisma.updates[1];
+  assert.strictEqual(avoid.data.status, 'avoided');
+  assert.deepStrictEqual(avoid.where.status.in, ['new', 'later']);
+  t.mock.timers.tick(WA_INVITES.RESOLVE_GAP_MS);
+});
+
+test('recheck: open links not looked at for a day are re-previewed; a gone one → invalid', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const prisma = fakePrisma();
+  let asked;
+  prisma.waInviteLink.findMany = async (args) => { asked = args; return [{ code: 'OldDeadLinkCode1234567' }]; };
+  const gone = Object.assign(new Error('not-authorized'), { data: 401 });
+  const sock = { user: {}, groupGetInviteInfo: async () => { throw gone; } };
+  const c = createInviteCatcher({ prisma, logger, isKnownGroup: () => false });
+  await c.recheck(); // no socket seen yet → nothing
+  assert.strictEqual(asked, undefined);
+  await c.see('plain text, no link', 'a@g.us', sock);
+  await c.recheck(Date.UTC(2026, 11, 4));
+  await new Promise(setImmediate);
+  assert.deepStrictEqual(asked.where.status.in, ['new', 'requested', 'later']);
+  assert.strictEqual(asked.where.resolvedAt.lt.getTime(), Date.UTC(2026, 11, 4) - WA_INVITES.RECHECK_AFTER_MS);
+  assert.strictEqual(prisma.updates[0].where.code, 'OldDeadLinkCode1234567');
+  assert.strictEqual(prisma.updates[0].data.status, 'invalid');
+  t.mock.timers.tick(WA_INVITES.RESOLVE_GAP_MS);
+});
+
+test('avoidSpam: spam names in new / later → avoided, taxi groups untouched', async () => {
+  const prisma = fakePrisma();
+  prisma.waInviteLink.findMany = async () => [{ id: '1', name: 'FOREX TRADING INVESTMENT PLATFORM' }, { id: '2', name: 'Patiala Taxi Duty' }];
+  const c = createInviteCatcher({ prisma, logger, isKnownGroup: () => false });
+  await c.avoidSpam();
+  assert.deepStrictEqual(prisma.updates[0].where.id.in, ['1']);
+  assert.strictEqual(prisma.updates[0].data.status, 'avoided');
+});

@@ -11,7 +11,7 @@ const { DisconnectReason } = require('@whiskeysockets/baileys');
 const {
   createCityResolver, createAlerter, createTelegramNotifier, BOT_FILTERS_CHANGED_CHANNEL, BOT_GROUPS_CHANGED_CHANNEL,
   BOT_HEALTH, BOT_LOST_MSGS_KEY, BOT_SESSIONS_CHANGED_CHANNEL, BOT_PAIR_CMD_CHANNEL, botSlotStatsKey, botSlotGroupsKey,
-  botSlotRidesKey, botSlotLagKey, WA_SESSIONS,
+  botSlotRidesKey, botSlotLagKey, WA_SESSIONS, WA_INVITES,
 } = require('@easecab/shared');
 const { createRideRepository } = require('./features/ingest/rideRepository');
 const { createProcessMessage } = require('./features/ingest/processMessage');
@@ -76,6 +76,8 @@ async function main() {
   const groupStore = createGroupStore({ prisma, logger });
   await groupStore.start();
   const invites = createInviteCatcher({ prisma, logger, isKnownGroup: groupStore.isKnown });
+  await invites.avoidSpam();
+  const recheck = setInterval(() => invites.recheck(), WA_INVITES.RECHECK_EVERY_MS);
   // Which numbers run = wa_sessions (Phase 25, admin Sessions tab); WA_NUMBERS only seeds it once.
   const sessionStore = createSessionStore({ prisma, logger, seedSlots: env.WA_NUMBERS });
   await sessionStore.start();
@@ -204,6 +206,7 @@ async function main() {
   const shutdown = async (signal) => {
     logger.info({ signal }, 'shutting down');
     clearInterval(refresh);
+    clearInterval(recheck);
     clearInterval(lostLog);
     try {
       pool.stop();

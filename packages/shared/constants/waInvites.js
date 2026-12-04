@@ -25,6 +25,13 @@ const WA_INVITES = Object.freeze({
   // Group-preview lookups (name, size, group id) go one at a time, this far apart, per bot.
   RESOLVE_GAP_MS: 20 * 1000,
   RESOLVE_QUEUE_MAX: 200,
+  // Dead-link sweep: re-preview open links (new / requested / later) not looked at for a day.
+  RECHECK_AFTER_MS: 24 * 60 * 60 * 1000,
+  RECHECK_EVERY_MS: 30 * 60 * 1000,
+  RECHECK_BATCH: 10,
+  // Group names the bot avoids by itself (trading / investment / promo spam). Matched on NFKC
+  // so 𝗯𝗼𝗹𝗱 unicode names match too. Checked 2026-12-04: hits no joined/requested/later group.
+  SPAM_NAME_RE: /invest|trading|\btrade\b|bitcoin|crypto|forex|binary|stock\s*market|nifty|assignment|academic|marketing|development|tatkal|\bsmm\b|kennel/i,
   PAGE_SIZE: 50,
   MAX_PAGE_SIZE: 200,
 });
@@ -36,4 +43,9 @@ function extractInviteCodes(text) {
   return [...out];
 }
 
-module.exports = { WA_INVITE_STATUS, WA_INVITES, extractInviteCodes };
+/** Trading / investment / promo group name → the bot avoids it. @param {?string} name */
+function isSpamGroupName(name) {
+  return Boolean(name) && WA_INVITES.SPAM_NAME_RE.test(name.normalize('NFKC'));
+}
+
+module.exports = { WA_INVITE_STATUS, WA_INVITES, extractInviteCodes, isSpamGroupName };
