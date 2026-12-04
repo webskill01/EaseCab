@@ -26,7 +26,8 @@
   "success": {
     "title": "You're all set!",
     "body": "Your membership is active — enjoy unlimited access.",
-    "profileNext": "Next: complete your profile so drivers recognise you."
+    "profileNext": "Next: complete your profile so drivers recognise you.",
+    "passBody": "Your 24 hours pass is active."
   },
   "history": {
     "title": "Payment history",
@@ -88,14 +89,16 @@
     "driver": "Driver"
   },
   "dayPass": {
-    "headline": "Just today's duty? ₹49 for 24 hours",
-    "perks": "Call & WhatsApp drivers, post duties, border tax with no commission — all unlocked for 24 hours.",
-    "cta": "Get 24-hour pass · ₹49",
+    "headline": "24 hours pass · ₹49",
+    "perks": "Contacts, posting and border tax for 24 hours.",
+    "cta": "Get 24 hours pass · ₹49",
     "pending": "Payment is processing. Your pass will turn on in a few minutes.",
-    "activeTitle": "Day pass active",
+    "activeTitle": "24 hours pass active",
     "activeNote": "Everything unlocked till {time}",
-    "upgradeNote": "₹149/month = a full month for the price of 3 day passes.",
+    "upgradeNote": "₹149/month = a full month for the price of 3 passes.",
     "waOnlyTitle": "WhatsApp group is for members",
-    "waOnlyBody": "The day pass covers contacts, posting and border tax. Our WhatsApp group comes with the ₹149/month membership."
+    "waOnlyBody": "The 24 hours pass covers contacts, posting and border tax. The WhatsApp group comes with ₹149/month membership.",
+    "planTitle": "24 hours pass",
+    "planSub": "Only for today"
   }
 }

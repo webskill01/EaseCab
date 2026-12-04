@@ -88,7 +88,7 @@ export function BorderTaxScreen() {
           hasMore={filings.hasNextPage} loadingMore={filings.isFetchingNextPage} onMore={() => filings.fetchNextPage()} />
       </div>
       {openId && <FilingSheet id={openId} seed={seed} onClose={close} onRetry={retry} />}
-      {confirm && <ConfirmValiditySheet form={form} onChange={() => { setConfirm(false); scroller.current?.scrollTo({ top: 0, behavior: 'smooth' }) }} onContinue={start} />}
+      {confirm && <ConfirmValiditySheet form={form} feePaise={fee.data?.feePaise ?? 0} onChange={() => { setConfirm(false); scroller.current?.scrollTo({ top: 0, behavior: 'smooth' }) }} onContinue={start} />}
     </div>
   )
 }

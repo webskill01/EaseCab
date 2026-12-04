@@ -246,6 +246,23 @@ function createBorderTaxRepository({ prisma, redis }) {
       return redis.smembers(K.PAUSED);
     },
 
+    /** Portal quotes for one state + seats + mode since `since` (newest 500). Feeds the upfront estimate. */
+    async recentQuotes({ stateCd, seats, taxMode, since }) {
+      return prisma.borderTaxRequest.findMany({
+        where: { stateCd, seats, taxMode, taxPaise: { gt: 0 }, createdAt: { gte: since } },
+        select: { taxPaise: true, taxFrom: true, taxUpto: true }, orderBy: { createdAt: 'desc' }, take: 500,
+      });
+    },
+
+    /** Cached estimate per combo: undefined = miss, null = known "no estimate". */
+    async getEstimate(combo) {
+      const raw = await redis.get(redisKey('bordertax', 'est', combo));
+      return raw === null ? undefined : JSON.parse(raw);
+    },
+    async setEstimate(combo, taxPaise, ttlSec) {
+      await redis.set(redisKey('bordertax', 'est', combo), JSON.stringify(taxPaise), 'EX', ttlSec);
+    },
+
     /** Fixed-window create counter per user. @returns {Promise<number>} */
     async incrCreateAttempts(userId, windowSec) {
       return fixedWindowIncr(redis, redisKey('bordertax', userId), windowSec);

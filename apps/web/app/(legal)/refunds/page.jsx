@@ -18,7 +18,7 @@ export default function Refunds() {
         details on ride leads, offered as 1 month (30 days) for <strong>&#8377;149</strong>, 3
         months (90 days) for <strong>&#8377;399</strong>, 6 months (180 days) for{' '}
         <strong>&#8377;749</strong>, or 12 months (365 days) for <strong>&#8377;1,199</strong>. Users without
-        an active subscription can instead buy a <strong>Day Pass</strong>: 24 hours of access for{' '}
+        an active subscription can instead buy a <strong>24 Hours Pass</strong>: 24 hours of access for{' '}
         <strong>&#8377;49</strong>. Browsing the feed and posting rides are free and require no payment. This
         policy explains when these fees are and are not refunded.
       </p>
@@ -37,7 +37,7 @@ export default function Refunds() {
 
       <h2>Refunds on the subscription fee</h2>
       <p>
-        Subscription, Day Pass and the ₹25 Border Tax service fee are <strong>non-refundable</strong>, except where a refund is required
+        Subscription, 24 Hours Pass and the ₹25 Border Tax service fee are <strong>non-refundable</strong>, except where a refund is required
         under applicable Indian law. Because access is granted in full the moment payment succeeds,
         we do not refund or pro-rate unused days if you stop using the service, delete your
         account, or are suspended for breaching our <a href="/terms">Terms &amp; Conditions</a>,
@@ -45,7 +45,7 @@ export default function Refunds() {
       </p>
       <p>
         If you pay again before your current period ends, the new plan days are added to your
-        remaining days. No time is lost and nothing is reset. The same applies to a second Day Pass
+        remaining days. No time is lost and nothing is reset. The same applies to a second 24 Hours Pass
         bought while one is running: its 24 hours start when the first one ends.
       </p>
       <p>
@@ -61,7 +61,7 @@ export default function Refunds() {
           period.
         </li>
         <li>
-          <strong>Failed transaction</strong> — money left your account but the subscription or Day Pass was
+          <strong>Failed transaction</strong> — money left your account but the subscription or 24 Hours Pass was
           not activated.
         </li>
         <li>

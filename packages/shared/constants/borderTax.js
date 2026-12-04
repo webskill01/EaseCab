@@ -255,6 +255,8 @@ const BORDER_TAX = Object.freeze({
   FEE_PAISE: 2500,
   FEE_ORDER_PREFIX: 'btf_', // Cashfree order ids: btf_ + 32 hex (sub_ = memberships)
   FEE_RATE_LIMIT: Object.freeze({ MAX_PER_WINDOW: 10, WINDOW_SEC: 3600 }), // order + verify calls per user
+  // Upfront tax estimate from our own past quotes: of the newest SAMPLE, ≥3 and ≥90% agree (Part C rule)
+  ESTIMATE: Object.freeze({ MIN_QUOTES: 3, AGREE: 0.9, SAMPLE: 10, LOOKBACK_DAYS: 90, CACHE_SEC: 3600 }),
   LIST: Object.freeze({ DEFAULT_LIMIT: 20, MAX_LIMIT: 50 }),
   // Indian registration (PB01C9079, HP12AB1234) or Bharat series (22BH1234AA), spaces stripped.
   VEHICLE_NO_REGEX: /^(?:[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{1,4}|\d{2}BH\d{4}[A-Z]{1,2})$/,

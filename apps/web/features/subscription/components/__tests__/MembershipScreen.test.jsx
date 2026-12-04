@@ -63,4 +63,14 @@ describe('MembershipScreen', () => {
     renderWithIntl(<MembershipScreen />)
     expect(screen.getByText("Payment couldn't be completed. Please try again.")).toBeInTheDocument()
   })
+
+  it('non-member can pick the 24 hours pass as a plan row → checkout d1', () => {
+    useMembership.mockReturnValue({ data: { status: 'expired', isActive: false, expiresAt: null }, isLoading: false, isError: false })
+    const start = vi.fn()
+    useCheckout.mockReturnValue(checkoutStub({ start }))
+    renderWithIntl(<MembershipScreen />)
+    fireEvent.click(screen.getByRole('radio', { name: /24 hours pass/i }))
+    fireEvent.click(screen.getByText('Get 24 hours pass · ₹49'))
+    expect(start).toHaveBeenCalledWith('d1')
+  })
 })

@@ -1,7 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react'
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { openCheckout } from '@/features/subscription/services/cashfreeClient'
-import { getFee, createFeeOrder, verifyFee, createFiling, listFilings, listLiveStates, getFiling, getReceiptUrl, sendCaptcha, refreshCaptcha, confirmFare, cancelFiling, unlockFiling } from '../services/borderTaxApi'
+import { getEstimate, getFee, createFeeOrder, verifyFee, createFiling, listFilings, listLiveStates, getFiling, getReceiptUrl, sendCaptcha, refreshCaptcha, confirmFare, cancelFiling, unlockFiling } from '../services/borderTaxApi'
 import { isFinal, gettingReceipt, unlocking, BT_POLL_MS } from '../lib/borderTax'
 import { BT_LIVE_STATES } from '../lib/states'
 
@@ -47,6 +47,12 @@ export function useFiling(id) {
 /** Presigned receipt PDF link for a paid filing (expires — refetched when stale). */
 export function useReceiptUrl(id, enabled) {
   return useQuery({ queryKey: [...LIST_KEY, id, 'receipt'], queryFn: () => getReceiptUrl(id), enabled: Boolean(id && enabled), staleTime: 120000, retry: false })
+}
+
+/** Usual govt tax for this form's state/seats/mode/days (null = no reliable data). */
+export function useEstimate({ stateCd, seats, taxMode, days }) {
+  const q = { stateCd, seats, taxMode: taxMode || '1', days: days || 1 }
+  return useQuery({ queryKey: [...LIST_KEY, 'estimate', q], queryFn: () => getEstimate(q), enabled: Boolean(stateCd && seats), staleTime: 3_600_000 })
 }
 
 /** ₹25 fee quote ({ feePaise, credit }); under LIST_KEY so a new filing refreshes it. */

@@ -5,22 +5,24 @@ import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Button } from '@/components/ui/button'
 import { CalendarCheck, ArrowR } from '@/components/ui/icons'
 import { BT_STATES, isDaysMode, validUpto, fmtWhen, ownFee, rupees } from '../lib/borderTax'
-import { useFilings } from '../hooks/useBorderTax'
+import { useFilings, useEstimate } from '../hooks/useBorderTax'
 
 /**
  * "Confirm your pass validity" (CabsWale): start → valid upto, plan, amount; Change date / Continue.
- * Amount is this cab's own last fee for the same days (ownFee); otherwise the govt site shows it.
- * @param {{ form: object, onChange: () => void, onContinue: () => void }} props
+ * Tax = this cab's own last quote for the same days (ownFee), else our usual quote for the combo
+ * (useEstimate), else "shown on the govt page". feePaise > 0 adds the ₹25 line + the 2 steps.
+ * @param {{ form: object, feePaise?: number, onChange: () => void, onContinue: () => void }} props
  */
-export function ConfirmValiditySheet({ form, onChange, onContinue }) {
+export function ConfirmValiditySheet({ form, feePaise = 0, onChange, onContinue }) {
   const t = useTranslations('seva')
   const tc = useTranslations('common')
   const daysMode = isDaysMode(form)
   const from = fmtWhen(new Date(form.startAt))
   const upto = fmtWhen(validUpto(form.startAt, form.days, BT_STATES[form.stateCd]?.calendarDays))
   const filings = useFilings().data
-  const fee = daysMode ? ownFee(filings, form) : null
-  const amount = fee ? rupees(fee) : null
+  const estimate = useEstimate(form).data?.taxPaise ?? null
+  const tax = (daysMode ? ownFee(filings, form) : null) ?? estimate
+  const total = tax ? tax + feePaise : feePaise || null
   return (
     <BottomSheet centered closeLabel={tc('actions.close')} onClose={onChange} label={t('bt.confirm.title')}>
       <div className="flex flex-col items-center gap-4 pb-2 text-center">
@@ -48,13 +50,37 @@ export function ConfirmValiditySheet({ form, onChange, onContinue }) {
             <span className="font-extrabold text-ec-ink">{daysMode ? t('bt.dayCount', { n: form.days }) : t(`bt.modes.${form.taxMode}`)}</span>
           </div>
           <div className="flex justify-between gap-3 py-3">
-            <span className="font-medium text-ec-ink60">{t('bt.confirm.amount')}</span>
-            <span className="text-right font-extrabold text-ec-ink">{amount || t('bt.confirm.amountLater')}</span>
+            <span className="font-medium text-ec-ink60">{t('bt.confirm.tax')}</span>
+            <span className="text-right font-extrabold text-ec-ink">{rupees(tax) || t('bt.confirm.amountLater')}</span>
           </div>
+          {feePaise > 0 && (
+            <div className="flex justify-between gap-3 py-3">
+              <span className="font-medium text-ec-ink60">{t('bt.confirm.service')}</span>
+              <span className="font-extrabold text-ec-ink">{rupees(feePaise)}</span>
+            </div>
+          )}
+          {total && (
+            <div className="flex items-baseline justify-between gap-3 py-3">
+              <span className="font-bold text-ec-ink">{tax ? t('bt.confirm.total') : t('bt.confirm.payNow')}</span>
+              <span className="text-[28px] font-extrabold leading-none text-ec-blue">{rupees(total)}</span>
+            </div>
+          )}
         </div>
+        {feePaise > 0 && (
+          <ol className="w-full space-y-2 text-left text-[13.5px] font-semibold text-ec-ink">
+            {[t('bt.confirm.step1', { fee: rupees(feePaise) }), tax ? t('bt.confirm.step2', { tax: rupees(tax) }) : t('bt.confirm.step2NoTax')].map((s, i) => (
+              <li key={s} className="flex items-start gap-2.5">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ec-blue text-[12px] font-extrabold text-white">{i + 1}</span>
+                <span className="pt-0.5">{s}</span>
+              </li>
+            ))}
+          </ol>
+        )}
         <div className="flex w-full gap-3">
           <Button type="button" size="lg" variant="outline" className="flex-1" onClick={onChange}>{t('bt.confirm.change')}</Button>
-          <Button type="button" size="lg" className="flex-1" onClick={onContinue}>{t('bt.confirm.continue')}</Button>
+          <Button type="button" size="lg" className="flex-1" onClick={onContinue}>
+            {feePaise > 0 ? t('bt.confirm.payFee', { fee: rupees(feePaise) }) : t('bt.confirm.continue')}
+          </Button>
         </div>
       </div>
     </BottomSheet>

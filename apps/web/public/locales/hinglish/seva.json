@@ -145,8 +145,8 @@
       "changeDate": "Date badlein"
     },
     "gate": {
-      "title": "Seva: members aur ₹49 pass walon ke liye",
-      "sub": "Border tax filing FREE — koi commission nahi. ₹49 mein 24 ghante, ya ₹149/month membership.",
+      "title": "Seva: members aur 24 hours pass walon ke liye",
+      "sub": "Border tax bina commission. ₹49 mein 24 ghante, ya ₹149/month.",
       "subscribe": "₹149/month membership",
       "notNow": "Abhi nahi"
     },
@@ -157,9 +157,9 @@
       "busy": "Govt site busy hai. {time} mein dobara try karein",
       "portalDown": "Sarkari border tax site abhi band hai. Chalu hote hi aapko notification aa jayegi.",
       "vehicleLocked": "Is gaadi ki pichhli payment abhi govt site par khuli hai. {time} tak free ho jayegi. Hum notification bhejenge.",
-      "feePending": "Fee payment abhi confirm nahi hui. Ek minute baad try karein — do baar paise nahi katenge.",
-      "feeFailed": "Fee payment nahi hui. Dobara try karein.",
-      "feeRequired": "Ye filing shuru karne ke liye ₹25 service fee bharein."
+      "feePending": "Payment abhi confirm nahi hui. Ek minute baad try karein.",
+      "feeFailed": "Payment nahi hui. Dobara try karein.",
+      "feeRequired": "Shuru karne ke liye ₹25 service charge bharein."
     },
     "prep": {
       "title": "Aapka border tax payment taiyaar ho raha hai",
@@ -252,7 +252,15 @@
       "amount": "Dene wali rakam",
       "amountLater": "Govt page par dikhegi",
       "change": "Date badlein",
-      "continue": "Aage badhein"
+      "continue": "Aage badhein",
+      "tax": "Border tax",
+      "service": "Service charge",
+      "total": "Total",
+      "payNow": "Abhi bharein",
+      "step1": "{fee} service charge bharein",
+      "step2": "Phir govt page par {tax} border tax bharein",
+      "step2NoTax": "Phir govt page par border tax bharein",
+      "payFee": "{fee} bharein"
     },
     "late": {
       "title": "Border tax bhar gaya",
@@ -273,8 +281,8 @@
       "payment": "Payment nahi mila",
       "error": "Filing poori nahi hui"
     },
-    "feeNote": "Har filing ki ₹25 service fee. ₹49 day pass ya ₹149 membership ke saath FREE. Filing fail hui? Agli free.",
-    "creditNote": "Fee pehle hi bhari hai — ye filing free hai."
+    "feeNote": "₹25 service charge",
+    "creditNote": "Service charge pehle hi bhara hai — ye filing free hai."
   },
   "fuel": {
     "title": "Paas ke Fuel & CNG pump",

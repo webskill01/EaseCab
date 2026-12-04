@@ -35,6 +35,9 @@ export async function getReceiptUrl(id) {
   return data.url
 }
 
+/** Upfront tax guess from our past quotes. @returns {Promise<{taxPaise: ?number}>} */
+export const getEstimate = async ({ stateCd, seats, taxMode, days }) =>
+  (await apiFetch(`/border-tax/estimate?${new URLSearchParams({ stateCd, seats, taxMode: taxMode || '1', days: String(days || 1) })}`)).data
 /** ₹25 fee: what this driver pays to file. @returns {Promise<{feePaise: number, credit: boolean}>} */
 export const getFee = async () => (await apiFetch('/border-tax/fee')).data
 /** @returns {Promise<{orderId, paymentSessionId, amount, mode} | {alreadyPaid: true}>} */

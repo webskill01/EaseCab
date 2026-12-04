@@ -26,7 +26,8 @@
   "success": {
     "title": "Sab set hai!",
     "body": "Aapki membership active hai — unlimited access enjoy karo.",
-    "profileNext": "Ab bas profile poori karein, taaki drivers aapko pehchanein."
+    "profileNext": "Ab bas profile poori karein, taaki drivers aapko pehchanein.",
+    "passBody": "Aapka 24 hours pass chalu hai."
   },
   "history": {
     "title": "Payment history",
@@ -88,14 +89,16 @@
     "driver": "Driver"
   },
   "dayPass": {
-    "headline": "Aaj ki duty? ₹49 mein 24 ghante",
-    "perks": "Drivers ko call & WhatsApp, duty post, border tax bina commission — 24 ghante sab unlocked.",
-    "cta": "24 ghante ka pass lo · ₹49",
+    "headline": "24 hours pass · ₹49",
+    "perks": "24 ghante ke liye contacts, duty post aur border tax.",
+    "cta": "24 hours pass lo · ₹49",
     "pending": "Payment process ho raha hai. Pass kuch minute mein apne aap chalu ho jayega.",
-    "activeTitle": "Day pass chalu",
+    "activeTitle": "24 hours pass chalu hai",
     "activeNote": "{time} tak sab unlocked",
-    "upgradeNote": "₹149/month = sirf 3 day pass ke daam mein pura mahina.",
+    "upgradeNote": "₹149/month = 3 pass ke daam mein poora mahina.",
     "waOnlyTitle": "WhatsApp group sirf members ke liye",
-    "waOnlyBody": "Day pass mein contact, duty post aur border tax milte hain. Humara WhatsApp group ₹149/month membership ke saath aata hai."
+    "waOnlyBody": "24 hours pass mein contacts, duty post aur border tax hai. WhatsApp group ₹149/month membership ke saath milta hai.",
+    "planTitle": "24 hours pass",
+    "planSub": "Sirf aaj ke liye"
   }
 }

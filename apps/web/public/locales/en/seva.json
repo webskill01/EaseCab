@@ -145,8 +145,8 @@
       "changeDate": "Change date"
     },
     "gate": {
-      "title": "Seva is for members & ₹49 pass holders",
-      "sub": "Border tax filing FREE — no commission. ₹49 for 24 hours, or ₹149/month membership.",
+      "title": "Seva is for members & 24 hours pass",
+      "sub": "Border tax with no commission. ₹49 for 24 hours, or ₹149/month.",
       "subscribe": "₹149/month membership",
       "notNow": "Not now"
     },
@@ -157,9 +157,9 @@
       "busy": "Govt site is busy. Try again in {time}",
       "portalDown": "The govt border tax site is down right now. You'll get a notification as soon as it's back.",
       "vehicleLocked": "Your last payment for this vehicle is still open on the govt site. It will be free at {time}. We'll notify you.",
-      "feePending": "Fee payment not confirmed yet. Try again in a minute — you won't be charged twice.",
-      "feeFailed": "Fee payment didn't go through. Please try again.",
-      "feeRequired": "Pay the ₹25 service fee to start this filing."
+      "feePending": "Payment not confirmed yet. Try again in a minute.",
+      "feeFailed": "Payment didn't go through. Try again.",
+      "feeRequired": "Pay the ₹25 service charge to start."
     },
     "prep": {
       "title": "Preparing your border tax payment",
@@ -252,7 +252,15 @@
       "amount": "Amount payable",
       "amountLater": "Shown on the govt page",
       "change": "Change date",
-      "continue": "Continue"
+      "continue": "Continue",
+      "tax": "Border tax",
+      "service": "Service charge",
+      "total": "Total",
+      "payNow": "Pay now",
+      "step1": "Pay {fee} service charge",
+      "step2": "Then pay {tax} border tax on the govt page",
+      "step2NoTax": "Then pay the border tax on the govt page",
+      "payFee": "Pay {fee}"
     },
     "late": {
       "title": "Border tax paid",
@@ -273,8 +281,8 @@
       "payment": "Payment not received",
       "error": "Filing didn't finish"
     },
-    "feeNote": "₹25 service fee per filing. FREE with the ₹49 day pass or ₹149 membership. Filing fails? Your next one is free.",
-    "creditNote": "Fee already paid — this filing is free."
+    "feeNote": "₹25 service charge",
+    "creditNote": "Service charge already paid — this filing is free."
   },
   "fuel": {
     "title": "Fuel & CNG near you",

@@ -2,7 +2,7 @@
 
 const express = require('express');
 const {
-  HTTP_STATUS, borderTaxCreateSchema, borderTaxCaptchaSchema, borderTaxFareSchema, borderTaxFeeVerifySchema, borderTaxEventSchema, borderTaxIdParamSchema, borderTaxListQuerySchema,
+  HTTP_STATUS, borderTaxCreateSchema, borderTaxCaptchaSchema, borderTaxFareSchema, borderTaxFeeVerifySchema, borderTaxEstimateQuerySchema, borderTaxEventSchema, borderTaxIdParamSchema, borderTaxListQuerySchema,
 } = require('@easecab/shared');
 const { validate } = require('../../middleware/validate');
 const { sendSuccess } = require('../../http/respond');
@@ -31,7 +31,7 @@ const { sendSuccess } = require('../../http/respond');
  * @param {import('express').RequestHandler} deps.requireAuth
  * @returns {import('express').Router}
  */
-function createBorderTaxRouter({ service, fees, requireAuth }) {
+function createBorderTaxRouter({ service, fees, estimate, requireAuth }) {
   const router = express.Router();
   router.use(requireAuth);
   const idParam = validate(borderTaxIdParamSchema, 'params');
@@ -48,6 +48,10 @@ function createBorderTaxRouter({ service, fees, requireAuth }) {
 
   router.get('/states', async (req, res) => {
     sendSuccess(res, { data: { live: await service.liveStates(), down: await service.downSites() } });
+  });
+
+  router.get('/estimate', validate(borderTaxEstimateQuerySchema, 'query'), async (req, res) => {
+    sendSuccess(res, { data: await estimate.estimate(req.valid.query) });
   });
 
   router.get('/fee', async (req, res) => {

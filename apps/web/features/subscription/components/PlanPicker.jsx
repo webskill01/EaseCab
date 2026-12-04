@@ -1,7 +1,7 @@
 'use client'
 
 import { Check } from '@/components/ui/icons'
-import { PLANS, PLAN_TAG, planSavings, rupees } from '../lib/plans'
+import { PLANS, PLAN_TAG, DAY_PASS_ID, DAY_PASS_PRICE, planSavings, rupees } from '../lib/plans'
 
 const TAG_STYLE = Object.freeze({
   [PLAN_TAG.POPULAR]: 'bg-ec-blue text-white',
@@ -51,12 +51,32 @@ function PlanOption({ plan, selected, onSelect, t }) {
   )
 }
 
-/** 4-plan radio list + shared feature list. */
-export function PlanPicker({ value, onChange, t }) {
+/** ₹49 / 24 hours pass row — same radio look, no savings line. */
+function PassOption({ selected, onSelect, t }) {
+  return (
+    <button type="button" role="radio" aria-checked={selected} onClick={() => onSelect(DAY_PASS_ID)}
+      className={`w-full rounded-2xl border-[1.5px] bg-white px-4 py-3.5 text-left transition-colors ${selected ? 'border-ec-blue bg-ec-sky shadow-[0_6px_18px_rgba(37,99,235,0.15)]' : 'border-ec-line'}`}>
+      <div className="flex items-center gap-3">
+        <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${selected ? 'border-ec-blue bg-ec-blue text-white' : 'border-ec-ink40'}`}>
+          {selected && <Check size={12} />}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[15px] font-extrabold text-ec-ink">{t('dayPass.planTitle')}</p>
+          <p className="text-[12.5px] font-semibold text-ec-ink60">{t('dayPass.planSub')}</p>
+        </div>
+        <p className="text-[19px] font-extrabold leading-none text-ec-ink">{rupees(DAY_PASS_PRICE)}</p>
+      </div>
+    </button>
+  )
+}
+
+/** Plan radio list (+ the 24 hours pass for non-members) + shared feature list. */
+export function PlanPicker({ value, onChange, t, withPass = false }) {
   return (
     <section className="space-y-3">
       <h2 className="text-[15px] font-extrabold text-ec-ink">{t('plan.choose')}</h2>
       <div role="radiogroup" aria-label={t('plan.choose')} className="space-y-3.5 pt-1">
+        {withPass && <PassOption selected={value === DAY_PASS_ID} onSelect={onChange} t={t} />}
         {PLANS.map((p) => (
           <PlanOption key={p.id} plan={p} selected={p.id === value} onSelect={onChange} t={t} />
         ))}

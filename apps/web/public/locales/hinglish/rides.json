@@ -10,11 +10,11 @@
       "popSub": "Haryana, Himachal aur UP ka border tax: form bharein, UPI se pay karein, receipt app mein paayein. Members ke liye koi extra charge nahi."
     },
     "dayPass": {
-      "title": "Naya: ₹49 day pass",
+      "title": "Naya: ₹49 ka 24 hours pass",
       "sub": "24 ghante sab unlocked",
       "cta": "₹49 pass dekho",
-      "popTitle": "Sirf aaj ki duty? ₹49 mein ho jayega",
-      "popSub": "Bina membership 24 ghante drivers ko call & WhatsApp karo, duty post karo. Border tax filing bhi FREE — koi commission nahi."
+      "popTitle": "Sirf aaj ki duty? ₹49 mein 24 hours pass lo",
+      "popSub": "24 ghante drivers ko call & WhatsApp karo aur duty post karo. Border tax bina commission."
     }
   },
   "tabs": {
@@ -72,14 +72,14 @@
   },
   "banner": {
     "expiredTitle": "Membership khatam",
-    "expiredSub": "Renew karein, ya ₹49 day pass se aaj hi contact karein.",
+    "expiredSub": "Renew karein, ya ₹49 ka 24 hours pass lein.",
     "renew": "Renew",
-    "joinTitle": "₹49 mein aaj ki duty unlock",
-    "joinSub": "24 ghante call & WhatsApp — ya ₹149/month member baniye.",
+    "joinTitle": "₹49 mein 24 hours pass lo",
+    "joinSub": "Aaj drivers ko call & WhatsApp karo. Ya ₹149/month.",
     "join": "Join karein",
     "endingTitle": "{days, plural, one {Membership: # din baaki} other {Membership: # din baaki}}",
     "endingSub": "Abhi renew karein, bache din jud jayenge.",
-    "passTitle": "Day pass: {time} tak",
+    "passTitle": "24 hours pass {time} tak",
     "passSub": "₹149/month = 3 pass ke daam mein pura mahina + WhatsApp group."
   },
   "pill": {
@@ -97,9 +97,9 @@
   },
   "gate": {
     "contactTitle": "Is duty ka number lo",
-    "contactSub": "₹49 mein 24 ghante unlimited contact — ya ₹149/month membership.",
+    "contactSub": "₹49 mein 24 ghante, ya ₹149/month.",
     "renewTitle": "Contact ke liye renew karein",
-    "renewSub": "Membership khatam ho gayi. ₹49 day pass se aaj contact karein, ya renew karein.",
+    "renewSub": "Aapki membership khatam ho gayi. ₹49 ka 24 hours pass lein, ya renew karein.",
     "subscribe": "₹149/month membership",
     "renew": "Abhi renew karein",
     "notNow": "Abhi nahi",

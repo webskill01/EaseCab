@@ -51,13 +51,13 @@ export default function DashboardPage() {
           hint={today ? `${today.renewals} renewal${today.renewals === 1 ? '' : 's'}` : null}
         />
         <StatCard
-          label="Day passes today"
+          label="24h passes today"
           value={today ? today.dayPasses : wait}
           icon={Ticket}
           tone="amber"
           hint={today ? `${inr(today.dayPassRevenue)} · not counted as paid` : null}
         />
-        <StatCard label="Revenue today" value={today ? inr(today.revenue) : wait} icon={IndianRupee} tone="violet" hint="memberships + day passes" />
+        <StatCard label="Revenue today" value={today ? inr(today.revenue) : wait} icon={IndianRupee} tone="violet" hint="memberships + 24h passes + BT fees" />
         <div>
           <StatCard
             label="Signups → paid"

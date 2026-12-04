@@ -19,9 +19,9 @@ const TOTALS = [
   { key: 'paidAccounts', label: 'Paid accounts', icon: Crown, tone: 'green' },
   { key: 'payments', label: 'Payments', icon: Receipt, tone: 'amber' },
   { key: 'renewals', label: 'Renewals', icon: RefreshCw, tone: 'blue', hint: 'payments after a driver’s first', href: '/renewals' },
-  { key: 'dayPasses', label: 'Day passes', icon: Ticket, tone: 'amber', hint: (t) => `₹49 each · ${inr(t.dayPassRevenue)} · not in paid/renewals` },
+  { key: 'dayPasses', label: '24h passes', icon: Ticket, tone: 'amber', hint: (t) => `₹49 each · ${inr(t.dayPassRevenue)} · not in paid/renewals` },
   { key: 'btFees', label: 'Border tax fees', icon: Ticket, tone: 'sky', hint: (t) => `₹25 each · ${inr(t.btFeeRevenue)}` },
-  { key: 'revenue', label: 'Revenue', icon: IndianRupee, tone: 'violet', fmt: inr, hint: 'memberships + day passes + BT fees' },
+  { key: 'revenue', label: 'Revenue', icon: IndianRupee, tone: 'violet', fmt: inr, hint: 'memberships + 24h passes + BT fees' },
   { key: 'activeMembers', label: 'Active members', icon: Users, tone: 'blue', hint: 'right now, joined since launch' },
 ]
 
@@ -29,7 +29,7 @@ const METRICS = [
   { id: 'signups', label: 'Signups', color: 'bg-sky-500' },
   { id: 'paidAccounts', label: 'Paid', color: 'bg-emerald-500' },
   { id: 'renewals', label: 'Renewals', color: 'bg-blue-500' },
-  { id: 'dayPasses', label: 'Day passes', color: 'bg-amber-500' },
+  { id: 'dayPasses', label: '24h passes', color: 'bg-amber-500' },
   { id: 'revenue', label: 'Revenue', color: 'bg-violet-500', fmt: inr },
 ]
 
@@ -38,7 +38,7 @@ const COLS = [
   { key: 'paidAccounts', label: 'Paid' },
   { key: 'payments', label: 'Payments' },
   { key: 'renewals', label: 'Renewals' },
-  { key: 'dayPasses', label: 'Day passes' },
+  { key: 'dayPasses', label: '24h passes' },
   { key: 'dayPassRevenue', label: 'Pass ₹', fmt: inr },
   { key: 'btFees', label: 'BT fees' },
   { key: 'revenue', label: 'Revenue', fmt: inr },

@@ -9,8 +9,7 @@ import { useMembership } from '../hooks/useMembership'
 import { useCheckout } from '../hooks/useCheckout'
 import { PaymentHistory } from './PaymentHistory'
 import { PlanPicker } from './PlanPicker'
-import { DayPassButton } from './DayPassButton'
-import { PLANS, DEFAULT_PLAN_ID, RENEW_PLAN_ID, rupees } from '../lib/plans'
+import { PLANS, DEFAULT_PLAN_ID, RENEW_PLAN_ID, DAY_PASS_ID, DAY_PASS_PRICE, rupees } from '../lib/plans'
 import { ScreenSkeleton } from '@/components/ui/Skeleton'
 import { useProfile } from '@/features/profile/hooks/useProfile'
 import { ProfileSteps } from '@/features/profile/components/ProfileGate'
@@ -42,22 +41,18 @@ function StatusCard({ state, note, t }) {
   )
 }
 
-/** Non-members: ₹49 / 24 h day pass offer, or the live pass + "monthly is 3 passes" upsell. */
+/** A live 24 hours pass: till when + "monthly is 3 passes" upsell (the ₹49 offer is a plan row). */
 function DayPassCard({ passUntil, t }) {
   return (
     <section className="rounded-2xl border border-ec-blue/30 bg-ec-sky p-[18px]">
       <div className="flex items-center gap-2.5">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-ec-blue text-white"><Timer size={20} /></div>
         <div className="min-w-0 flex-1">
-          <p className="text-[16px] font-extrabold text-ec-blueInk">{passUntil ? t('dayPass.activeTitle') : t('dayPass.headline')}</p>
-          <p className="mt-0.5 text-[12.5px] font-semibold text-ec-ink60">
-            {passUntil ? t('dayPass.activeNote', { time: passTimeLabel(passUntil) }) : t('dayPass.perks')}
-          </p>
+          <p className="text-[16px] font-extrabold text-ec-blueInk">{t('dayPass.activeTitle')}</p>
+          <p className="mt-0.5 text-[12.5px] font-semibold text-ec-ink60">{t('dayPass.activeNote', { time: passTimeLabel(passUntil) })}</p>
         </div>
       </div>
-      {passUntil
-        ? <p className="mt-3 text-[12.5px] font-bold text-ec-blueInk">{t('dayPass.upgradeNote')}</p>
-        : <DayPassButton className="mt-3.5" />}
+      <p className="mt-3 text-[12.5px] font-bold text-ec-blueInk">{t('dayPass.upgradeNote')}</p>
     </section>
   )
 }
@@ -76,7 +71,8 @@ export function MembershipScreen() {
   const v = membershipView(sub)
   // New users start on the cheapest entry point; returning members on the popular 6-month plan.
   const planId = picked ?? (v.state === MEMBERSHIP_STATE.NONE ? DEFAULT_PLAN_ID : RENEW_PLAN_ID)
-  const price = rupees(PLANS.find((p) => p.id === planId).price)
+  const isPass = planId === DAY_PASS_ID
+  const price = rupees(isPass ? DAY_PASS_PRICE : PLANS.find((p) => p.id === planId).price)
   // Same 7-day window as the feed banner, so the renew push/banner never lands on a calm green card
   const card = v.state === MEMBERSHIP_STATE.ACTIVE && v.daysLeft <= RENEWAL_BANNER_DAYS ? 'ending' : v.state
   const note =
@@ -94,7 +90,7 @@ export function MembershipScreen() {
         <section className="rounded-2xl border border-ec-line bg-white p-5 text-center">
           <div className="mx-auto mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-ec-successBg text-ec-success"><Crown size={26} /></div>
           <p className="text-[17px] font-extrabold text-ec-ink">{t('success.title')}</p>
-          <p className="mt-1 text-[13px] font-medium text-ec-ink60">{t('success.body')}</p>
+          <p className="mt-1 text-[13px] font-medium text-ec-ink60">{t(isPass ? 'success.passBody' : 'success.body')}</p>
         </section>
       ) : null}
       {checkout.succeeded && profile && !profile.profileComplete ? (
@@ -105,8 +101,8 @@ export function MembershipScreen() {
       {checkout.succeeded ? null : (
         <>
           <StatusCard state={card} note={note} t={t} />
-          {v.state === MEMBERSHIP_STATE.ACTIVE ? null : <DayPassCard passUntil={v.passUntil} t={t} />}
-          <PlanPicker value={planId} onChange={setPicked} t={t} />
+          {v.passUntil && v.state !== MEMBERSHIP_STATE.ACTIVE ? <DayPassCard passUntil={v.passUntil} t={t} /> : null}
+          <PlanPicker value={planId} onChange={setPicked} t={t} withPass={v.state !== MEMBERSHIP_STATE.ACTIVE} />
 
           {checkout.errorKey && <p className="text-[13px] font-semibold text-ec-danger">{t('error.checkout')}</p>}
           {checkout.pending && <p className="text-[13px] font-semibold text-ec-ink60">{t('notice.pending')}</p>}
@@ -119,7 +115,7 @@ export function MembershipScreen() {
               className="flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-ec-blue text-[15.5px] font-extrabold text-white shadow-ec-blue disabled:opacity-60"
             >
               <Crown size={18} />
-              {checkout.checkingOut ? t('cta.processing') : t('cta.withPrice', { label: t(`cta.${CTA_KEY[card]}`), price })}
+              {checkout.checkingOut ? t('cta.processing') : isPass ? t('dayPass.cta') : t('cta.withPrice', { label: t(`cta.${CTA_KEY[card]}`), price })}
             </button>
             <p className="mt-2.5 flex items-center justify-center gap-1.5 text-[11.5px] font-semibold text-ec-ink40">
               <Shield size={13} />{t('securedBy')}

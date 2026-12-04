@@ -56,6 +56,7 @@ const { createBorderTaxService } = require('./features/borderTax/borderTax.servi
 const { createBorderTaxRouter } = require('./features/borderTax/borderTax.route');
 const { createBorderTaxFeeRepository } = require('./features/borderTax/borderTaxFee.repository');
 const { createBorderTaxFeeService } = require('./features/borderTax/borderTaxFee.service');
+const { createBorderTaxEstimateService } = require('./features/borderTax/borderTaxEstimate.service');
 const { createPushRepository } = require('./features/push/push.repository');
 const { createPushService } = require('./features/push/push.service');
 const { createRenewalReminderService } = require('./features/push/renewalReminder.service');
@@ -500,7 +501,7 @@ function buildApp({ prisma, redis, logger, config, identity, smsOtp = null, test
   v1.use('/fuel', createFuelRouter({ service: fuelService, requireAuth, redis }));
 
   const borderTaxService = createBorderTaxService({ repo: borderTaxRepo, logger, r2: uploads, fees: borderTaxFees });
-  v1.use('/border-tax', createBorderTaxRouter({ service: borderTaxService, fees: borderTaxFees, requireAuth }));
+  v1.use('/border-tax', createBorderTaxRouter({ service: borderTaxService, fees: borderTaxFees, estimate: createBorderTaxEstimateService({ repo: borderTaxRepo }), requireAuth }));
 
   // Push (Step 15) — authed FCM token registration + per-source notification
   // preferences. The live city-targeted fan-out runs via a dedicated subscriber,
