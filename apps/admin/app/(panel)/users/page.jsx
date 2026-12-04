@@ -36,7 +36,7 @@ export default function UsersPage() {
   const u = useUsers()
   return (
     <div>
-      <PageHeader icon={Users} title="Users" count={u.total} description="Find drivers, see who is a paying member, open a full profile, soft-delete or restore." />
+      <PageHeader icon={Users} title="Users" count={u.total} description="Find drivers, see who is a paying member, open a full profile, soft-delete or restore. Count differs from Statistics signups: this list hides deleted accounts and shows free members; Statistics counts deleted accounts and leaves out free members." />
 
       <ListFilters
         q={u.q}

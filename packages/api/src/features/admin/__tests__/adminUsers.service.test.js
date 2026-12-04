@@ -92,3 +92,18 @@ test('detail carries the driver\'s border tax filings grouped by result tag', as
   const u = await createAdminUsersService({ repo, borderTax }).detail(USER_ID);
   assert.deepStrictEqual(u.borderTax.map((o) => [o.outcome, o.count]), [['paid', 2], ['driver', 1]]);
 });
+
+test('detail lists vehicles with challans and presigned photos; keys never leave', async () => {
+  const challans = [
+    { challanNo: 'C1', issuedOn: null, amount: 500, status: 'Pending', offence: 'Overspeed', location: 'NH44', photoKeys: ['challans/v/C1-0.jpg'] },
+    { challanNo: 'C2', issuedOn: null, amount: 1000, status: 'Paid', offence: null, location: null, photoKeys: [] },
+  ];
+  const detail = { ...ROW, profilePicUrl: null, licenseUrl: null, rcUrl: null, carFrontUrl: null, carBackUrl: null, payments: [], _count: {},
+    vehicles: [{ challanOn: true, vehicle: { regnNo: 'PB11AB1234', challanStatus: 'ok', challanCheckedAt: null, challans } }] };
+  const { repo } = fakeRepo({ async findDetail() { return detail; } });
+  const r2 = { async presignGet({ key }) { return `https://signed/${key}`; } };
+  const [v] = (await createAdminUsersService({ repo, r2 }).detail(USER_ID)).vehicles;
+  assert.strictEqual(v.regnNo, 'PB11AB1234');
+  assert.deepStrictEqual(v.challans.map((c) => [c.challanNo, c.pending, c.photos]), [['C1', true, ['https://signed/challans/v/C1-0.jpg']], ['C2', false, []]]);
+  assert.ok(!('photoKeys' in v.challans[0]));
+});

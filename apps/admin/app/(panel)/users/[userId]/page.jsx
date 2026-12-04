@@ -2,8 +2,9 @@
 
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
-import { ArrowLeft, ShieldCheck, Crown, Trash2, RotateCcw, ExternalLink, Car, User, Receipt, Activity, Bell, Landmark } from 'lucide-react'
+import { ArrowLeft, ShieldCheck, Crown, Trash2, RotateCcw, Car, CarFront, User, Receipt, Activity, Bell, Landmark } from 'lucide-react'
 import { UserFilings } from '@/features/borderTax/components/UserFilings'
+import { UserVehicles, Thumb } from '@/features/users/components/UserVehicles'
 import { useUser } from '@/features/users/hooks/useUsers'
 import { PhoneLink } from '@/features/shell/components/PhoneLink'
 import { Avatar } from '@/features/shell/components/Avatar'
@@ -37,13 +38,10 @@ function Facts({ rows }) {
   )
 }
 
-function DocLink({ href, children }) {
-  if (!href) return <span className={pill({ tone: 'slate' })}>{children}: none</span>
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={`${pill({ tone: 'blue' })} hover:bg-blue-100`}>
-      {children} <ExternalLink size={11} />
-    </a>
-  )
+/** Document photo thumbnail, or a grey "none" pill when it was never uploaded. */
+function DocPic({ src, children }) {
+  if (!src) return <span className={pill({ tone: 'slate' })}>{children}: none</span>
+  return <div className="text-center text-xs text-ec-ink60"><Thumb src={src} label={children} /><p className="mt-1">{children}</p></div>
 }
 
 export default function UserProfilePage() {
@@ -104,11 +102,11 @@ export default function UserProfilePage() {
             ['Registration', user.carRegNo],
             ['Aadhaar', user.aadhaarLast4 ? `•••• ${user.aadhaarLast4}` : null],
           ]} />
-          <div className="mt-3 flex flex-wrap gap-2">
-            <DocLink href={user.images.licence}>Licence</DocLink>
-            <DocLink href={user.images.rc}>RC</DocLink>
-            <DocLink href={user.images.carFront}>Car front</DocLink>
-            <DocLink href={user.images.carBack}>Car back</DocLink>
+          <div className="mt-3 flex flex-wrap items-start gap-3">
+            <DocPic src={user.images.licence}>Licence</DocPic>
+            <DocPic src={user.images.rc}>RC</DocPic>
+            <DocPic src={user.images.carFront}>Car front</DocPic>
+            <DocPic src={user.images.carBack}>Car back</DocPic>
           </div>
         </Section>
 
@@ -129,6 +127,10 @@ export default function UserProfilePage() {
               ))}
             </ul>
           ) : <p className="mt-3 text-sm text-ec-ink60">No payments yet.</p>}
+        </Section>
+
+        <Section icon={CarFront} title="Saved vehicles & challans">
+          <UserVehicles vehicles={user.vehicles ?? []} />
         </Section>
 
         <Section icon={Landmark} title="Border tax">

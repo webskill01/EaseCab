@@ -19,6 +19,16 @@ const USER_DETAIL_SELECT = Object.freeze({
   subscription: { select: { status: true, paidStartedAt: true, expiresAt: true } },
   payments: { select: { id: true, amount: true, status: true, createdAt: true }, orderBy: { createdAt: 'desc' }, take: 10 },
   _count: { select: { postedRides: true, contacts: true, reportsReceived: true, reportsFiled: true } },
+  vehicles: {
+    orderBy: { createdAt: 'desc' },
+    select: {
+      challanOn: true,
+      vehicle: { select: { regnNo: true, challanStatus: true, challanCheckedAt: true, challans: {
+        orderBy: { issuedOn: 'desc' },
+        select: { challanNo: true, issuedOn: true, amount: true, status: true, offence: true, location: true, photoKeys: true },
+      } } },
+    },
+  },
 });
 
 /** Launch day 00:00 IST — rows before it are pre-launch test data. */
