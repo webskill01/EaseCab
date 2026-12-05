@@ -229,7 +229,23 @@ test('eGRAS-style Go covered by an overlay → DOM click still submits (once)', 
   const logs = [];
   const bank = await passTreasury(ok.context, { host: HOST }, ok.captured, { log: (m) => logs.push(m) });
   assert.match(bank, /grn=1/);
-  assert.ok(logs.some((m) => /intercepts pointer events.*DOM click/.test(m)), logs.join('\n'));
+  assert.ok(logs.some((m) => /covered by <div>.*DOM click/.test(m)), logs.join('\n')); // at once, not after GO_CLICK_MS
+});
+
+test('himkosh "Wrong Verification Code" → next captcha at once, not after the 20s verdict wait', async (t) => {
+  let chromium;
+  try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
+  t.after(stopOcr);
+  if (!(await ocrReady())) return t.skip('ddddocr not installed');
+  // 1st submit: the server says wrong (alert, then a fresh page), 2nd goes through
+  const html = HIMKOSH().replace('if (!ok) {', "if (ok && !sessionStorage.tried) { sessionStorage.tried = 1; e.preventDefault(); alert('Wrong Verification Code'); return location.reload(); }\n  if (!ok) {");
+  const ok = await setup(chromium, html);
+  t.after(() => ok.browser.close());
+  const logs = [];
+  const t0 = Date.now();
+  assert.match(await passTreasury(ok.context, TREASURY.HP, ok.captured, { log: (m) => logs.push(m) }), /code=4bpd6c/);
+  assert.ok(Date.now() - t0 < 15_000, `took ${Date.now() - t0}ms`);
+  assert.ok(logs.some((m) => /wrong code/.test(m)), logs.join('\n'));
 });
 
 test('pickSession: bad proxy session → fresh ones (up to 8), then bank_down before Submit (no lock)', async () => {

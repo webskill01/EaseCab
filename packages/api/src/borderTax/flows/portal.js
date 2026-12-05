@@ -131,8 +131,9 @@ async function ocrAnswer(page, io, { step, input, length }, state, firstImage) {
   }
   while (state.ocrLeft > 0) {
     state.ocrLeft -= 1;
-    const read = await readCaptcha(image, length);
-    const answer = length && read.length !== length ? '' : read;
+    const lengths = [].concat(length || []); // one length or the allowed ones
+    const read = await readCaptcha(image, Math.max(0, ...lengths));
+    const answer = lengths.length && !lengths.includes(read.length) ? '' : read;
     // captcha text is not PII — logging the read is what makes OCR misses debuggable
     io.log?.(`captcha ${step}: OCR ${answer ? 'answered' : 'missed'} "${read}"`);
     if (answer) return { image, answer };
@@ -155,7 +156,7 @@ async function askDriver(page, io, { step, input }, state, first) {
   for (;;) {
     const canRefresh = state.refreshes < BORDER_TAX.CAPTCHA_REFRESHES;
     const answer = await io.captcha({ step, image, canRefresh });
-    if (answer !== BORDER_TAX.CAPTCHA_REFRESH_TOKEN) return answer;
+    if (answer !== BORDER_TAX.CAPTCHA_REFRESH_TOKEN) return { answer, image };
     const fresh = canRefresh ? await refreshCaptcha(page, input, image) : null;
     if (fresh) { state.refreshes += 1; image = fresh; }
   }
@@ -167,9 +168,9 @@ async function askDriver(page, io, { step, input }, state, first) {
  * either `done` or a mismatch alert. The portal swaps the image after a mismatch.
  * @param {import('playwright').Page} page
  * @param {{ captcha: (a: { step: string, image: string }) => Promise<string> }} io
- * @param {{ step: string, input: string, submit: () => Promise<void>, done: () => Promise<unknown>, reopen?: () => Promise<void>, length?: number, refuse?: (alert: string) => void }} opts
+ * @param {{ step: string, input: string, submit: () => Promise<void>, done: () => Promise<unknown>, reopen?: () => Promise<void>, length?: number|number[], refuse?: (alert: string) => void }} opts
  *   refuse: throws for a portal refusal that no captcha retry can fix (the retry then hits a disabled button)
- *   length: known captcha length — an OCR read of any other length is not submitted (saves a try)
+ *   length: known captcha length(s) — an OCR read of any other length is not submitted (saves a try)
  */
 async function solveCaptcha(page, io, opts) {
   const { step, input, submit, done, reopen } = opts;
@@ -180,8 +181,9 @@ async function solveCaptcha(page, io, opts) {
       if (!reopen) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, 'captcha box closed');
       await reopen();
     }
-    const { image, answer: auto } = await ocrAnswer(page, io, opts, state, await captchaImage(page, input));
-    const answer = auto || (await askDriver(page, io, opts, state, image));
+    const ocr = await ocrAnswer(page, io, opts, state, await captchaImage(page, input));
+    const auto = ocr.answer;
+    const { answer, image } = auto ? ocr : await askDriver(page, io, opts, state, ocr.image);
     // The modal can close by itself (Enter / portal auto-submit) — only fill + submit while it is still up.
     const box = page.locator(input);
     if (await box.isVisible()) await box.fill(answer);
@@ -191,7 +193,10 @@ async function solveCaptcha(page, io, opts) {
       .some((m) => new RegExp(re, 'i').test(m.innerText)), MISMATCH.source, { timeout: VERDICT_MS }).then(() => false, () => null);
     const verdict = await Promise.race([ok, bad]);
     // no verdict yet: a slow next page (eTransPgi >15s, HR 6165f0c4) gets one more VERDICT_MS before failing
-    if (verdict === true || (verdict === null && (await done().then(() => true, () => false)))) return;
+    if (verdict === true || (verdict === null && (await done().then(() => true, () => false)))) {
+      if (!auto) keepMiss(image, `label-${answer}`); // the portal took the driver's answer: a labelled OCR sample
+      return;
+    }
     const alert = await alertText(page);
     // a refusal popup that is not a captcha mismatch ("No data found", HR 754e5fe7 1 Dec) lands here: give it its own code
     if (verdict === null) opts.refuse?.(alert);

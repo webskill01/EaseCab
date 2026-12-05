@@ -42,6 +42,9 @@ const PROBE_TRIES = 8; // own session + 7 fresh: only ~3 in 10 ProxyEmpire mobil
 const LOAD_MS = 90_000; // committed eGRAS tab → domcontentloaded, same reasoning
 const VEHICLE = /\b[A-Z]{2}\s?\d{1,2}\s?[A-Z]{0,3}\s?\d{3,4}\b/g; // masked out of logged page text
 const GO_CLICK_MS = 8000; // then a DOM click (clickGo)
+// himkosh answers a wrong code with this alert on a fresh page (new captcha): retry at once, not after VERDICT_MS (~23s each, 4/16 HP filings 3-5 Dec)
+const WRONG_CODE = /wrong verification code|invalid (captcha|verification|security) code/i;
+const RELOAD_MS = 10_000;
 
 /** Tags the controls this page needs; returns which were found (names only — never values: PII). */
 async function tagControls(page, { mode, bank }) {
@@ -76,13 +79,13 @@ async function controls(page) {
     .slice(0, 25).join(' ')).catch(() => '');
 }
 
-/** OCR of the treasury captcha ('' on a miss — the image is kept for tuning). */
+/** OCR of the treasury captcha ('' on a miss — the image is kept for tuning). @returns {{ image: string, read: string }} */
 async function answerCaptcha(page, io) {
   const image = await captchaImage(page, '[data-ec=cap]');
   const read = await readCaptcha(image);
   io.log?.(`captcha treasury: OCR ${read ? 'answered' : 'missed'} "${read}"`);
   if (!read) keepMiss(image, read);
-  return read;
+  return { image, read };
 }
 
 /**
@@ -91,7 +94,18 @@ async function answerCaptcha(page, io) {
  * Playwright's reason (e.g. "<div …> intercepts pointer events") to map the overlay.
  */
 async function clickGo(page, io) {
-  await page.click('[data-ec=go]', { timeout: GO_CLICK_MS }).catch(async (e) => {
+  // covered (eGRAS <div tabindex> overlay, 10/32 HR filings 3-5 Dec): Playwright would retry for GO_CLICK_MS first
+  const cover = await page.$eval('[data-ec=go]', (b) => {
+    b.scrollIntoView({ block: 'center' });
+    const r = b.getBoundingClientRect();
+    const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+    return top && top !== b && !b.contains(top) ? `${top.tagName.toLowerCase()}${top.id ? `#${top.id}` : ''}` : '';
+  }).catch(() => '');
+  if (cover) {
+    io.log?.(`treasury go: covered by <${cover}> — DOM click`);
+    return page.$eval('[data-ec=go]', (b) => b.click());
+  }
+  return page.click('[data-ec=go]', { timeout: GO_CLICK_MS }).catch(async (e) => {
     const why = e.message.split('\n').find((l) => /intercepts|not visible|not enabled|not stable/i.test(l)) || e.message.split('\n')[0];
     // clicked already, timed out after (waiting on its navigation): a 2nd click would post a 2nd challan
     if (/click action done/i.test(e.message)) return io.log?.('treasury go: clicked, slow navigation');
@@ -114,13 +128,29 @@ async function attempt(page, cfg, captured, io) {
   // ponytail: ticks every visible checkbox — these pages only have the declaration
   // 2s cap: an untickable box sat out Playwright's 30s default on every HP filing (2026-11-12 timeline)
   for (let i = 0; i < found.boxes; i += 1) await page.check(`[data-ec=box${i}]`, { timeout: 2000 }).catch(() => {});
-  let read = found.cap ? await answerCaptcha(page, io) : '';
+  let { image, read } = found.cap ? await answerCaptcha(page, io) : { image: '', read: '' };
+  const typed = found.cap && !read;
   // OCR miss → the driver types it in the app (as on Vahan). Giving up here used to hand the driver
   // the treasury page to pay outside the app → pending portal attempt / amount mismatch (2026-11-13).
-  if (found.cap && !read) read = await io.captcha({ step: 'treasury', image: await captchaImage(page, '[data-ec=cap]') });
+  if (typed) read = await io.captcha({ step: 'treasury', image });
   if (read) await page.fill('[data-ec=cap]', read);
-  await clickGo(page, io);
-  return Promise.race([captured, page.waitForTimeout(VERDICT_MS).then(() => null)]);
+  let onDialog;
+  const wrong = new Promise((r) => { onDialog = (d) => WRONG_CODE.test(d.message()) && r('wrong'); });
+  page.on('dialog', onDialog);
+  try {
+    await clickGo(page, io);
+    const out = await Promise.race([captured, wrong, page.waitForTimeout(VERDICT_MS).then(() => null)]);
+    if (out !== 'wrong') {
+      if (out && typed) keepMiss(image, `label${read}`); // the portal took the driver's answer: a labelled sample
+      return out;
+    }
+    if (!typed) keepMiss(image, `rejected${read}`);
+    io.log?.('treasury: wrong code — new captcha');
+    await page.waitForLoadState('load', { timeout: RELOAD_MS }).catch(() => {});
+    return null;
+  } finally {
+    page.off('dialog', onDialog);
+  }
 }
 
 /** The context page that reached the treasury host (same tab or a popup). */

@@ -6,6 +6,8 @@ Decodes the model output itself instead of ddddocr.classification():
   non-ASCII, so a position a CJK glyph won simply vanished (2026-11-06: "suad3" for a 6-char code).
   Here the argmax is taken over the captcha alphabet only (a-z A-Z 0-9 # @, '井' read as '#').
 - a read one char too long (noise read as a char, e.g. "ssju7#M") drops its least-confident char.
+- a Vahan read one char short: its & $ @ decode as CTC blank (18/20 Vahan misses, Nov-Dec), so the
+  widest blank run gets the likeliest of them (fill_symbol).
 """
 import base64
 import io
@@ -28,30 +30,47 @@ charset = engine.charset_manager.get_charset()
 # index 0 is the CTC blank
 ALLOWED = np.array([0] + [i for i, c in enumerate(charset)
                           if i and c and (c in LOOKALIKE or (c.isascii() and (c.isalnum() or c in '#@')))])
+SYMBOLS = [i for i, c in enumerate(charset) if c and c in '&$@#＆']  # full charset ids: never argmax winners, only for fill_symbol
 INPUT = engine.session.get_inputs()[0].name
 
 
 def read(png):
-    """[(char, confidence)] via greedy CTC over the allowed alphabet."""
-    x = engine._preprocess_image(Image.open(io.BytesIO(png)), False)  # ponytail: private API, pinned ddddocr 1.6.1
+    """[(char, confidence)] via greedy CTC over the allowed alphabet; + the raw logits and each char's step (fill_symbol)."""
+    img = Image.open(io.BytesIO(png))
+    if 'A' in img.getbands() or 'transparency' in img.info:  # transparent bg (Online Permit) → white, else 'L' makes it black
+        img = Image.alpha_composite(Image.new('RGBA', img.size, 'white'), img.convert('RGBA'))
+    x = engine._preprocess_image(img, False)  # ponytail: private API, pinned ddddocr 1.6.1
     out = engine.session.run(None, {INPUT: x})[0]
-    logits = (out[:, 0, :] if out.shape[1] == 1 else out[0])[:, ALLOWED]
+    full = out[:, 0, :] if out.shape[1] == 1 else out[0]
+    logits = full[:, ALLOWED]
     p = np.exp(logits - logits.max(1, keepdims=True))
     p /= p.sum(1, keepdims=True)
-    chars, prev = [], 0
+    chars, steps, prev = [], [], 0
     for t, k in enumerate(p.argmax(1)):
         if k and k != prev:
+            steps.append(t)
             chars.append([LOOKALIKE.get(charset[ALLOWED[k]], charset[ALLOWED[k]]), p[t, k]])
         elif k and k == prev:
             chars[-1][1] = max(chars[-1][1], p[t, k])
         prev = k
     # ponytail: confidence threshold, not a retrained model; misses keep landing in easecab-ocr-misses for tuning
-    return [['@', p] if c in ROUND and p < AT_BELOW else [c, p] for c, p in chars]
+    return [['@', p] if c in ROUND and p < AT_BELOW else [c, p] for c, p in chars], full, steps
+
+
+def fill_symbol(full, steps, chars):
+    """Vahan read one short: the symbol sat in the widest blank run between reads (or at an end); it gets the
+    symbol the model rated highest there. ponytail: 13/18 short Vahan misses right (Dec set); a wrong pick is
+    one rejected try, the same cost as the refresh it replaces. Retrain the model if symbols ever dominate."""
+    edges = [-1] + list(steps) + [len(full)]
+    _, i = max((edges[j + 1] - edges[j], j) for j in range(len(edges) - 1))
+    run = full[edges[i] + 1:edges[i + 1]]
+    k = max(SYMBOLS, key=lambda s: run[:, s].max()) if len(run) else SYMBOLS[0]
+    return chars[:i] + [['&' if charset[k] == '＆' else charset[k], 0.0]] + chars[i:]
 
 
 FLAT = set('csuvwxzo')  # lowercase = uppercase shape, shorter (no ascender)
-XHIGH = set('aemnr')    # lowercase other shape, but no ascender: reaching the cap line = uppercase
-DESC = set('pyg')       # lowercase hangs below the baseline (not q: a serif Q's tail dips too)
+XHIGH = set('aemnrq')   # lowercase other shape, but no ascender: reaching the cap line = uppercase (Q starts there, q at x-height)
+DESC = set('pygfj')     # lowercase hangs below the baseline; italic f/j too, F/J sit on it (Dec misses Pjjhf, bzfmg)
 WIDE_TOP = set('bdh')   # both ascend; B/D/H are wide across the top, b/d/h only a stem
 
 
@@ -83,15 +102,24 @@ def glyphs(ink):
     return out
 
 
+def flat_grey(png):
+    im = Image.open(io.BytesIO(png)).convert('RGBA')
+    flat = Image.new('RGBA', im.size, 'white')
+    flat.alpha_composite(im)
+    return np.asarray(flat.convert('L'))
+
+
+def canvas(grey):
+    """The declaration's clean white canvas (Vahan: ~2% white)."""
+    return (grey > 200).mean() >= 0.5
+
+
 def fix_case(png, chars):
     """Declaration captcha (clean text on white, case-sensitive): OCR mixes up c/C, k/K, w/W, x/X…
     (2026-11-12: 6yspCT read 6yspcT, Ny9Kqv read Ny9kqv). Glyph height settles it. Vahan's noisy
     captcha is case-insensitive, so it is left alone."""
-    im = Image.open(io.BytesIO(png)).convert('RGBA')
-    flat = Image.new('RGBA', im.size, 'white')
-    flat.alpha_composite(im)
-    grey = np.asarray(flat.convert('L'))
-    if (grey > 200).mean() < 0.5:  # not the white canvas (Vahan: ~2% white)
+    grey = flat_grey(png)
+    if not canvas(grey):
         return chars
     ink = grey < 128
     blobs = glyphs(ink)
@@ -113,6 +141,13 @@ def fix_case(png, chars):
             c = 'K' if ys[arm].min() - cap < tall else 'k'
         elif low in DESC:
             c = low if ys.max() - base > tall else c.upper()
+        elif low == 't':  # t stops ~2px under the cap line, T sits on it; its crossbar is as wide as T's bar
+            c = 'T' if ys.min() - cap < 0.08 * (base - cap) else 't'
+        elif low == 'l':  # L's foot runs along the baseline, l is a stem
+            foot = ys >= ys.max() - 0.2 * (ys.max() - ys.min())
+            c = 'L' if np.ptp(xs[foot]) > 0.55 * np.ptp(xs) else 'l'
+        if low in '0oa' and ys.min() - cap < tall and ys.max() - base > tall:  # cap line to under the baseline: only @ (qu@XH read quOXH)
+            c = '@'
         out.append([c, p])
     return out
 
@@ -128,8 +163,11 @@ if __name__ == '__main__':
     for line in sys.stdin:
         try:
             length, b64 = line.split(' ', 1) if ' ' in line else ('0', line)
-            png = base64.b64decode(b64.strip())
-            print(fit(fix_case(png, read(png)), int(length)), flush=True)
+            png, length = base64.b64decode(b64.strip()), int(length)
+            chars, full, steps = read(png)
+            if length and len(chars) == length - 1 and not canvas(flat_grey(png)):
+                chars = fill_symbol(full, steps, chars)
+            print(fit(fix_case(png, chars), length), flush=True)
         except Exception as e:  # bad image -> empty answer; the caller refreshes / asks the driver
             print('', flush=True)
             print(f'ocr error: {e}', file=sys.stderr, flush=True)

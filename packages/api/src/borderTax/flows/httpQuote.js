@@ -14,6 +14,7 @@ const { portalError } = require('./portal');
 const { istInput, portalWindow } = require('./checkpostv4');
 const { API, createApi } = require('./checkpostApi');
 const { payBody } = require('./payBody');
+const { keepMiss } = require('../ocr');
 
 const MODULE = 'NON NCR';
 const CAPTCHA_LEN = 6;
@@ -107,10 +108,12 @@ async function vahan(call, job, readCaptcha) {
   for (let tryNo = 1; tryNo <= CAPTCHA_TRIES; tryNo += 1) {
     const g = await call(API.REPORT, 'report/gencode', { regnNo: job.vehicleNo });
     if (!g?.imageData) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, 'captcha did not load');
-    const token = await readCaptcha(`data:image/png;base64,${g.imageData}`, CAPTCHA_LEN);
-    if (token.length !== CAPTCHA_LEN) continue;
+    const image = `data:image/png;base64,${g.imageData}`;
+    const token = await readCaptcha(image, CAPTCHA_LEN);
+    if (token.length !== CAPTCHA_LEN) { keepMiss(image, token); continue; }
     const v = await call(API.REPORT, 'rpt/VahanDtls', { ...q, token });
     if (v?.status === 'Success') return v;
+    keepMiss(image, `rejected-${token}`); // ponytail: any refusal counts as a wrong read — a human labels the dir anyway
     last = String(v?.message || v?.aitpStatusDesc || v?.status || '');
     if (LOCKOUT.test(last)) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, `vahan lockout: ${last.slice(0, 120)}`);
     if (SAME_STATE.test(last)) throw portalError(BORDER_TAX_FAILURE.SAME_STATE, last);

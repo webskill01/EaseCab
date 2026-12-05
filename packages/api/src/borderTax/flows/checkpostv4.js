@@ -242,7 +242,8 @@ async function disclaimerStep(page, io, pay) {
   await page.waitForSelector('#inputcap', { state: 'visible' });
   await solveCaptcha(page, io, {
     step: 'declaration',
-    input: '#inputcap', length: VAHAN_CAPTCHA_LEN, // six too (every read 2026-11-12); a short read refreshes, not submits
+    // five or six: 8 of 18 kept "misses" (Nov-Dec) were right 5-char reads refreshed away; any other length refreshes
+    input: '#inputcap', length: [VAHAN_CAPTCHA_LEN - 1, VAHAN_CAPTCHA_LEN],
     submit: async () => { // a captcha retry is already ticked: no summary modal — don't sit out 5s for it
       const ticked = await page.isChecked('#exampleCheck1');
       await page.check('#exampleCheck1'); // driver accepted the declaration in-app
