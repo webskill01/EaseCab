@@ -69,6 +69,9 @@ self.addEventListener('push', (event) => {
       badge: '/icons/icon-96.png',
       tag: d.source ? `ride-${d.source}` : 'ride',
       renotify: true,
+      // border tax waiting on the driver (amount / QR / code): stays up until tapped and buzzes (when not silent)
+      requireInteraction: d.type === 'border_tax_action',
+      vibrate: d.type === 'border_tax_action' ? [400, 150, 400, 150, 600] : undefined,
       data: { url: d.url || '/feed' },
       actions: [{ action: 'view', title: d.action || 'View ride' }],
     })),

@@ -221,6 +221,10 @@ describe('reopenAfterBack', () => {
     expect(reopenAfterBack(f('awaiting_payment'), { id: 'a', status: 'filling' })?.id).toBe('a') // a98a4e2e: QR came up
     expect(reopenAfterBack(f('awaiting_payment'), { id: 'a', status: 'awaiting_payment' })).toBeNull() // closed the QR itself
     expect(reopenAfterBack(f('failed'), null)).toBeNull()
+    // the amount: status stays filling, so Back during the run must still reopen it (42 no-answers, Nov–Dec)
+    const fare = [{ id: 'a', status: 'filling', live: { fare: { taxPaise: 23000 } } }]
+    expect(reopenAfterBack(fare, { id: 'a', status: 'filling' })?.id).toBe('a')
+    expect(reopenAfterBack(fare, { id: 'a', status: 'fare' })).toBeNull() // closed the amount itself
   })
 })
 

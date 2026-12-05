@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { ChevronLeft } from '@/components/ui/icons'
 import { useFilings, useBorderTaxActions, useFee, payFee } from '../hooks/useBorderTax'
-import { emptyForm, formFrom, toCreateBody, createErrorKey, resumable, reopenAfterBack } from '../lib/borderTax'
+import { emptyForm, formFrom, toCreateBody, createErrorKey, resumable, reopenAfterBack, btPhase } from '../lib/borderTax'
 import { BorderTaxForm } from './BorderTaxForm'
 import { FilingHistory } from './FilingHistory'
 import { FilingSheet } from './FilingSheet'
@@ -33,7 +33,7 @@ export function BorderTaxScreen() {
   // tab or pressed back) until the driver opens or closes something.
   // After Back on a running filing it opens again once it needs the driver (QR / code up).
   const openId = picked === undefined ? (resumable(filings.data)?.id ?? null) : (picked ?? reopenAfterBack(filings.data, dismissed)?.id ?? null)
-  const close = (f) => { setDismissed(f ? { id: f.id, status: f.status } : null); setOpenId(null) }
+  const close = (f) => { setDismissed(f ? { id: f.id, status: btPhase(f) } : null); setOpenId(null) }
 
   // ?open=<id> (late-payment push / feed popup) opens that filing's receipt
   useEffect(() => {

@@ -65,7 +65,7 @@ function createRunner({ service, repo, newPage, logger, r2, alert = () => {}, on
         if ((await repo.findById(id))?.status === S.CANCELLED) throw portalError(F.PORTAL_ERROR, STOPPED);
         const t0 = Date.now();
         await repo.setJob(id, { step: 'fare', fare: JSON.stringify({ taxPaise, from, upto }), deadline: until(BORDER_TAX.FARE_CONFIRM_SEC) });
-        nudge(req, 'fare', 'FARE');
+        nudge({ ...req, taxPaise }, 'fare', 'FARE'); // the push says the amount
         const answer = await repo.popAnswer(conn, id, BORDER_TAX.FARE_CONFIRM_SEC);
         await repo.setJob(id, { step: 'filling', fare: '', deadline: '' });
         logger.info({ id }, `fare ${answer ?? 'no answer'} after ${Math.round((Date.now() - t0) / 1000)}s`);

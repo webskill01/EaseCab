@@ -105,7 +105,7 @@ const BORDER_TAX_ACTION_PUSH = Object.freeze({
   ACTION: 'Open',
   TITLE: '⏳ Border tax: aapka wait ho raha hai',
   QR: '{vehicle} ka {state} border tax QR taiyaar hai. Jaldi pay karo, QR kuch minute mein band ho jayega.',
-  FARE: '{vehicle} ka {state} border tax amount aa gaya hai. App kholke OK karo.',
+  FARE: '{vehicle} ka {state} border tax ₹{amount} aa gaya hai. App kholke OK karo, 2 minute mein band ho jayega.',
   CAPTCHA: '{vehicle} ke liye code daalna hai. App kholke code bharo.',
 });
 

@@ -7,7 +7,7 @@ import { Plus, Minus, Verified, ChevD } from '@/components/ui/icons'
 import { FormIssues } from '@/components/ui/FormIssues'
 import { SavedVehicleOptions, SAVED_RC_LIST } from '@/features/profile/components/SavedVehicleOptions'
 import { BT_STATES, BT_SEATS, BT_MAX_DAYS, BT_MAX_AHEAD_DAYS, BT_DAYS_MODE, isDaysMode, btIssues, isStarted, validUpto, fmtWhen, titleCase, toLocalInput, ownFee, rupees, fmtClock, siteDown } from '../lib/borderTax'
-import { useFilings, useSecondsLeft, useLiveStates, useDownSites } from '../hooks/useBorderTax'
+import { useFilings, useSecondsLeft, useLiveStates, useDownSites, useEstimate } from '../hooks/useBorderTax'
 
 const CARD = 'rounded-ec-card border border-ec-line bg-white p-4 shadow-ec-card'
 const FIELD = 'h-12 w-full rounded-xl border border-ec-line bg-white px-3 text-[14px] font-semibold text-ec-ink outline-none focus:border-ec-blue'
@@ -45,6 +45,16 @@ function LatestFee({ form }) {
       {t('bt.fee.mine', { amount: rupees(fee), n: form.days })}
     </p>
   )
+}
+
+/** "About ₹545 for HP, 4+1 seats": this cab's own last fee, else our usual quote for the combo; nothing when unsure. */
+function AboutFee({ form }) {
+  const t = useTranslations('seva')
+  const own = ownFee(useFilings().data, form)
+  const usual = useEstimate(form).data?.taxPaise ?? null
+  const tax = (isDaysMode(form) ? own : null) ?? usual
+  if (!tax) return null
+  return <p className="text-[13.5px] font-extrabold leading-snug text-ec-ink">{t('bt.fee.about', { amount: rupees(tax), state: form.stateCd, seats: form.seats })}</p>
 }
 
 function DaysStepper({ days, onChange, label }) {
@@ -164,9 +174,12 @@ export function BorderTaxForm({ form, onChange, onSubmit, submitting, error, bus
           <FormIssues items={issues.map((k) => t(`bt.issues.${k}`))} />
           {errorText && <p className="rounded-xl bg-ec-dangerBg px-3 py-2 text-[13px] font-semibold text-ec-danger" role="status">{errorText}</p>}
           <div className="flex items-center gap-3">
-            {fee?.feePaise
-              ? <p className="flex-1 text-[12px] font-semibold leading-snug text-ec-ink60">{t('bt.feeNote')}</p>
-              : <p className="flex-1 text-[12px] font-semibold leading-snug text-ec-successTx">{t(fee?.credit ? 'bt.creditNote' : 'bt.freeNote')}</p>}
+            <div className="min-w-0 flex-1">
+              <AboutFee form={form} />
+              {fee?.feePaise
+                ? <p className="text-[12px] font-semibold leading-snug text-ec-ink60">{t('bt.feeNote')}</p>
+                : <p className="text-[12px] font-semibold leading-snug text-ec-successTx">{t(fee?.credit ? 'bt.creditNote' : 'bt.freeNote')}</p>}
+            </div>
             <Button type="button" size="lg" className="min-w-[150px]" disabled={submitting || Boolean(busyLeft)} onClick={pay}>
               {submitting ? t('bt.submitting') : t('bt.submit')}
             </Button>

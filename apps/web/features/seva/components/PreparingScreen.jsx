@@ -1,7 +1,9 @@
 'use client'
 
+import { useEffect } from 'react'
 import { useTranslations } from 'next-intl'
-import { ChevL, Check, ShieldOk, Warning } from '@/components/ui/icons'
+import { ChevL, Check, ShieldOk, Warning, Timer } from '@/components/ui/icons'
+import { PUSH_SOUND_URL } from '@/features/notifications/components/PushSoundPlayer'
 import { useBorderTaxActions, useSecondsLeft } from '../hooks/useBorderTax'
 import { Button } from '@/components/ui/button'
 import { BT_STATUS as S, BT_STATES, BT_PREP_SEC, BT_CAPTCHA_SEC, BT_FARE_SEC, rupees, prepStep, prepDeadline, daysOf, isDaysMode, fmtWhen, fmtClock } from '../lib/borderTax'
@@ -69,21 +71,35 @@ export function SummaryCard({ f }) {
   )
 }
 
-/** The govt site's real amount, held before Pay Online (which blocks the vehicle ~30 min on the portal). */
-function FareCard({ fare, pending, onAnswer }) {
+const FARE_BUZZ = [400, 150, 400, 150, 600]
+
+/**
+ * The govt site's real amount, held before Pay Online (which blocks the vehicle ~30 min on the portal), as a
+ * full-screen alert: 42 of 73 declines (21 Nov–5 Dec) were drivers who never answered it. Sound + buzz once
+ * on arrival (the driver tapped File, so the page may play audio).
+ */
+function FareAlert({ fare, seconds, pending, onAnswer }) {
   const t = useTranslations('seva')
   const from = fmtWhen(fare.from)
   const upto = fmtWhen(fare.upto)
+  useEffect(() => {
+    navigator.vibrate?.(FARE_BUZZ)
+    new Audio(PUSH_SOUND_URL).play().catch(() => {}) // autoplay refused: the buzz + screen still show it
+  }, [])
   return (
-    <div className="animate-in fade-in-0 slide-in-from-bottom-3 rounded-ec-card bg-white px-5 pb-4 pt-5 text-center shadow-ec-card duration-300 motion-reduce:animate-none">
-      <p className="text-[12.5px] font-bold uppercase tracking-wide text-ec-ink60">{t('bt.fare.label')}</p>
-      <p className="mt-0.5 text-[40px] font-extrabold leading-none tracking-tight text-ec-blueInk tabular-nums">{rupees(fare.taxPaise)}</p>
-      <p className="mx-auto mt-3 w-fit rounded-full bg-ec-sky px-3 py-1 text-[12.5px] font-bold text-ec-blueInk">
-        {from.date}, {from.time} → {upto.date}, {upto.time}
-      </p>
-      <p className="mx-auto mt-3 flex w-fit items-center gap-1.5 text-[13.5px] font-extrabold text-ec-successTx"><ShieldOk size={18} />{t('bt.fare.noCommission')}</p>
-      <Button type="button" size="lg" className="mt-4 w-full" disabled={pending} onClick={() => onAnswer(true)}>{t('bt.fare.continue')}</Button>
-      <button type="button" disabled={pending} onClick={() => onAnswer(false)} className="mt-1 w-full rounded-xl bg-white py-2.5 text-[14px] font-bold text-ec-danger disabled:opacity-50">{t('bt.fare.cancel')}</button>
+    <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center px-4" role="alertdialog" aria-modal="true" aria-label={t('bt.fare.label')}>
+      <div className="absolute inset-0 animate-ec-scrim-in bg-ec-ink/45 motion-reduce:animate-none" aria-hidden="true" />
+      <div className="relative w-full max-w-[400px] animate-in fade-in-0 zoom-in-95 rounded-ec-card bg-white px-5 pb-4 pt-5 text-center shadow-ec-card duration-300 motion-reduce:animate-none">
+        <p className="text-[12.5px] font-bold uppercase tracking-wide text-ec-ink60">{t('bt.fare.label')}</p>
+        <p className="mt-0.5 text-[40px] font-extrabold leading-none tracking-tight text-ec-blueInk tabular-nums">{rupees(fare.taxPaise)}</p>
+        <p className="mx-auto mt-3 w-fit rounded-full bg-ec-sky px-3 py-1 text-[12.5px] font-bold text-ec-blueInk">
+          {from.date}, {from.time} → {upto.date}, {upto.time}
+        </p>
+        <p className="mx-auto mt-3 flex w-fit items-center gap-1.5 text-[13.5px] font-extrabold text-ec-successTx"><ShieldOk size={18} />{t('bt.fare.noCommission')}</p>
+        <Button type="button" size="lg" className="mt-4 w-full" disabled={pending} onClick={() => onAnswer(true)}>{t('bt.fare.continue')}</Button>
+        <button type="button" disabled={pending} onClick={() => onAnswer(false)} className="mt-1 w-full rounded-xl bg-white py-2.5 text-[14px] font-bold text-ec-danger disabled:opacity-50">{t('bt.fare.cancel')}</button>
+        <p className="mt-1 flex items-center justify-center gap-1.5 text-[12.5px] font-semibold tabular-nums text-ec-ink60" role="timer"><Timer size={15} />{t('bt.fare.timeLeft', { time: fmtClock(seconds) })}</p>
+      </div>
     </div>
   )
 }
@@ -113,9 +129,8 @@ export function PreparingScreen({ f, onBack }) {
       </div>
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 pb-8 pt-3">
         <Ring seconds={seconds} total={captcha ? BT_CAPTCHA_SEC : fare ? BT_FARE_SEC : BT_PREP_SEC} />
-        {fare
-          ? <FareCard fare={fare} pending={pending} onAnswer={(confirm) => a.fare.mutate({ id: f.id, confirm })} />
-          : <h2 className="text-center text-[19px] font-extrabold tracking-tight text-ec-ink">{t('bt.prep.title')}</h2>}
+        <h2 className="text-center text-[19px] font-extrabold tracking-tight text-ec-ink">{t('bt.prep.title')}</h2>
+        {fare && <FareAlert fare={fare} seconds={seconds} pending={pending} onAnswer={(confirm) => a.fare.mutate({ id: f.id, confirm })} />}
         {!deadline && <p className="-mt-3 text-center text-[13px] font-semibold text-ec-ink60">{startsIn ? t('bt.prep.startsIn', { time: fmtClock(startsIn) }) : t('bt.prep.queued')}</p>}
         {captcha && (
           <div className="rounded-ec-card border border-ec-skyDeep bg-white px-4 py-4">

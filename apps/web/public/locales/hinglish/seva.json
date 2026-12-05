@@ -181,13 +181,15 @@
       "note": "Sarkari payment page 5 minute ke liye khulega. Pehle treasury page khule to Continue dabayein."
     },
     "fee": {
-      "mine": "Is cab ka pichla tax is state mein: {amount}, {n} din"
+      "mine": "Is cab ka pichla tax is state mein: {amount}, {n} din",
+      "about": "Lagbhag {amount} — {state}, {seats} seats"
     },
     "fare": {
       "label": "Sarkari tax",
       "noCommission": "0% commission",
       "continue": "Aage badhein",
-      "cancel": "Cancel karein"
+      "cancel": "Cancel karein",
+      "timeLeft": "OK karne ke liye {time} bache"
     },
     "qr": {
       "title": "Border Tax bharein",
@@ -209,7 +211,6 @@
       "complete": "Apni payment poori karein",
       "windowEnds": "Payment ka samay khatam hoga",
       "beforeT": "Timer khatam hone se pehle pay karein",
-      "beforeS": "QR band hone se pehle pay karein, warna gaadi 30 minute ke liye ruk jayegi.",
       "fetchTitle": "Aapki receipt la rahe hain",
       "fetchSub": "Payment ho gaya. Govt site se receipt la rahe hain.",
       "fetchIn": "Receipt itne time mein aayegi",

@@ -76,12 +76,9 @@ export function PayQrSheet({ f, onClose }) {
           <p className="mt-1 text-[12.5px] font-bold text-ec-blueInk">{t('bt.prep.validity', { from: `${from.date}, ${from.time}`, to: `${upto.date}, ${upto.time}` })}</p>
         </div>
         {!expired && (
-          <div className="flex gap-3 rounded-ec-card border border-amber-200 bg-ec-warnBg px-4 py-3 text-left">
-            <span className="mt-0.5 shrink-0 text-ec-warning"><Warning size={20} /></span>
-            <div>
-              <p className="text-[14px] font-extrabold text-ec-ink">{t('bt.qr.beforeT')}</p>
-              <p className="mt-0.5 text-[12.5px] font-medium leading-snug text-ec-ink60">{t('bt.qr.beforeS')}</p>
-            </div>
+          <div className="flex items-center gap-3 rounded-ec-card border border-amber-200 bg-ec-warnBg px-4 py-3 text-left">
+            <span className="shrink-0 text-ec-warning"><Warning size={20} /></span>
+            <p className="text-[14px] font-extrabold text-ec-ink">{t('bt.qr.beforeT')}</p>
           </div>
         )}
         <p className="rounded-xl bg-ec-sky px-4 py-3 text-[12.5px] font-semibold leading-snug text-ec-blueInk">{t('bt.qr.wait')}</p>

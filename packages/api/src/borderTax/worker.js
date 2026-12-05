@@ -97,7 +97,8 @@ async function main() {
     const { staleTokens } = await pushSender.sendToTokens({ tokens, data: { type: p.TYPE, source: p.SOURCE, title: p.TITLE, body, url, action: p.ACTION } });
     await pushRepo.pruneTokens(staleTokens);
   };
-  const fill = (text, req) => text.replace('{vehicle}', req.vehicleNo).replace('{state}', BORDER_TAX_STATES[req.stateCd]?.name || req.stateCd);
+  const fill = (text, req) => text.replace('{vehicle}', req.vehicleNo).replace('{state}', BORDER_TAX_STATES[req.stateCd]?.name || req.stateCd)
+    .replace('{amount}', Math.round((req.taxPaise || 0) / 100));
   // payment found after the QR timed out: tell the driver (the feed banner covers a missed push)
   const onLatePaid = (req) => pushTo(req.userId, PAID_PUSH, fill(PAID_PUSH.BODY, req), `${PAID_PUSH.CLICK_PATH}?open=${req.id}`);
   // QR / amount / captcha waiting and the app not on it → opens that filing (?open=)

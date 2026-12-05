@@ -181,13 +181,15 @@
       "note": "Govt payment page opens for 5 minutes. If a treasury page opens first, tap Continue."
     },
     "fee": {
-      "mine": "This cab's last tax in this state: {amount} for {n, plural, one {# day} other {# days}}"
+      "mine": "This cab's last tax in this state: {amount} for {n, plural, one {# day} other {# days}}",
+      "about": "About {amount} for {state}, {seats} seats"
     },
     "fare": {
       "label": "Govt tax",
       "noCommission": "0% commission",
       "continue": "Continue",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "timeLeft": "{time} left to confirm"
     },
     "qr": {
       "title": "Pay Border Tax",
@@ -209,7 +211,6 @@
       "complete": "Complete your payment",
       "windowEnds": "Payment window ends in",
       "beforeT": "Pay before the timer ends",
-      "beforeS": "Pay before the QR expires, or this vehicle is locked for about 30 minutes.",
       "fetchTitle": "Getting your receipt",
       "fetchSub": "Payment done. We're getting your receipt from the govt site.",
       "fetchIn": "Receipt expected in",

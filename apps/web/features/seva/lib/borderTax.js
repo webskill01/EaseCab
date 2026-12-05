@@ -93,14 +93,17 @@ export function resumable(filings, now = Date.now(), opened = readOpened()) {
 }
 
 const NEEDS_DRIVER = Object.freeze([BT_STATUS.AWAITING_CAPTCHA, BT_STATUS.AWAITING_PAYMENT])
+/** Where the filing waits: its status, or 'fare' while the amount waits for OK (status stays filling). */
+export const btPhase = (f) => (f.live?.fare ? 'fare' : f.status)
+
 /**
- * Driver pressed Back while the filing ran (`dismissed` = {id, status} at that moment): the latest filing
- * opens again once it needs them (code / QR) in a status they haven't already closed (a98a4e2e 2026-11-23).
+ * Driver pressed Back while the filing ran (`dismissed` = {id, status: btPhase} at that moment): the latest filing
+ * opens again once it needs them (code / amount / QR) in a phase they haven't already closed (a98a4e2e 2026-11-23).
  */
 export function reopenAfterBack(filings, dismissed) {
   const f = filings?.[0]
-  if (!f || !NEEDS_DRIVER.includes(f.status)) return null
-  return dismissed?.id === f.id && dismissed.status === f.status ? null : f
+  if (!f || !(NEEDS_DRIVER.includes(f.status) || f.live?.fare)) return null
+  return dismissed?.id === f.id && dismissed.status === btPhase(f) ? null : f
 }
 
 const LATE_KEY = 'ec-bt-late-seen'
