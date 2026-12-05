@@ -46,6 +46,6 @@ test('OCR benchmark: labelled live misses stay at or above the floor', async (t)
     if (vahan ? got.toLowerCase() !== want.toLowerCase() : got !== want) bad.push(`${file}: ${want} read ${got}`);
   }
   const right = Object.keys(labels).length - bad.length;
-  // 8/39 before the Dec fixes (symbol fill, f/j/q/t/l/@ case rules); 31/39 after
-  assert.ok(right >= 31, `${right}/${Object.keys(labels).length}\n${bad.join('\n')}`);
+  // 8/39 before the Dec fixes (symbol fill, f/j/q/t/l/@ case rules); 34/39 after (2 x "$", 3 touching glyphs left)
+  assert.ok(right >= 34, `${right}/${Object.keys(labels).length}\n${bad.join('\n')}`);
 });

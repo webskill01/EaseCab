@@ -43,6 +43,8 @@ const VALIDITY = Object.freeze([
   { key: 'insUpto', code: null },
   { key: 'taxValidity', code: null, flag: 'taxValidty' },
 ]);
+const SETUP_TTL_MS = 10 * 60_000;
+const setupCache = new Map(); // stateCd → { at, setup }; ponytail: per process, same as directLockedUntil
 let directLockedUntil = 0; // ponytail: per process (the worker is one); share via Redis if filings ever run in several
 
 const code = (x) => String(x && typeof x === 'object' ? x.code : x);
@@ -102,10 +104,10 @@ function calcBody(slabs, v, ctx) {
 }
 
 /** Vahan details behind the captcha: OCR, a short read or a refusal → fresh captcha (the portal's own retry). */
-async function vahan(call, job, readCaptcha) {
+async function vahan(call, job, readCaptcha, tries = CAPTCHA_TRIES) {
   const q = { regnNo: job.vehicleNo, stateCd: job.stateCd, urlInsurance: '', checkpostModule: MODULE };
   let last = '';
-  for (let tryNo = 1; tryNo <= CAPTCHA_TRIES; tryNo += 1) {
+  for (let tryNo = 1; tryNo <= tries; tryNo += 1) {
     const g = await call(API.REPORT, 'report/gencode', { regnNo: job.vehicleNo });
     if (!g?.imageData) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, 'captcha did not load');
     const image = `data:image/png;base64,${g.imageData}`;
@@ -141,8 +143,21 @@ async function taxWindow(call, j, dateOnly) {
   return { from, upto: fromTaxTo(r.tax_to) };
 }
 
-/** State screen config, driver rule, slabs, test-amount flag, districts, payment URL — independent admin reads. */
+/**
+ * State screen config, driver rule, slabs, test-amount flag, districts, payment URL — independent admin reads, the
+ * same for every driver: kept 10 min per state. Only a well-formed answer is kept.
+ */
 async function stateSetup(call, stateCd) {
+  const hit = setupCache.get(stateCd);
+  if (hit && Date.now() - hit.at < SETUP_TTL_MS) return hit.setup;
+  const setup = await readSetup(call, stateCd);
+  if (setup.form && Array.isArray(setup.slabs) && Array.isArray(setup.districts) && PGI_URL.test(String(setup.pgiUrl))) {
+    setupCache.set(stateCd, { at: Date.now(), setup });
+  }
+  return setup;
+}
+
+async function readSetup(call, stateCd) {
   const [form, excl, slabs, state, districts, urls] = await Promise.all([
     call(API.ADMIN, 'showFormAllField', { stateCd, checkpostModule: MODULE }),
     call(API.ADMIN, 'getExclDriverDtls', stateCd),
@@ -212,12 +227,19 @@ async function quoteVia(job, { readCaptcha, log = () => {} }, fetch) {
   const { from, upto } = await taxWindow(call, j, dateOnly); // before the captcha: a date failure costs no Vahan try
   if (!PGI_URL.test(String(setup.pgiUrl))) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, 'http quote: unexpected payment URL');
   const district = pickDistrict(setup.districts, j);
-  const v = await vahan(call, j, readCaptcha);
+  let v = await vahan(call, j, readCaptcha);
   log(`http vahan: class ${v.vhClass} ${v.vchCatg} seats ${v.seatCap}`);
-  const lapsed = lapsedValidity(v, setup.form);
+  let lapsed = lapsedValidity(v, setup.form);
+  // Vahan's insurer feed sometimes answers no insUpto, then a date seconds later (HP d9a072fe/4c44c161 4 Dec: the
+  // browser's own lookup got one) → one more lookup, one captcha try, before handing it to the browser
+  if (lapsed?.key === 'insUpto' && !v.insUpto) {
+    log('http quote: Vahan sent no insurance date — one more lookup');
+    v = await vahan(call, j, readCaptcha, 1);
+    lapsed = lapsedValidity(v, setup.form);
+  }
   // only the portal's refusal of a real date is final; a missing one (or insurance / road tax) → the browser
   if (lapsed?.code && v[lapsed.key]) throw portalError(lapsed.code, lapsed.msg);
-  if (lapsed) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, `http quote: Vahan ${lapsed.key} lapsed or missing`);
+  if (lapsed) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, `http quote: Vahan ${lapsed.key} ${v[lapsed.key] ? 'lapsed' : 'missing'}`);
   const noOfDays = await call(API.TAX, 'noOfDays', { taxFrom: daysArg(from, dateOnly), tax_to: daysArg(upto, dateOnly), dateAndTime: !dateOnly });
   const paid = await call(API.REPORT, 'report/checkAlreadyPaidTax', { regnNo: j.vehicleNo, stateCd: j.stateCd, purCd: 58,
     checkpostModule: MODULE, taxFrom: paidArg(from, dateOnly), taxUpto: paidArg(upto, dateOnly) });
@@ -249,4 +271,4 @@ async function httpPay({ from, upto, pay: { call, job, v, setup, district, calc 
   return { pgiUrl: setup.pgiUrl, response: String(res.response), paymentId: String(res.paymentId), amount: String(res.amount) };
 }
 
-module.exports = { httpQuote, httpPay, pickSlabs, calcBody, fromTaxTo, pickDistrict, lapsedValidity };
+module.exports = { httpQuote, httpPay, pickSlabs, calcBody, fromTaxTo, pickDistrict, lapsedValidity, clearSetupCache: () => setupCache.clear() };

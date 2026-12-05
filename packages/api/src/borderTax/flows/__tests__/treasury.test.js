@@ -230,6 +230,8 @@ test('eGRAS-style Go covered by an overlay → DOM click still submits (once)', 
   const bank = await passTreasury(ok.context, { host: HOST }, ok.captured, { log: (m) => logs.push(m) });
   assert.match(bank, /grn=1/);
   assert.ok(logs.some((m) => /covered by <div>.*DOM click/.test(m)), logs.join('\n')); // at once, not after GO_CLICK_MS
+  await new Promise((r) => setTimeout(r, 50)); // the traffic line is logged after the return
+  assert.ok(logs.some((m) => /^treasury page loaded in \d+ms$/.test(m)) && logs.some((m) => /^treasury traffic \(\d+ms on .+\): /.test(m)), logs.join('\n'));
 });
 
 test('himkosh "Wrong Verification Code" → next captcha at once, not after the 20s verdict wait', async (t) => {

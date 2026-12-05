@@ -139,7 +139,7 @@ async function keepMissShot(page) {
  * `bailBlank`: stop after BLANK_MS if the checkout shows nothing at all — a blank PayU page never fills
  * in by itself, a reload does (HR 588ad820 2026-11-15: 32s blank, QR 5s after reload).
  */
-async function showQr(page, bailBlank = false) {
+async function showQr(page, bailBlank = false, seen = {}) {
   // Polled from the first moment (was: up to IDLE_MS of networkidle first — PayU→QR median 7.8 s, 2026-11-23).
   // Only a decoded upi:// QR counts, so looking early can't pick a wrong one.
   const qrTab = page.getByText(/scan.*qr|upi\s*qr|qr\s*code/i).first();
@@ -155,6 +155,8 @@ async function showQr(page, bailBlank = false) {
     }
     if (Date.now() - pressed >= GENERATE_GAP_MS && (await generate(page))) pressed = Date.now();
     found = await findQr(page);
+    // first moment the checkout showed anything: the data BLANK_MS is tuned on (healthy vs blank, Dec)
+    if (seen.drawnMs === undefined && (found || !(await isBlank(page)))) seen.drawnMs = Date.now() - t0;
     if (found) break;
     if (bailBlank && Date.now() - t0 >= BLANK_MS && (await isBlank(page))) break;
     await page.waitForTimeout(QR_POLL_MS);
@@ -170,7 +172,8 @@ async function openQr(page, io) {
   // HTML is enough — showQr polls for the QR; a hung subresource kept 'load' from firing (HR 638b321d, 26 Nov)
   // HR f8c73e27 (30 Nov): on api.payu.in but DOMContentLoaded never came in 25s → URL commit is enough
   await page.waitForURL(/api\.payu\.in/, { waitUntil: 'commit', timeout: QR_WAIT_MS });
-  let found = await showQr(page, true);
+  const seen = {};
+  let found = await showQr(page, true, seen);
   // checkout rendered nothing (HR d549dc6c 2026-11-15: no button on the page) → reload; a reload can come up
   // blank again (1 in 3 HR blanks took 20-38s after it, late Nov), so that one bails at BLANK_MS too
   for (let n = 1; !found && n <= RELOADS && (await isBlank(page)); n += 1) {
@@ -185,7 +188,7 @@ async function openQr(page, io) {
   const { shot, upi } = found;
   // never the link itself (payment data) — its param names + mode tell whether UPI apps accept it as an intent
   const shape = [...new URL(upi.replace('upi://', 'https://x/')).searchParams].map(([k, v]) => (k === 'mode' ? `mode=${v}` : k)).join(',');
-  io.log(`PayU QR ready (upi link ${shape})`);
+  io.log(`PayU QR ready (upi link ${shape}; checkout drew at ${seen.drawnMs ?? '-'}ms)`);
   return { qr: `data:image/png;base64,${shot.toString('base64')}`, upi };
 }
 

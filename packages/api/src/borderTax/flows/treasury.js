@@ -175,6 +175,26 @@ async function treasuryPage(context, host, findMs = FIND_MS, loadMs = LOAD_MS, g
   }
 }
 
+/**
+ * Counts what the context downloads (all of it goes over the proxy) until stop(): "image 14 (220KB), script 6 (310KB)".
+ * Measuring first: which resource types the treasury needs is unknown — block the rest only once the logs show them.
+ */
+function tally(context) {
+  const reqs = [];
+  const on = (r) => reqs.push(r);
+  context.on('requestfinished', on);
+  return async () => {
+    context.off('requestfinished', on);
+    const by = {};
+    await Promise.all(reqs.map(async (r) => {
+      const size = await r.sizes().then((x) => x.responseBodySize + x.responseHeadersSize, () => 0);
+      const t = (by[r.resourceType()] ||= { n: 0, kb: 0 });
+      t.n += 1; t.kb += size / 1024;
+    }));
+    return Object.entries(by).sort((a, b) => b[1].kb - a[1].kb).map(([k, t]) => `${k} ${t.n} (${Math.round(t.kb)}KB)`).join(', ') || 'nothing';
+  };
+}
+
 /** Submits the captured treasury request ({ method, action, fields }) again as a form in the first tab. */
 async function repost(context, req, io) {
   // ponytail: a fresh context posts from about:blank (no Vahan referer) — eGRAS took it in tests; watch the first live one
@@ -198,6 +218,16 @@ async function repost(context, req, io) {
  * @throws TREASURY_DOWN when the treasury page never loads, even after the re-post
  */
 async function passTreasury(context, cfg, captured, io, again = null, respawn = null, gone = undefined) {
+  const t0 = Date.now();
+  const stop = tally(context);
+  try {
+    return await passThrough(context, cfg, captured, io, again, respawn, gone, t0);
+  } finally {
+    stop().then((s) => io.log?.(`treasury traffic (${Date.now() - t0}ms on ${cfg.host}): ${s}`), () => {});
+  }
+}
+
+async function passThrough(context, cfg, captured, io, again, respawn, gone, t0) {
   let page = await treasuryPage(context, cfg.host, cfg.findMs, cfg.loadMs, gone); // gone: first post already failed
   if (!page && again) { // first load died/hung: post the same challan request again, on a new proxy IP when there is one
     const fresh = respawn && (await respawn().catch((e) => void io.log?.(`treasury: fresh proxy session failed: ${e.message.split('\n')[0]}`)));
@@ -212,6 +242,7 @@ async function passTreasury(context, cfg, captured, io, again = null, respawn = 
     if (again) throw portalError(BORDER_TAX_FAILURE.TREASURY_DOWN, `${cfg.host} never loaded (re-posted)`);
     return null;
   }
+  io.log?.(`treasury page loaded in ${Date.now() - t0}ms`);
   for (let i = 0; i < TRIES; i += 1) {
     try {
       const bank = await attempt(page, cfg, captured, io);

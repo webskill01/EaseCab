@@ -57,10 +57,31 @@ def read(png):
     return [['@', p] if c in ROUND and p < AT_BELOW else [c, p] for c, p in chars], full, steps
 
 
-def fill_symbol(full, steps, chars):
-    """Vahan read one short: the symbol sat in the widest blank run between reads (or at an end); it gets the
-    symbol the model rated highest there. ponytail: 13/18 short Vahan misses right (Dec set); a wrong pick is
-    one rejected try, the same cost as the refresh it replaces. Retrain the model if symbols ever dominate."""
+def glyph_scores(png):
+    """[(char, score)] per glyph, each read alone: the Vahan captcha's glyphs stand apart (column gaps)."""
+    im = Image.open(io.BytesIO(png)).convert('RGB')
+    a = np.asarray(im).astype(int)
+    ink = (np.abs(a - np.median(a.reshape(-1, 3), 0)).sum(2) > 150).any(0)  # columns off the background colour
+    edges = np.flatnonzero(np.diff(np.r_[0, ink.astype(int), 0]))
+    out = []
+    for x0, x1 in zip(edges[::2], edges[1::2]):
+        crop = io.BytesIO()
+        im.crop((max(0, x0 - 6), 0, min(im.width, x1 + 6), im.height)).save(crop, 'PNG')
+        o = engine.session.run(None, {INPUT: engine._preprocess_image(Image.open(crop), False)})[0]
+        best = (o[:, 0, :] if o.shape[1] == 1 else o[0])[:, ALLOWED[1:]].max(0)
+        out.append((charset[ALLOWED[1:][best.argmax()]], float(best.max())))
+    return out
+
+
+def fill_symbol(png, full, steps, chars, length):
+    """Vahan read one short: its & / @ decoded as blank. Read alone, that glyph is the weakest one, as a
+    low 'c' (&) or 'o' (@) — Dec set: 16/18 placed + picked right; '$' reads a sure 's' and stays wrong.
+    Glyphs not cleanly apart → the widest blank run between reads gets the symbol the model rates highest.
+    ponytail: a wrong pick is one rejected try, the cost of the refresh it replaces; retrain if symbols dominate."""
+    g = glyph_scores(png)
+    if len(g) == length:
+        i = min(range(length), key=lambda j: g[j][1])
+        return chars[:i] + [['@' if g[i][0].lower() in '0oq' else '&', 0.0]] + chars[i:]
     edges = [-1] + list(steps) + [len(full)]
     _, i = max((edges[j + 1] - edges[j], j) for j in range(len(edges) - 1))
     run = full[edges[i] + 1:edges[i + 1]]
@@ -166,7 +187,7 @@ if __name__ == '__main__':
             png, length = base64.b64decode(b64.strip()), int(length)
             chars, full, steps = read(png)
             if length and len(chars) == length - 1 and not canvas(flat_grey(png)):
-                chars = fill_symbol(full, steps, chars)
+                chars = fill_symbol(png, full, steps, chars, length)
             print(fit(fix_case(png, chars), length), flush=True)
         except Exception as e:  # bad image -> empty answer; the caller refreshes / asks the driver
             print('', flush=True)

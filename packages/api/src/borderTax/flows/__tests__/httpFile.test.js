@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { httpQuote, httpPay, pickDistrict, lapsedValidity } = require('../httpQuote');
+const { httpQuote, httpPay, pickDistrict, lapsedValidity, clearSetupCache } = require('../httpQuote');
 const { API, CIPHERS, decryptBody } = require('../checkpostApi');
 
 // HR 1 day ₹100 capture on the owner's car (30 Nov), dummies for owner/vehicle — same fixture as payBody.test
@@ -34,6 +34,7 @@ function portal(over = {}) {
 const deps = (fetch) => ({ fetch, readCaptcha: async () => 'ABCDEF' });
 // the capture's Vahan validities (insurance to 27 Dec 2026) must not lapse under the test as the calendar moves
 const frozen = (t) => t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-01T12:00:00+05:30') });
+test.beforeEach(clearSetupCache); // each test answers the state reads its own way
 
 test('HTTP quote → Pay Online: the body sent is the one the browser sent on the live HR filing (rcptDate aside)', async (t) => {
   frozen(t);
@@ -59,7 +60,40 @@ test('HTTP quote: lapsed insurance → plain error (the browser files it: its in
   frozen(t);
   const v = { ...FIX['rpt/VahanDtls'].res, insUpto: Date.parse('2020-01-01T00:00:00+05:30') };
   const { fetch, sent } = portal({ 'rpt/VahanDtls': v });
-  await assert.rejects(httpQuote(JOB, deps(fetch)), (e) => e.failureCode === 'portal_error' && /insUpto/.test(e.message));
+  await assert.rejects(httpQuote(JOB, deps(fetch)), (e) => e.failureCode === 'portal_error' && /insUpto lapsed/.test(e.message));
+  assert.ok(!('submitTaxPaymentDetails1' in sent));
+});
+
+test('HTTP quote: no insurance date from Vahan → one more lookup; a date then → quote goes on', async (t) => {
+  frozen(t);
+  const { fetch: base } = portal();
+  const { insUpto, ...noIns } = FIX['rpt/VahanDtls'].res;
+  let lookups = 0;
+  const fetch = async (url, init) => {
+    if (!url.endsWith('rpt/VahanDtls')) return base(url, init);
+    lookups += 1;
+    await base(url, init); // keeps the body decryptable as before
+    return { ok: true, text: async () => JSON.stringify({ status: 'Success', ...(lookups === 1 ? noIns : { ...noIns, insUpto }) }) };
+  };
+  const logs = [];
+  const quote = await httpQuote(JOB, { ...deps(fetch), log: (m) => logs.push(m) });
+  assert.strictEqual(quote.taxPaise, 10000);
+  assert.strictEqual(lookups, 2);
+  assert.ok(logs.some((m) => /no insurance date/.test(m)));
+});
+
+test('HTTP quote: still no insurance date after the retry → "missing" to the browser; state reads kept 10 min', async (t) => {
+  frozen(t);
+  const { insUpto, ...noIns } = FIX['rpt/VahanDtls'].res;
+  const { fetch, sent } = portal({ 'rpt/VahanDtls': noIns });
+  let forms = 0;
+  const counted = async (url, init) => { if (url.endsWith('showFormAllField')) forms += 1; return fetch(url, init); };
+  await assert.rejects(httpQuote(JOB, deps(counted)), (e) => e.failureCode === 'portal_error' && /insUpto missing/.test(e.message));
+  await assert.rejects(httpQuote(JOB, deps(counted)), /insUpto missing/);
+  assert.strictEqual(forms, 1);
+  t.mock.timers.tick(10 * 60_000);
+  await assert.rejects(httpQuote(JOB, deps(counted)), /insUpto missing/);
+  assert.strictEqual(forms, 2);
   assert.ok(!('submitTaxPaymentDetails1' in sent));
 });
 
