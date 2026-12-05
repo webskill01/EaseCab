@@ -3,8 +3,9 @@
 /**
  * HTTP filing up to Pay Online (1 Dec): quote + Pay Online as plain checkpost API calls, then the browser takes the
  * bank leg from eTransPgi exactly as the browser flow does. Anything failing before Pay Online → null, and the caller
- * files it in the browser instead. HR (1 Dec) + HP (3 Dec, shadow matched on 3 paid filings); UP/PB stay browser-only
- * until their shadow checks match. HP's himkosh captcha + PayU run in bankHandoff exactly as after a browser Pay Online.
+ * files it in the browser instead. HR (1 Dec), HP (3 Dec), UP (5 Dec: shadow matched 4/4 after the date fix); PB stays
+ * browser-only until a PB filing's shadow check matches. The bank leg (HP himkosh, UP SBIePay) runs in bankHandoff
+ * exactly as after a browser Pay Online.
  */
 const { BORDER_TAX_FAILURE: F } = require('@easecab/shared');
 const { portalError } = require('./portal');
@@ -14,7 +15,7 @@ const { istInput } = require('./checkpostv4');
 const { aesPass } = require('./checkpostApi');
 const { readCaptcha } = require('../ocr');
 
-const HTTP_STATES = Object.freeze(['HR', 'HP']);
+const HTTP_STATES = Object.freeze(['HR', 'HP', 'UP']);
 // portal answers the browser would only repeat — refiling them there just burns a Vahan lookup
 const FINAL = new Set([F.ALREADY_PAID, F.VEHICLE_PENDING, F.SAME_STATE, F.VEHICLE_NOT_FOUND, F.FITNESS_EXPIRED, F.PUCC_EXPIRED, F.AITP_EXEMPT]);
 // served by page.route below, never fetched: a checkpostv4-origin page, so its localStorage is the one the return page reads

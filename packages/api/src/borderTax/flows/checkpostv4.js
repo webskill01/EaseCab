@@ -284,7 +284,7 @@ async function fileCheckpost(page, job, io) {
 
 /** fileCheckpost after the treasury probe started: HTTP first, else the browser, to the bank's QR page. */
 async function fileWithProbe(page, job, io, probed) {
-  const http = await require('./httpFile').fileHttp(page, job, io, probed); // HR/HP over HTTP; null = browser below. Lazy: it requires this file
+  const http = await require('./httpFile').fileHttp(page, job, io, probed); // HR/HP/UP over HTTP; null = browser below. Lazy: it requires this file
   if (http) return http;
   // io.progress(n) = steps done, the app's checklist ticks on these (real progress, not a timer)
   watchApi(page, io, job); // payload shapes for the HTTP filing (30 Nov) — masked, no values
