@@ -216,3 +216,14 @@ test('FORWARDER_TOKEN is optional outside production, required (32+) in producti
   assert.equal(parseServerEnv({ ...BASE, NODE_ENV: 'production', FORWARDER_TOKEN: 'short' }).success, false);
   assert.equal(parseServerEnv({ ...BASE, NODE_ENV: 'production', FORWARDER_TOKEN: 'f'.repeat(40) }).success, true);
 });
+
+test('BACKGROUND_JOBS: off by default; on refuses fake lookups or a fake file store', () => {
+  assert.equal(parseServerEnv(BASE).data.BACKGROUND_JOBS, false);
+  const real = { ...BASE, VEHICLE_LOOKUP_STUB: 'false', LOOKUP_NODES: 'http://10.0.0.1:4100', LOOKUP_SECRET: 'k'.repeat(32), R2_STUB: 'false' };
+  assert.equal(parseServerEnv({ ...real, BACKGROUND_JOBS: 'true' }).data.BACKGROUND_JOBS, true);
+  for (const bad of [{ VEHICLE_LOOKUP_STUB: 'true' }, { R2_STUB: 'true' }]) {
+    const r = parseServerEnv({ ...real, BACKGROUND_JOBS: 'true', ...bad });
+    assert.equal(r.success, false);
+    assert.match(r.errors[0], /BACKGROUND_JOBS/);
+  }
+});

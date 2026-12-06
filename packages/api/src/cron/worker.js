@@ -22,6 +22,11 @@ const { createCityBackfillService } = require('../features/cityBackfill/cityBack
 const TICK_MS = 60 * 1000;
 
 async function main() {
+  if (!env.BACKGROUND_JOBS) {
+    // eslint-disable-next-line no-console -- startup refusal must reach the operator
+    console.error('refusing to start: BACKGROUND_JOBS!=true (only the prod box runs this worker; see env.schema)');
+    process.exit(1);
+  }
   const logger = pino({ level: 'info' });
   const prisma = new PrismaClient({ datasources: { db: { url: env.DATABASE_URL } } });
   // Redis client for the stale watcher (supersedes the old "cron = pure DB"

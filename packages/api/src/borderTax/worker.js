@@ -42,6 +42,11 @@ const DRAIN_MS = 8 * 60_000;
  * browsers, so Chromium runs headed — under Xvfb on the VPS (see ecosystem.config.js).
  */
 async function main() {
+  if (!env.BACKGROUND_JOBS) {
+    // eslint-disable-next-line no-console -- startup refusal must reach the operator
+    console.error('refusing to start: BACKGROUND_JOBS!=true (only the prod box runs this worker; see env.schema)');
+    process.exit(1);
+  }
   const logger = pino({ level: 'info' });
   const prisma = new PrismaClient({ datasources: { db: { url: env.DATABASE_URL } } });
   const redis = new Redis(env.REDIS_URL);

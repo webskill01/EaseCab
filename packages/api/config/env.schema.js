@@ -38,6 +38,11 @@ const envSchema = z.object({
   // 2026-11-13). http://USER:PASS@HOST:PORT, USER without a session tag (the worker adds one per filing).
   // OPTIONAL: unset → those states go direct (and fail no_qr). Backend-only secret.
   BORDER_TAX_PROXY_URL: z.string().url().optional(),
+  // The prod box's switch for jobs that write other drivers' data on their own: API pumps
+  // (RC Details, challans, payment reconcile, reminders), the cron and border tax workers.
+  // Off unless set, so a laptop API on the prod-DB tunnel can never touch real drivers
+  // (2026-12-04: a local stub pump wrote fake RC dates + challans to a driver's vehicle).
+  BACKGROUND_JOBS: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
 });
 
 /**
@@ -245,6 +250,10 @@ function parseServerEnv(raw) {
   }
   if (!d.VEHICLE_LOOKUP_STUB && (d.LOOKUP_NODES.length === 0 || !d.LOOKUP_SECRET)) {
     return { success: false, errors: ['LOOKUP_NODES/LOOKUP_SECRET: required when VEHICLE_LOOKUP_STUB=false'] };
+  }
+  // Background jobs write real drivers' data: never from fake lookups or a fake file store.
+  if (d.BACKGROUND_JOBS && (d.VEHICLE_LOOKUP_STUB || d.R2_STUB)) {
+    return { success: false, errors: ['BACKGROUND_JOBS=true needs VEHICLE_LOOKUP_STUB=false and R2_STUB=false'] };
   }
   return { success: true, data: Object.freeze(d) };
 }

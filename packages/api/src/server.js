@@ -171,7 +171,10 @@ async function main() {
       logger.error({ err }, 'payment reconcile failed');
     }
   }
-  const reconcileTimer = serverEnv.CASHFREE_STUB ? null : setInterval(reconcilePayments, PAYMENT_RECONCILE.INTERVAL_MS);
+  const jobs = serverEnv.BACKGROUND_JOBS; // off on laptops: see env.schema BACKGROUND_JOBS
+  if (!jobs) logger.warn('background jobs OFF (BACKGROUND_JOBS!=true): no pumps, reconcile or reminders on this box');
+  const every = (fn, ms) => (jobs ? setInterval(fn, ms) : null);
+  const reconcileTimer = serverEnv.CASHFREE_STUB ? null : every(reconcilePayments, PAYMENT_RECONCILE.INTERVAL_MS);
 
   // Renewal reminder push (Phase 21.3): one push per paid period, ~1 day before expiry.
   async function remindRenewals() {
@@ -182,7 +185,7 @@ async function main() {
       logger.error({ err }, 'renewal reminder sweep failed');
     }
   }
-  const renewalTimer = setInterval(remindRenewals, RENEWAL_REMINDER.SWEEP_INTERVAL_MS);
+  const renewalTimer = every(remindRenewals, RENEWAL_REMINDER.SWEEP_INTERVAL_MS);
 
   // Vehicle papers (Phase 32): lookup pump + 9 AM IST reminder sweep. PM2 api = 1 instance, no gating.
   async function pumpVehicleLookups() {
@@ -208,17 +211,13 @@ async function main() {
       logger.error({ err }, 'challan pump failed');
     }
   }
-  const vehiclePumpTimer = setInterval(pumpVehicleLookups, VEHICLE_LOOKUP.PUMP_INTERVAL_MS);
-  const challanPumpTimer = setInterval(pumpChallans, CHALLAN.PUMP_INTERVAL_MS);
-  const vehicleReminderTimer = setInterval(remindVehicleDocs, VEHICLE_REMINDER.SWEEP_INTERVAL_MS);
+  const vehiclePumpTimer = every(pumpVehicleLookups, VEHICLE_LOOKUP.PUMP_INTERVAL_MS);
+  const challanPumpTimer = every(pumpChallans, CHALLAN.PUMP_INTERVAL_MS);
+  const vehicleReminderTimer = every(remindVehicleDocs, VEHICLE_REMINDER.SWEEP_INTERVAL_MS);
 
   const shutdown = (signal) => {
     logger.info({ signal }, 'shutting down api server');
-    if (reconcileTimer) clearInterval(reconcileTimer);
-    clearInterval(renewalTimer);
-    clearInterval(vehiclePumpTimer);
-    clearInterval(challanPumpTimer);
-    clearInterval(vehicleReminderTimer);
+    [reconcileTimer, renewalTimer, vehiclePumpTimer, challanPumpTimer, vehicleReminderTimer].forEach((t) => clearInterval(t));
     server.close(async () => {
       await app.locals.rideFeed?.close().catch(() => {});
       await app.locals.pushDispatcher?.close().catch(() => {});
