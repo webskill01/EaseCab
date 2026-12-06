@@ -173,6 +173,12 @@ test('an attempt that reached the bank step and went unpaid schedules its lock c
   assert.deepStrictEqual(t2.unlocks, {});
 });
 
+test('an ended filing leaves the step the nudge waits on (no "pay" push after PayU failed, a9e09ff3)', async () => {
+  const t = setup();
+  await createRunner({ ...t, logger, flows: { HR: async () => { throw portalError('payment_failed'); } } }).run('b1', {});
+  assert.strictEqual(t.jobs.at(-1).step, 'ended');
+});
+
 /** unlock() harness: filing b1 failed, clearPending scripted. */
 function unlockSetup(rowFields, verdict, lookup = async () => null) {
   const t = setup();

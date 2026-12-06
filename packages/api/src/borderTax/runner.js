@@ -188,6 +188,9 @@ function createRunner({ service, repo, newPage, logger, r2, alert = () => {}, on
       if (downSite) await repo.waitForUp(downSite, req.userId).catch((e) => logger.warn({ id, err: e.message }, 'wait-for-up failed'));
       atBank ||= BANK_STEP.has(failureCode) || Boolean(err.atBank);
     } finally {
+      // the job hash outlives the filing: an unpaid one still read step 'pay' → QR reminder 37s after PayU
+      // failed (a9e09ff3, 6 Dec). Paid ones keep 'receipt'/'paid' (the app's "getting receipt" reads it).
+      if (!paid) await repo.setJob(id, { step: 'ended' }).catch((e) => logger.warn({ id, err: e.message }, 'step write failed'));
       if (atBank && !interrupted) await logPayEvents(id, paid).catch((e) => logger.warn({ id, err: e.message }, 'pay events log failed'));
       if (atBank && !paid && !interrupted) await service.scheduleUnlock(id).catch((e) => logger.warn({ id, err: e.message }, 'unlock schedule failed'));
       await page?.context().close().catch((e) => logger.warn({ id, err: e.message }, 'context close failed'));
