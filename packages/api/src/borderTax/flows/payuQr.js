@@ -293,6 +293,7 @@ async function awaitPaid(page, io, back, also = () => null) {
   const { status, reason, found: early } = await payStatus(page.context(), back, contexts);
   io.log(`PayU status: ${early ? 'receipt page seen' : status || 'none'}${reason ? ` (${reason})` : ''}`);
   if (status !== 'success') throw portalError(F.PAYMENT_FAILED, `PayU status ${status || 'none'}${reason ? ` (${reason})` : ''}`);
+  await io.paid?.();
   const found = early || (await receiptPage(contexts));
   if (!found) return { receiptNo: null, pdf: null };
   io.log(`receipt ${found.receiptNo}`);

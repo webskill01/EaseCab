@@ -75,6 +75,7 @@ async function awaitSbiPaid(page, io, secLeft) {
       left = Date.now();
       const u = new URL(page.url());
       io.log(`left SBI → ${u.hostname}${u.pathname}`); // maps the result path on the first real payment
+      await io.paid?.(); // paid (or the QR ran out): no more "pay" pushes
     }
     await new Promise((r) => setTimeout(r, 2000)); // not page.waitForTimeout: the page may be closed by now
   }

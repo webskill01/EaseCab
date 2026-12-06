@@ -27,7 +27,9 @@ test('"Collect Request Initiated Successfully" is not a failure; out of time →
   await assert.rejects(awaitSbiPaid(page, io, 1 - BORDER_TAX.PAY_GRACE_SEC), { failureCode: 'payment_timeout' });
 });
 
-test('SBI hands an expired QR back to parivahan with no receipt → payment_timeout, not payment_unknown', async () => {
+test('SBI hands an expired QR back to parivahan with no receipt → payment_timeout, not payment_unknown; off the pay step once it leaves SBI', async () => {
   const page = fakePage('https://services.parivahan.gov.in/checkpostv4/', '');
-  await assert.rejects(awaitSbiPaid(page, io, 1 - BORDER_TAX.PAY_GRACE_SEC), { failureCode: 'payment_timeout' });
+  let paid = 0;
+  await assert.rejects(awaitSbiPaid(page, { ...io, paid: async () => { paid += 1; } }, 1 - BORDER_TAX.PAY_GRACE_SEC), { failureCode: 'payment_timeout' });
+  assert.strictEqual(paid, 1, 'no more "pay" reminders after SBI');
 });

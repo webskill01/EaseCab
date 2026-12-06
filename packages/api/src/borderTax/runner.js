@@ -108,7 +108,9 @@ function createRunner({ service, repo, newPage, logger, r2, alert = () => {}, on
     const { qr, upi, secLeft } = pay.sbi ? await openSbiQr(payPage, io) : await openQr(payPage, io);
     if (!(await service.awaitPayment(id, { ...quote, qr, upi, deadline: until(secLeft ?? BORDER_TAX.PAY_WAIT_SEC) }))) return false;
     nudge(req, 'pay', 'QR');
-    const { receiptNo, pdf } = pay.sbi ? await awaitSbiPaid(payPage, io, secLeft) : await awaitPaid(payPage, io, pay.back, () => ref?.resent).catch(async (err) => {
+    // bank said paid → off the 'pay' step, so the QR reminder can't fire during the receipt fetch (ffb540b3 6 Dec: pushed 7s after the receipt)
+    const payIo = { ...io, paid: () => repo.setJob(id, { step: 'verifying' }).catch((err) => logger.warn({ id, err: err.message }, 'step write failed')) };
+    const { receiptNo, pdf } = pay.sbi ? await awaitSbiPaid(payPage, payIo, secLeft) : await awaitPaid(payPage, payIo, pay.back, () => ref?.resent).catch(async (err) => {
       if (err.failureCode !== F.PAYMENT_TIMEOUT) throw err;
       return lookupAfterTimeout(id, req, { payPage, pay, quote }, io, err);
     });
