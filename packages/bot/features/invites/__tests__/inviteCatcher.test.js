@@ -59,7 +59,7 @@ test('see: new code is previewed → name/size/jid saved; a group we are in → 
   t.mock.timers.tick(WA_INVITES.RESOLVE_GAP_MS);
 });
 
-test('see: revoked link → invalid; a network error leaves it unresolved', async (t) => {
+test('see: revoked link → invalid; a network error leaves it unresolved (a recheck waits a day)', async (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const prisma = fakePrisma();
   // Real Baileys shape: code in data, Boom's default 500 in output.statusCode.
@@ -76,7 +76,8 @@ test('see: revoked link → invalid; a network error leaves it unresolved', asyn
   t.mock.timers.tick(WA_INVITES.RESOLVE_GAP_MS);
   await createInviteCatcher({ prisma: prisma2, logger, isKnownGroup: () => false }).see(`chat.whatsapp.com/${CODE}`, 'a@g.us', sock2);
   await new Promise(setImmediate);
-  assert.strictEqual(prisma2.updates.length, 0);
+  // only an already-previewed row (a recheck) gets its clock bumped; never a status change
+  assert.deepStrictEqual(prisma2.updates.map((u) => [u.where.resolvedAt, u.data.status]), [[{ not: null }, undefined]]);
   t.mock.timers.tick(WA_INVITES.RESOLVE_GAP_MS);
 });
 

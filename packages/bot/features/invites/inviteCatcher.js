@@ -54,7 +54,12 @@ function createInviteCatcher({ prisma, logger, isKnownGroup }) {
     } catch (err) {
       // Baileys puts WhatsApp's IQ error code in err.data; Boom's output.statusCode is then a default 500.
       const errCode = Number(err?.data ?? err?.output?.statusCode); // not `code`: that is the invite code below
-      if (!GONE_CODES.has(errCode)) return logger.warn({ err: err.message, errCode }, 'invite preview failed; left unresolved');
+      if (!GONE_CODES.has(errCode)) {
+        logger.warn({ err: err.message, errCode }, 'invite preview failed; left unresolved');
+        // a recheck that fails (436 growth-locked, dropped socket) waits a full day, not every sweep; first previews stay null → retried on next sighting
+        return prisma.waInviteLink.updateMany({ where: { code, resolvedAt: { not: null } }, data: { resolvedAt: new Date() } })
+          .catch((e) => logger.warn({ err: e.message }, 'could not bump invite recheck'));
+      }
       await prisma.waInviteLink.updateMany({ where: { code }, data: { status: WA_INVITE_STATUS.INVALID, resolvedAt: new Date() } })
         .catch((e) => logger.warn({ err: e.message }, 'could not mark invite invalid'));
     }
