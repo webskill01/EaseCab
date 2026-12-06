@@ -22,7 +22,7 @@ module.exports = {
       node_args: '--env-file-if-exists=.env', // PM2 runs node directly — load packages/bot/.env
       exec_mode: 'fork',
       instances: 1,
-      max_memory_restart: '400M',
+      max_memory_restart: '800M', // 5 WA numbers + 1k groups idle ~300-420MB; 400M looped restarts
       autorestart: true,
       max_restarts: 20,
       restart_delay: 5000, // back off so a crash-loop doesn't hammer WhatsApp (ban risk)
