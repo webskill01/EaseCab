@@ -45,6 +45,9 @@ const GO_CLICK_MS = 8000; // then a DOM click (clickGo)
 // himkosh answers a wrong code with this alert on a fresh page (new captcha): retry at once, not after VERDICT_MS (~23s each, 4/16 HP filings 3-5 Dec)
 const WRONG_CODE = /wrong verification code|invalid (captcha|verification|security) code/i;
 const RELOAD_MS = 10_000;
+// eGRAS dropping the challan after Go: its home / error page instead of PayU (867fb762 7 Dec → /default after a 62s
+// load; f7a8f1ec 26 Nov → /CustomErrPage). Their side; the challan is dead, so treasury_down at once, not 20s + a retry.
+const BOUNCED = /^\/(default|customerrpage)(\.aspx)?$/i;
 
 /** Tags the controls this page needs; returns which were found (names only — never values: PII). */
 async function tagControls(page, { mode, bank }) {
@@ -135,11 +138,15 @@ async function attempt(page, cfg, captured, io) {
   if (typed) read = await io.captcha({ step: 'treasury', image });
   if (read) await page.fill('[data-ec=cap]', read);
   let onDialog;
+  let onNav;
   const wrong = new Promise((r) => { onDialog = (d) => WRONG_CODE.test(d.message()) && r('wrong'); });
+  const bounced = new Promise((r) => { onNav = (f) => f === page.mainFrame() && BOUNCED.test(new URL(f.url()).pathname) && r('bounced'); });
   page.on('dialog', onDialog);
+  page.on('framenavigated', onNav);
   try {
     await clickGo(page, io);
-    const out = await Promise.race([captured, wrong, page.waitForTimeout(VERDICT_MS).then(() => null)]);
+    const out = await Promise.race([captured, wrong, bounced, page.waitForTimeout(VERDICT_MS).then(() => null)]);
+    if (out === 'bounced') throw portalError(BORDER_TAX_FAILURE.TREASURY_DOWN, `${cfg.host} dropped the challan → ${new URL(page.url()).pathname}`);
     if (out !== 'wrong') {
       if (out && typed) keepMiss(image, `label${read}`); // the portal took the driver's answer: a labelled sample
       return out;
@@ -150,6 +157,7 @@ async function attempt(page, cfg, captured, io) {
     return null;
   } finally {
     page.off('dialog', onDialog);
+    page.off('framenavigated', onNav);
   }
 }
 

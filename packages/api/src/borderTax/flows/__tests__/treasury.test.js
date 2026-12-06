@@ -234,6 +234,18 @@ test('eGRAS-style Go covered by an overlay → DOM click still submits (once)', 
   assert.ok(logs.some((m) => /^treasury page loaded in \d+ms$/.test(m)) && logs.some((m) => /^treasury traffic \(\d+ms on .+\): /.test(m)), logs.join('\n'));
 });
 
+test('eGRAS drops the challan to its home page after Go → treasury_down at once, lock cleared (867fb762)', async (t) => {
+  let chromium;
+  try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
+  const html = `<form method="post" action="https://${HOST}/default.aspx"><input type="submit" value="Continue"></form>`;
+  let ok;
+  try { ok = await setup(chromium, html); } catch { return t.skip('chromium not launchable (CI)'); }
+  t.after(() => ok.browser.close());
+  const t0 = Date.now();
+  await assert.rejects(passTreasury(ok.context, { host: HOST }, ok.captured, { log: () => {} }), (e) => e.failureCode === 'treasury_down' && e.atBank === true);
+  assert.ok(Date.now() - t0 < 10_000, 'not after the 20s verdict wait');
+});
+
 test('himkosh "Wrong Verification Code" → next captcha at once, not after the 20s verdict wait', async (t) => {
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
