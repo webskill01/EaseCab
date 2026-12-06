@@ -52,7 +52,7 @@ async function tryOnce(p, readCaptcha) {
       await p.locator('.swal2-confirm').click().catch(() => {});
       if (isNoChallan(text)) return 'none';
       if (/captcha/i.test(text)) return 'retry';
-      throw new Error('echallan popup'); // text not logged: may echo the regn
+      throw new Error(`echallan popup: ${text.replace(/\d/g, '#').slice(0, 120)}`); // digits masked: the text may echo the regn
     }
     await p.waitForTimeout(250);
   }
@@ -88,6 +88,16 @@ const shrink = (img, { max, q }) => {
   return c.toDataURL('image/jpeg', q).split(',')[1];
 };
 
+/** Photo → base64 JPEG. eChallan serves some photos from another host (no CORS), which taints the canvas: screenshot the shown image instead. */
+async function grab(img) {
+  try {
+    return await img.evaluate(shrink, { max: CHALLAN.PHOTO_MAX_PX, q: CHALLAN.PHOTO_QUALITY });
+  } catch (err) {
+    if (!/tainted/i.test(err.message)) throw err;
+    return (await img.screenshot({ type: 'jpeg', quality: Math.round(CHALLAN.PHOTO_QUALITY * 100) })).toString('base64');
+  }
+}
+
 /** Wait until the viewer shows a loaded photo different from `prev` (last 64 chars of its src). */
 const shown = (p, prev) => p.waitForFunction(({ sel, pv }) => {
   const im = document.querySelector(sel);
@@ -104,7 +114,7 @@ async function readPhotos(p, i) {
     const counter = await viewer.locator('.viewer-counter').innerText().catch(() => '');
     const total = Math.min(PHOTO_MAX, Number((counter.match(/\/\s*(\d+)/) || [])[1] || 1));
     for (let k = 0; k < total; k++) {
-      photos.push(await img.evaluate(shrink, { max: CHALLAN.PHOTO_MAX_PX, q: CHALLAN.PHOTO_QUALITY }));
+      photos.push(await grab(img));
       if (k + 1 === total) break;
       const prev = await img.evaluate((im) => im.src.slice(-64)); // before Next, so a fast swap isn't missed
       await viewer.locator('.next-btn').click();
@@ -154,4 +164,4 @@ function createEchallan({ chromium, readCaptcha, dir = path.join(os.homedir(), '
   return { check };
 }
 
-module.exports = { createEchallan };
+module.exports = { createEchallan, grab };
