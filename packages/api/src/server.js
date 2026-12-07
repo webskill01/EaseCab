@@ -181,6 +181,8 @@ async function main() {
     try {
       const out = await app.locals.renewalReminder.sweep();
       if (out.users > 0) logger.info(out, 'renewal reminders sent');
+      const pass = await app.locals.renewalReminder.sweepPasses(); // Phase 39: day pass 1 h left
+      if (pass.users > 0) logger.info(pass, 'day pass reminders sent');
     } catch (err) {
       logger.error({ err }, 'renewal reminder sweep failed');
     }

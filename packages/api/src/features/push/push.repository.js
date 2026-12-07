@@ -1,6 +1,6 @@
 'use strict';
 
-const { PUSH_SOURCE, RENEWAL_REMINDER, SUBSCRIPTION_STATUS } = require('@easecab/shared');
+const { PUSH_SOURCE, RENEWAL_REMINDER, DAY_PASS_REMINDER, SUBSCRIPTION_STATUS } = require('@easecab/shared');
 
 /** Maps a push source to the per-user toggle column that gates it. */
 const SOURCE_TOGGLE = Object.freeze({
@@ -161,6 +161,21 @@ function createPushRepository({ prisma, redis }) {
     async claimRenewalReminder({ userId, expiresAt }) {
       const key = `${RENEWAL_REMINDER.DEDUPE_KEY_PREFIX}${userId}:${expiresAt.toISOString()}`;
       return (await redis.set(key, '1', 'EX', RENEWAL_REMINDER.DEDUPE_TTL_SEC, 'NX')) === 'OK';
+    },
+
+    /** Phase 39: device tokens of users whose ₹49 day pass ends in (from, to], with their sub for the member check. */
+    async findPassEndingTokens({ from, to }) {
+      const rows = await prisma.pushSubscription.findMany({
+        where: { user: { isDeleted: false, subscription: { dayPassUntil: { gt: from, lte: to } } } },
+        select: { userId: true, deviceToken: true, user: { select: { subscription: { select: { dayPassUntil: true, status: true, expiresAt: true } } } } },
+      });
+      return rows.map(({ userId, deviceToken, user: { subscription: s } }) => ({ userId, deviceToken, until: s.dayPassUntil, status: s.status, expiresAt: s.expiresAt }));
+    },
+
+    /** Claim the one "1 hour left" push for this pass end time (Redis SET NX). Same Redis-only caveat as above. */
+    async claimPassReminder({ userId, until }) {
+      const key = `${DAY_PASS_REMINDER.DEDUPE_KEY_PREFIX}${userId}:${until.toISOString()}`;
+      return (await redis.set(key, '1', 'EX', DAY_PASS_REMINDER.DEDUPE_TTL_SEC, 'NX')) === 'OK';
     },
 
     /** Every device token of one user (border-tax late-payment push). */

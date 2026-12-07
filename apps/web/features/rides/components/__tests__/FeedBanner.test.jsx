@@ -20,15 +20,19 @@ describe('FeedBanner', () => {
     const onUpgrade = vi.fn()
     const user = userEvent.setup()
     renderWithIntl(<FeedBanner membership={{ state: MEMBERSHIP_STATE.NONE }} onUpgrade={onUpgrade} />)
-    expect(screen.getByText("Get the 24 hours pass for ₹49")).toBeInTheDocument()
+    expect(screen.getByText('Join EaseCab · ₹149/month')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /join now/i }))
     expect(onUpgrade).toHaveBeenCalled()
   })
 
-  it('live day pass gets the pass-till banner, not the join one', () => {
-    renderWithIntl(<FeedBanner membership={{ state: MEMBERSHIP_STATE.NONE, passUntil: '2026-12-05T13:10:00Z' }} onUpgrade={vi.fn()} />)
+  it('never-paid user on a live pass gets no banner: the top-bar chip shows it', () => {
+    const { container } = renderWithIntl(<FeedBanner membership={{ state: MEMBERSHIP_STATE.NONE, passUntil: '2026-12-05T13:10:00Z' }} onUpgrade={vi.fn()} />)
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('ex-member on a live pass keeps the pass-till banner (no chip for them)', () => {
+    renderWithIntl(<FeedBanner membership={{ state: MEMBERSHIP_STATE.EXPIRED, passUntil: '2026-12-05T13:10:00Z' }} onUpgrade={vi.fn()} />)
     expect(screen.getByText(/^24 hours pass till /)).toBeInTheDocument()
-    expect(screen.queryByText("Get the 24 hours pass for ₹49")).not.toBeInTheDocument()
   })
 
   it('active member with ≤7 days left gets the ending banner', () => {

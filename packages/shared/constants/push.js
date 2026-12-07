@@ -109,4 +109,22 @@ const BORDER_TAX_ACTION_PUSH = Object.freeze({
   CAPTCHA: '{vehicle} ke liye code daalna hai. App kholke code bharo.',
 });
 
-module.exports = { PUSH, PUSH_SOURCE, RENEWAL_REMINDER, BORDER_TAX_ACTION_PUSH, BORDER_TAX_PAID_PUSH, BORDER_TAX_FREE_PUSH, BORDER_TAX_UP_PUSH };
+/**
+ * "About 1 hour left" push for a ₹49 day pass (Phase 39). Rides the renewal sweep (15 min), so it
+ * lands 45-60 min before the end. One per pass end time (a stacked pass gets its own).
+ */
+const DAY_PASS_REMINDER = Object.freeze({
+  LEAD_MS: 60 * 60 * 1000,
+  SEND_HOUR_START_IST: 7, // inclusive; a pass ending at night ends quietly
+  SEND_HOUR_END_IST: 23, // exclusive
+  DEDUPE_TTL_SEC: 2 * 24 * 60 * 60,
+  DEDUPE_KEY_PREFIX: 'easecab:push:daypass:',
+  TYPE: 'day_pass',
+  SOURCE: 'day_pass',
+  CLICK_PATH: '/membership',
+  ACTION: 'Monthly lo',
+  TITLE: '⏱ 24 hours pass: 1 ghanta baaki',
+  BODY: 'Aapka pass {time} baje khatam hoga. ₹149/month lo aur poora mahina drivers ko call karo.',
+});
+
+module.exports = { PUSH, PUSH_SOURCE, RENEWAL_REMINDER, DAY_PASS_REMINDER, BORDER_TAX_ACTION_PUSH, BORDER_TAX_PAID_PUSH, BORDER_TAX_FREE_PUSH, BORDER_TAX_UP_PUSH };

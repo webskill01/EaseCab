@@ -14,6 +14,8 @@ const TONE = Object.freeze({
 /** Which banner (if any) this membership gets. null = render nothing. */
 function bannerFor(membership, t) {
   const { state, daysLeft, passUntil } = membership || {}
+  // Never-paid driver with a live pass: the top-bar chip already counts it down.
+  if (passUntil && state === MEMBERSHIP_STATE.NONE) return null
   if (passUntil) {
     return { tone: TONE.join, title: t('banner.passTitle', { time: passTimeLabel(passUntil) }), sub: t('banner.passSub'), cta: t('banner.join') }
   }
@@ -31,7 +33,7 @@ function bannerFor(membership, t) {
 
 /**
  * Membership banner on the feed — the main path to the Membership screen, since many
- * drivers never find it in Profile. Live day pass → "Pass till <time>" + monthly upsell, NONE → ₹49 pass / join, EXPIRED → "Renew",
+ * drivers never find it in Profile. Live day pass → "Pass till <time>" + monthly upsell (ex-members; never-paid see the top-bar chip), NONE → ₹149 monthly join, EXPIRED → "Renew",
  * ACTIVE with ≤7 days left → "Ends in N days". Loading (state null) and comfortably
  * active render nothing. `onUpgrade` routes to the Membership screen.
  *

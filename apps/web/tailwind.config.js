@@ -101,6 +101,9 @@ module.exports = {
           '100%': { strokeDashoffset: '0' },
         },
         // Celebration ripple: a ring expands out of the badge and fades as the tick draws.
+        // 24 h pass chip (Phase 39): a light sweep across the offer chip, a soft beat in the last 30 min.
+        'ec-shine': { '0%': { backgroundPosition: '130% 0' }, '55%, 100%': { backgroundPosition: '-130% 0' } },
+        'ec-beat': { '0%, 100%': { transform: 'scale(1)' }, '50%': { transform: 'scale(1.12)' } },
         'ec-ring': {
           '0%': { transform: 'scale(0.7)', opacity: '0.55' },
           '100%': { transform: 'scale(1.65)', opacity: '0' },
@@ -170,6 +173,8 @@ module.exports = {
         // In-flow page entrance (no fill-mode, so it ends at transform:none and never
         // becomes a containing block for fixed-position sheets/overlays inside the page).
         'ec-page-rise': 'ec-page-rise 0.2s ease-out',
+        'ec-shine': 'ec-shine 3.2s ease-in-out infinite',
+        'ec-beat': 'ec-beat 1.2s ease-in-out infinite',
       },
     },
   },
