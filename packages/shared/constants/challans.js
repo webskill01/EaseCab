@@ -14,6 +14,8 @@ const CHALLAN = Object.freeze({
   NODE_TIMEOUT_MS: 6 * 60_000, // root → node; list ~11 s + up to 6 × (details 6 s + photos 25 s)
   CACHE_SEC: 6 * 3600, // a result older than this is re-checked when the screen opens
   CHECK_AGAIN_SEC: 3600, // "Check again" 1/hour per vehicle per user
+  RETRY_MIN: Object.freeze([30, 60, 120]), // failed check (portal down, captcha) re-runs itself; then waits for the driver
+  RETRY_WINDOW_SEC: 6 * 3600, // try counter resets this long after the first failure
   PUMP_INTERVAL_MS: 60_000,
   PHOTO_URL_SEC: 3600,
 });

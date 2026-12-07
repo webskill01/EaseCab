@@ -61,9 +61,16 @@ function createChallansService({ repo, r2, incr }) {
       return { queued: true };
     },
 
-    /** Store one node result. Failure keeps the last list and waits for the driver ("no auto-loop"). */
+    /**
+     * Store one node result. Failure keeps the last list and re-queues itself up to
+     * CHALLAN.RETRY_MIN.length times (a read, so retrying is free), then waits for the driver.
+     */
     async applyCheck(vehicle, result, now = new Date()) {
-      if (result.status !== LOOKUP_RESULT.OK) return repo.setCheck(vehicle.id, { challanStatus: CHALLAN_CHECK.FAILED, challanNextAt: null });
+      if (result.status !== LOOKUP_RESULT.OK) {
+        const tries = await incr(['challans', 'retry', vehicle.id], CHALLAN.RETRY_WINDOW_SEC);
+        const min = CHALLAN.RETRY_MIN[tries - 1];
+        return repo.setCheck(vehicle.id, { challanStatus: CHALLAN_CHECK.FAILED, challanNextAt: min ? new Date(now.getTime() + min * 60000) : null });
+      }
       const incoming = (result.challans || []).filter((c) => c && c.challanNo).map((c) => ({ ...clean(c), photos: c.photos }));
       const old = await repo.listByVehicle(vehicle.id);
       const byNo = new Map(incoming.map((c) => [c.challanNo, c]));

@@ -7,7 +7,7 @@ const NOW = new Date('2026-11-30T10:00:00Z');
 const V = { id: 'v1', regnNo: 'PB01C9079', regnDate: '2022-05-31', challanStatus: 'ok', challanCheckedAt: new Date(NOW - 3600e3) };
 const row = (o) => ({ id: o.challanNo, vehicleId: 'v1', issuedOn: '2026-11-20', state: 'Punjab', amount: 500, offence: null, section: null, location: null, photoKeys: [], ...o });
 
-function setup({ rows = [], vehicle = V, watchers = 1 } = {}) {
+function setup({ rows = [], vehicle = V, watchers = 1, tries = 1 } = {}) {
   const calls = { put: [], del: [], saved: null, queued: [], dropped: [], check: [] };
   const repo = {
     calls,
@@ -22,7 +22,7 @@ function setup({ rows = [], vehicle = V, watchers = 1 } = {}) {
     async watchers() { return watchers; },
   };
   const r2 = { putObject: async ({ key }) => calls.put.push(key), deleteObject: async ({ key }) => calls.del.push(key), presignGet: async ({ key }) => `https://r2/${key}` };
-  const svc = createChallansService({ repo, r2, incr: async () => 1 });
+  const svc = createChallansService({ repo, r2, incr: async (key, sec) => { calls.incr = [key, sec]; return tries; } });
   return { svc, calls };
 }
 
@@ -47,10 +47,19 @@ test('apply ok: a challan gone from the portal is deleted with its photos', asyn
   assert.deepStrictEqual(calls.del, ['k1']);
 });
 
-test('apply failure keeps old rows, marks failed, no auto-retry', async () => {
-  const { svc, calls } = setup();
-  await svc.applyCheck(V, { status: 'captcha_failed' }, NOW);
-  assert.strictEqual(calls.saved, null);
+test('apply failure keeps old rows, marks failed, retries itself 30 min / 1 h / 2 h', async () => {
+  for (const [tries, min] of [[1, 30], [2, 60], [3, 120]]) {
+    const { svc, calls } = setup({ tries });
+    await svc.applyCheck(V, { status: 'captcha_failed' }, NOW);
+    assert.strictEqual(calls.saved, null);
+    assert.deepStrictEqual(calls.incr, [['challans', 'retry', 'v1'], 6 * 3600]);
+    assert.deepStrictEqual(calls.check[0], ['v1', { challanStatus: 'failed', challanNextAt: new Date(NOW.getTime() + min * 60000) }]);
+  }
+});
+
+test('apply failure after 3 retries waits for the driver', async () => {
+  const { svc, calls } = setup({ tries: 4 });
+  await svc.applyCheck(V, { status: 'blocked' }, NOW);
   assert.deepStrictEqual(calls.check[0], ['v1', { challanStatus: 'failed', challanNextAt: null }]);
 });
 
