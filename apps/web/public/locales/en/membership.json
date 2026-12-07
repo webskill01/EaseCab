@@ -83,7 +83,13 @@
       "empty": "No referrals yet. Share your invite to start.",
       "joined": "Joined {date}",
       "needMore": "{count, plural, one {# more paid friend for your next free month} other {# more paid friends for your next free month}}",
-      "countedSub": "Counted toward a free month"
+      "countedSub": "Counted toward a free month",
+      "barHelp": "Each friend has a 3-part bar. It fills up step by step:",
+      "stage": {
+        "joined": "1. Joined",
+        "paid": "2. Paid",
+        "counted": "3. Counted"
+      }
     },
     "status": {
       "paid": "Paid",

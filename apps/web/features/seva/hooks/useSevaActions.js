@@ -11,7 +11,9 @@ import { hasAppAccess } from '@/features/subscription/lib/membership'
  * pass holder gets 'waGate' (no day pass offer). Loading counts as no access.
  * Refer & Earn is NOT gated: anyone can invite (and earn a free month). Papers is NOT gated either:
  * lookups are free, only the reminder bell is members-only. Challan check is free for everyone too.
- * @returns {{ openBorderTax: () => void, openWaGroup: () => void, openFuel: () => void, openRefer: () => void, openPapers: () => void, openChallan: () => void, sheet: null | 'gate' | 'wa' | 'waGate', close: () => void }}
+ * `borderTaxTag`: 'free' for members / pass holders, 'fee' (shown as "Open": they can file for ₹25) for everyone else, null while loading
+ * (so a member never sees the price flash).
+ * @returns {{ borderTaxTag: null | 'free' | 'fee', openBorderTax: () => void, openWaGroup: () => void, openFuel: () => void, openRefer: () => void, openPapers: () => void, openChallan: () => void, sheet: null | 'gate' | 'wa' | 'waGate', close: () => void }}
  */
 export function useSevaActions() {
   const router = useRouter()
@@ -21,6 +23,7 @@ export function useSevaActions() {
   const guard = (fn) => () => (member ? fn() : setSheet('gate'))
   const paidMember = Boolean(membership.data?.isActive)
   return {
+    borderTaxTag: membership.isLoading ? null : member ? 'free' : 'fee',
     openBorderTax: () => router.push('/seva/border-tax'), // open to all: non-members pay ₹25 per filing
     openWaGroup: () => setSheet(paidMember ? 'wa' : member ? 'waGate' : 'gate'),
     openFuel: guard(() => router.push('/seva/fuel')),

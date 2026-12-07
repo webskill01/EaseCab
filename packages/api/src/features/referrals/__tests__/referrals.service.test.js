@@ -107,7 +107,7 @@ test('overview: progress, months earned and claim window', async () => {
   const row = (id, paid, rewarded) => ({ id, name: id, createdAt: at, referralRewardedAt: rewarded ? at : null, _count: { payments: paid ? 1 : 0, paymentsOnBehalf: 0 } });
   const repo = fakeRepo({
     listReferrals: async () => ({
-      rows: [row('a', true, true), row('b', true, true), row('c', true, false), row('d', false, false)],
+      rows: [{ ...row('a', true, true), profilePicUrl: 'https://cdn/a.jpg' }, row('b', true, true), row('c', true, false), row('d', false, false)],
       me: { phone: '+919000000001', createdAt: at, referredBy: null },
     }),
   });
@@ -117,6 +117,8 @@ test('overview: progress, months earned and claim window', async () => {
   assert.equal(out.perReward, 2);
   assert.equal(out.canClaim, true);
   assert.equal(out.referrals[3].paid, false);
+  assert.equal(out.referrals[0].profilePicUrl, 'https://cdn/a.jpg');
+  assert.equal(out.referrals[1].profilePicUrl, null);
 });
 
 test('overview: reward history grouped per reward, newest first, + valid-till only while active', async () => {

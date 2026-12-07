@@ -17,7 +17,8 @@
     "due": "{count} baaki",
     "challan": "Challan",
     "waShort": "WhatsApp\nGroups",
-    "papersShort": "RC\nDetails"
+    "papersShort": "RC\nDetails",
+    "fee": "Open"
   },
   "wa": {
     "title": "Humara WhatsApp Group",

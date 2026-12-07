@@ -10,15 +10,15 @@ import { useSevaActions } from '../hooks/useSevaActions'
 // [tileKey, Icon, useSevaActions key, gradient, badgeKey | null]
 const ACTIONS = Object.freeze([
   ['borderTax', Road, 'openBorderTax', 'from-ec-blue to-ec-blueInk', 'free'],
-  ['fuel', GasStation, 'openFuel', 'from-[#F59E0B] to-[#EA580C]', 'new'],
-  ['papers', CalendarCheck, 'openPapers', 'from-[#0EA5E9] to-[#0369A1]', 'new'],
-  ['challan', Receipt, 'openChallan', 'from-[#EF4444] to-[#B91C1C]', 'new'],
+  ['fuel', GasStation, 'openFuel', 'from-[#F59E0B] to-[#EA580C]', null],
+  ['papers', CalendarCheck, 'openPapers', 'from-[#0EA5E9] to-[#0369A1]', null],
+  ['challan', Receipt, 'openChallan', 'from-[#EF4444] to-[#B91C1C]', null],
   ['waGroup', Whatsapp, 'openWaGroup', 'from-ec-wa to-[#128C7E]', null],
   ['refer', Gift, 'openRefer', 'from-[#8B5CF6] to-[#6D28D9]', null],
 ])
 // Strip-only labels with a line break (RC / Details), so each word gets the full 1/6 width
 const STRIP_LABEL = Object.freeze({ waGroup: 'waShort', papers: 'papersShort' })
-const BADGE_TONE = Object.freeze({ new: 'bg-ec-warning text-white', free: 'bg-ec-successBg text-ec-successTx', due: 'bg-ec-danger text-white' })
+const BADGE_TONE = Object.freeze({ fee: 'bg-ec-blue text-white', free: 'bg-ec-successBg text-ec-successTx', due: 'bg-ec-danger text-white' })
 
 /** Launcher-style action: coloured icon tile with an optional corner tag, 2-line label under it (WhatsApp alone bleeds into the 4px gap so it fits at 360px). */
 function Action({ onClick, Icon, label, tone, badge, badgeKey, wide }) {
@@ -39,7 +39,7 @@ function Action({ onClick, Icon, label, tone, badge, badgeKey, wide }) {
 /**
  * Feed's Seva row (between the filter row and the Rides tabs): a "Seva" heading over all
  * six live services in one 6-column grid, so every one is on screen without swiping.
- * Papers swaps its NEW tag for a red "N DUE" when papers need action.
+ * Papers shows a red "N DUE" tag when papers need action.
  * The same services are tiles on the Seva tab.
  */
 export function SevaStrip() {
@@ -52,7 +52,7 @@ export function SevaStrip() {
       <h2 className="text-[13px] font-extrabold tracking-tight text-ec-ink">{t('title')}</h2>
       <div className="mt-1.5 grid grid-cols-6 gap-1">
         {ACTIONS.map(([key, Icon, action, tone, tag]) => {
-          const badgeKey = key === 'papers' && due > 0 ? 'due' : tag
+          const badgeKey = key === 'papers' && due > 0 ? 'due' : key === 'borderTax' ? seva.borderTaxTag : tag
           const badge = badgeKey === 'due' ? t('tiles.due', { count: due }) : badgeKey ? t(`tiles.${badgeKey}`) : null
           return <Action key={key} onClick={seva[action]} Icon={Icon} label={t(`tiles.${STRIP_LABEL[key] ?? key}`)} tone={tone} badgeKey={badgeKey} badge={badge} wide={key === 'waGroup'} />
         })}

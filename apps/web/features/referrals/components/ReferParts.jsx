@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Whatsapp, Check, Crown, User, Gift } from '@/components/ui/icons'
+import Link from 'next/link'
+import { Whatsapp, Check, Crown, User, Gift, ChevR } from '@/components/ui/icons'
 import { formatPaymentDate } from '@/features/subscription/lib/paymentView'
 
 const SEEN_KEY = 'ec.refer.seenMonths'
@@ -20,7 +21,7 @@ export function StepCards({ perReward, t }) {
       <h2 className="mb-2 px-1 text-[14px] font-extrabold text-ec-ink">{t('how.title')}</h2>
       <div className="grid grid-cols-3 gap-2">
         {steps.map(({ k, Icon, tint }, i) => (
-          <div key={k} className="rounded-ec-card border border-ec-line bg-white p-3">
+          <div key={k} className="flex flex-col items-center rounded-ec-card border border-ec-line bg-white p-3 text-center">
             <span className={`flex h-9 w-9 items-center justify-center rounded-full ${tint}`}><Icon size={18} /></span>
             <p className="mt-2 text-[12.5px] font-extrabold leading-tight text-ec-ink">{i + 1}. {t(`how.${k}Title`)}</p>
             <p className="mt-1 text-[11.5px] font-semibold leading-snug text-ec-ink60">{t(`how.${k}`, { count: perReward })}</p>
@@ -38,6 +39,8 @@ function StatusPill({ r, t }) {
   return <span className="shrink-0 rounded-ec-chip bg-ec-bg px-2.5 py-1 text-[11px] font-extrabold text-ec-ink60">{t('status.waiting')}</span>
 }
 
+const STAGES = ['joined', 'paid', 'counted']
+
 /** 3-part bar: joined → paid → counted. */
 function StageBar({ r }) {
   const filled = r.rewarded ? 3 : r.paid ? 2 : 1
@@ -46,6 +49,50 @@ function StageBar({ r }) {
     <div className="mt-2 flex gap-1" aria-hidden="true">
       {[1, 2, 3].map((n) => <span key={n} className={`h-1.5 flex-1 rounded-full ${n <= filled ? color : 'bg-ec-line'}`} />)}
     </div>
+  )
+}
+
+/** What the 3 bar parts mean, in plain words, above the list. */
+function BarLegend({ t }) {
+  return (
+    <div className="border-b border-ec-line bg-ec-bg px-4 py-2.5">
+      <p className="text-[11.5px] font-semibold text-ec-ink60">{t('list.barHelp')}</p>
+      <div className="mt-1.5 flex gap-1">
+        {STAGES.map((k) => (
+          <div key={k} className="flex-1">
+            <span className={`block h-1.5 rounded-full ${k === 'counted' ? 'bg-ec-success' : 'bg-ec-blue'}`} />
+            <span className="mt-1 block text-[10.5px] font-bold text-ec-ink60">{t(`list.stage.${k}`)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Round profile pic, or a person glyph when the driver has none. */
+function Avatar({ url }) {
+  // eslint-disable-next-line @next/next/no-img-element -- user DP on the public CDN, same as PosterProfileScreen
+  if (url) return <img src={url} alt="" className="h-11 w-11 shrink-0 rounded-full border border-ec-line object-cover" />
+  return <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ec-sky text-ec-blueInk"><User size={20} /></span>
+}
+
+/** One friend: tap opens their profile (/u/[id]), same as a profile visit from a ride card. */
+function FriendRow({ r, sub, t }) {
+  return (
+    <li className="border-b border-ec-line last:border-0">
+      <Link href={`/u/${r.id}`} className="flex items-center gap-3 px-4 py-3">
+        <Avatar url={r.profilePicUrl} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <p className="min-w-0 truncate text-[14px] font-bold text-ec-ink">{r.name || t('driver')}</p>
+            <StatusPill r={r} t={t} />
+          </div>
+          <StageBar r={r} />
+          <p className="mt-1.5 text-[11.5px] font-semibold text-ec-ink60">{sub}</p>
+        </div>
+        <span className="shrink-0 text-ec-ink40"><ChevR size={16} /></span>
+      </Link>
+    </li>
   )
 }
 
@@ -58,23 +105,15 @@ export function FriendList({ data, t }) {
     return t('list.joined', { date: formatPaymentDate(r.joinedAt) })
   }
   return (
-    <section className="rounded-ec-card border border-ec-line bg-white">
+    <section className="overflow-hidden rounded-ec-card border border-ec-line bg-white">
       <h2 className="border-b border-ec-line px-4 py-3 text-[14px] font-extrabold text-ec-ink">{t('list.title', { count: data.referrals.length })}</h2>
       {data.referrals.length === 0 ? (
         <p className="px-4 py-5 text-center text-[13px] font-semibold text-ec-ink60">{t('list.empty')}</p>
       ) : (
-        <ul>
-          {data.referrals.map((r) => (
-            <li key={r.id} className="border-b border-ec-line px-4 py-3 last:border-0">
-              <div className="flex items-center justify-between gap-3">
-                <p className="min-w-0 truncate text-[14px] font-bold text-ec-ink">{r.name || t('driver')}</p>
-                <StatusPill r={r} t={t} />
-              </div>
-              <StageBar r={r} />
-              <p className="mt-1.5 text-[11.5px] font-semibold text-ec-ink60">{subLine(r)}</p>
-            </li>
-          ))}
-        </ul>
+        <>
+          <BarLegend t={t} />
+          <ul>{data.referrals.map((r) => <FriendRow key={r.id} r={r} sub={subLine(r)} t={t} />)}</ul>
+        </>
       )}
     </section>
   )

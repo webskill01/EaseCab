@@ -105,7 +105,7 @@ function createReferralsRepository({ prisma, redis }) {
           orderBy: { createdAt: 'desc' },
           take: limit,
           select: {
-            id: true, name: true, createdAt: true, referralRewardedAt: true,
+            id: true, name: true, profilePicUrl: true, createdAt: true, referralRewardedAt: true,
             _count: { select: { payments: CAPTURED, paymentsOnBehalf: CAPTURED } },
           },
         }),

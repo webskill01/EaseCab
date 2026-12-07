@@ -83,7 +83,13 @@
       "empty": "Abhi koi referral nahi. Invite share karke shuru karo.",
       "joined": "Joined {date}",
       "needMore": "{count, plural, one {Agle free mahine ke liye # aur paid dost chahiye} other {Agle free mahine ke liye # aur paid dost chahiye}}",
-      "countedSub": "Free mahine mein count ho gaya"
+      "countedSub": "Free mahine mein count ho gaya",
+      "barHelp": "Har dost ki 3 hisse wali bar hai. Yeh step by step bharti hai:",
+      "stage": {
+        "joined": "1. Jude",
+        "paid": "2. Pay kiya",
+        "counted": "3. Count hua"
+      }
     },
     "status": {
       "paid": "Paid",

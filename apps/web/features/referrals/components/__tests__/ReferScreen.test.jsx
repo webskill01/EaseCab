@@ -77,6 +77,17 @@ describe('ReferScreen', () => {
     expect(await screen.findByText('Invite link copied')).toBeInTheDocument()
   })
 
+  it('each friend links to their profile, shows their DP, and the bar legend explains the 3 parts', () => {
+    useReferrals.mockReturnValue({ data: overview({ referrals: [
+      { id: 'a', name: 'SUNIL', profilePicUrl: 'https://cdn.test/a.jpg', joinedAt: '2026-10-18T00:00:00Z', paid: true, rewarded: false },
+    ] }), isLoading: false, isError: false })
+    const { container } = renderWithIntl(<ReferScreen />)
+    expect(screen.getByText('SUNIL').closest('a')).toHaveAttribute('href', '/u/a')
+    expect(container.querySelector('img[src="https://cdn.test/a.jpg"]')).not.toBeNull()
+    expect(screen.getByText('1. Joined')).toBeInTheDocument()
+    expect(screen.getByText('3. Counted')).toBeInTheDocument()
+  })
+
   it('renders nothing outside the rollout', () => {
     useReferrals.mockReturnValue({ data: { enabled: false }, isLoading: false, isError: false })
     const { container } = renderWithIntl(<ReferScreen />)

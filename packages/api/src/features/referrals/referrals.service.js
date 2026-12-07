@@ -105,6 +105,7 @@ function createReferralsService({ repo, pushSender, access = { all: false, phone
       const referrals = rows.map((r) => ({
         id: r.id,
         name: r.name ?? null,
+        profilePicUrl: r.profilePicUrl ?? null, // public CDN URL, same as /users/:id
         joinedAt: r.createdAt,
         paid: r._count.payments + r._count.paymentsOnBehalf > 0,
         rewarded: r.referralRewardedAt !== null,
