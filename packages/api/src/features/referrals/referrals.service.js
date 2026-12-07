@@ -10,6 +10,24 @@ function canClaim(createdAt, referredBy, now) {
 }
 
 /**
+ * One entry per reward: referees spent in the same grant share one referral_rewarded_at
+ * (set once inside grantReward's tx), so grouping by it rebuilds each "+30 days" moment.
+ * @returns {Array<{ at: Date, days: number, names: Array<?string> }>} newest first
+ */
+function rewardHistory(rows) {
+  const byTime = new Map();
+  for (const r of rows) {
+    if (!r.referralRewardedAt) continue;
+    const key = new Date(r.referralRewardedAt).getTime();
+    if (!byTime.has(key)) byTime.set(key, { at: r.referralRewardedAt, names: [] });
+    byTime.get(key).names.push(r.name ?? null);
+  }
+  return [...byTime.entries()]
+    .sort(([a], [b]) => b - a)
+    .map(([, g]) => ({ at: g.at, days: Math.floor(g.names.length / REFERRAL.PER_REWARD) * SUBSCRIPTION_PLAN.PERIOD_DAYS, names: g.names }));
+}
+
+/**
  * Referral program (Phase 22). A new driver who opened a referrer's invite link is linked
  * to them automatically (the web claims the stored code) within CLAIM_WINDOW_DAYS of signup; every PER_REWARD referees who pay earn the referrer one
  * free plan period, stacked like a renewal. `rewardFor` runs after any payment credit,
@@ -92,6 +110,7 @@ function createReferralsService({ repo, pushSender, access = { all: false, phone
         rewarded: r.referralRewardedAt !== null,
       }));
       const rewardedCount = referrals.filter((r) => r.rewarded).length;
+      const expiresAt = me.subscription?.expiresAt ?? null;
       return {
         enabled: true,
         code: userId, // my invite link: easecab.com/r/<code>
@@ -100,6 +119,8 @@ function createReferralsService({ repo, pushSender, access = { all: false, phone
         monthsEarned: Math.floor(rewardedCount / REFERRAL.PER_REWARD),
         towardNext: referrals.filter((r) => r.paid && !r.rewarded).length,
         referredBy: me.referredBy ? { name: me.referredBy.name ?? null } : null,
+        history: rewardHistory(rows),
+        validUntil: expiresAt && new Date(expiresAt).getTime() > now ? expiresAt : null,
         canClaim: canClaim(me.createdAt, me.referredBy, now),
       };
     },

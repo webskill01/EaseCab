@@ -97,7 +97,7 @@ function createReferralsRepository({ prisma, redis }) {
       return rows.map((r) => r.deviceToken);
     },
 
-    /** The caller's referees (newest first, capped) with paid counts, + who referred the caller. */
+    /** The caller's referees (newest first, capped) with paid counts, + who referred the caller and their plan expiry. */
     async listReferrals(userId, limit) {
       const [rows, me] = await prisma.$transaction([
         prisma.user.findMany({
@@ -109,7 +109,7 @@ function createReferralsRepository({ prisma, redis }) {
             _count: { select: { payments: CAPTURED, paymentsOnBehalf: CAPTURED } },
           },
         }),
-        prisma.user.findUnique({ where: { id: userId }, select: { phone: true, createdAt: true, referredBy: { select: { name: true } } } }),
+        prisma.user.findUnique({ where: { id: userId }, select: { phone: true, createdAt: true, referredBy: { select: { name: true } }, subscription: { select: { expiresAt: true } } } }),
       ]);
       return { rows, me };
     },

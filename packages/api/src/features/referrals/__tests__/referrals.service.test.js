@@ -119,6 +119,30 @@ test('overview: progress, months earned and claim window', async () => {
   assert.equal(out.referrals[3].paid, false);
 });
 
+test('overview: reward history grouped per reward, newest first, + valid-till only while active', async () => {
+  const r1 = new Date(NOW - 20 * DAY), r2 = new Date(NOW - 2 * DAY);
+  const row = (id, rewardedAt) => ({ id, name: id === 'x' ? null : id, createdAt: new Date(NOW - 30 * DAY), referralRewardedAt: rewardedAt, _count: { payments: 1, paymentsOnBehalf: 0 } });
+  const until = new Date(NOW + 40 * DAY);
+  const repo = fakeRepo({
+    listReferrals: async () => ({
+      rows: [row('a', r1), row('b', r1), row('c', r2), row('x', r2), row('e', r2), row('f', r2), row('g', null)],
+      me: { phone: '+919000000001', createdAt: new Date(NOW - 30 * DAY), referredBy: null, subscription: { expiresAt: until } },
+    }),
+  });
+  const out = await createReferralsService({ access: ALL, repo }).overview('me', NOW);
+  assert.deepEqual(out.history, [
+    { at: r2, days: 60, names: ['c', null, 'e', 'f'] },
+    { at: r1, days: 30, names: ['a', 'b'] },
+  ]);
+  assert.equal(out.validUntil, until);
+  assert.equal(out.monthsEarned, 3);
+
+  const lapsed = fakeRepo({ listReferrals: async () => ({ rows: [], me: { phone: '+919000000001', createdAt: new Date(NOW), referredBy: null, subscription: { expiresAt: new Date(NOW - DAY) } } }) });
+  const out2 = await createReferralsService({ access: ALL, repo: lapsed }).overview('me', NOW);
+  assert.equal(out2.validUntil, null);
+  assert.deepEqual(out2.history, []);
+});
+
 test('rollout gate: outsiders get enabled:false and cannot claim; listed testers can', async () => {
   const testers = { all: false, phones: ['+919000000001'] };
   const listed = fakeRepo({ listReferrals: async () => ({ rows: [], me: { phone: '+919000000001', createdAt: new Date(NOW), referredBy: null } }) });

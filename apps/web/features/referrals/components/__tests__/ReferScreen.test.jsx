@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { screen, fireEvent, render, waitFor } from '@testing-library/react'
+import { screen, fireEvent, waitFor } from '@testing-library/react'
 import { renderWithIntl } from '@/test/intl'
 
 vi.mock('../../hooks/useReferrals', () => ({ useReferrals: vi.fn(), useClaimReferrer: vi.fn() }))
@@ -49,6 +49,34 @@ describe('ReferScreen', () => {
     open.mockRestore()
   })
 
+  it('shows reward history, valid-till, and celebrates a new free month once', () => {
+    localStorage.setItem('ec.refer.seenMonths', '1')
+    useReferrals.mockReturnValue({ data: overview({
+      monthsEarned: 2, validUntil: '2027-01-10T00:00:00Z',
+      history: [{ at: '2026-11-01T00:00:00Z', days: 30, names: ['SUNIL', null] }],
+    }), isLoading: false, isError: false })
+    const { unmount } = renderWithIntl(<ReferScreen />)
+    expect(screen.getByText(/^Plan valid till/)).toBeInTheDocument()
+    expect(screen.getByText('+30 days added')).toBeInTheDocument()
+    expect(screen.getByText('From SUNIL, Driver')).toBeInTheDocument()
+    expect(screen.getByText('+30 days free!')).toBeInTheDocument()
+    expect(localStorage.getItem('ec.refer.seenMonths')).toBe('2')
+    unmount()
+    renderWithIntl(<ReferScreen />)
+    expect(screen.queryByText('+30 days free!')).toBeNull()
+  })
+
+  it('copies the plain invite link', async () => {
+    const writeText = vi.fn().mockResolvedValue()
+    Object.assign(navigator, { clipboard: { writeText } })
+    useReferrals.mockReturnValue({ data: overview(), isLoading: false, isError: false })
+    renderWithIntl(<ReferScreen />)
+    expect(screen.getByText('1 more paid friend for your next free month')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('Copy invite link'))
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(`https://easecab.com/r/${CODE}`))
+    expect(await screen.findByText('Invite link copied')).toBeInTheDocument()
+  })
+
   it('renders nothing outside the rollout', () => {
     useReferrals.mockReturnValue({ data: { enabled: false }, isLoading: false, isError: false })
     const { container } = renderWithIntl(<ReferScreen />)
@@ -59,10 +87,11 @@ describe('ReferScreen', () => {
 describe('AutoClaimReferral', () => {
   it('claims a stored invite once and clears it', () => {
     saveInvite(CODE)
-    const mutate = vi.fn((_b, { onSuccess }) => onSuccess())
+    const mutate = vi.fn((_b, { onSuccess }) => onSuccess({ referrer: { name: 'ROHIT' } }))
     useClaimReferrer.mockReturnValue(claimStub({ mutate }))
     useReferrals.mockReturnValue({ data: overview({ canClaim: true }) })
-    render(<AutoClaimReferral />)
+    renderWithIntl(<AutoClaimReferral />)
+    expect(screen.getByText('You joined through ROHIT')).toBeInTheDocument()
     expect(useReferrals).toHaveBeenCalledWith({ enabled: true })
     expect(mutate).toHaveBeenCalledWith({ code: CODE }, expect.any(Object))
     expect(readInvite()).toBeNull()
@@ -74,11 +103,11 @@ describe('AutoClaimReferral', () => {
     const mutate = vi.fn((_b, { onError }) => onError(fail))
     useClaimReferrer.mockReturnValue(claimStub({ mutate }))
     useReferrals.mockReturnValue({ data: overview({ canClaim: true }) })
-    const { unmount } = render(<AutoClaimReferral />)
+    const { unmount } = renderWithIntl(<AutoClaimReferral />)
     expect(readInvite()).toBe(CODE)
     unmount()
     fail = { status: 409 }
-    render(<AutoClaimReferral />)
+    renderWithIntl(<AutoClaimReferral />)
     expect(readInvite()).toBeNull()
   })
 
@@ -95,13 +124,13 @@ describe('AutoClaimReferral', () => {
   it('drops the invite when the claim window is over; does nothing without one', () => {
     saveInvite(CODE)
     useReferrals.mockReturnValue({ data: overview({ canClaim: false }) })
-    const { unmount } = render(<AutoClaimReferral />)
+    const { unmount } = renderWithIntl(<AutoClaimReferral />)
     expect(readInvite()).toBeNull()
     unmount()
     const mutate = vi.fn()
     useClaimReferrer.mockReturnValue(claimStub({ mutate }))
     useReferrals.mockReturnValue({ data: undefined })
-    render(<AutoClaimReferral />)
+    renderWithIntl(<AutoClaimReferral />)
     expect(useReferrals).toHaveBeenLastCalledWith({ enabled: false })
     expect(mutate).not.toHaveBeenCalled()
   })

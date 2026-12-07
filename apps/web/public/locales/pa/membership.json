@@ -70,15 +70,20 @@
     "shareText": "Veer, EaseCab app use karo — Punjab te alag alag sheher ate Delhi di saari taxi duty iko jagah, har minute current duty. Is link ton download karo: {link}",
     "how": {
       "title": "ਇਹ ਕਿਵੇਂ ਕੰਮ ਕਰਦਾ ਹੈ",
-      "step1": "WhatsApp ਤੇ ਆਪਣਾ ਸੱਦਾ ਸਾਂਝਾ ਕਰੋ।",
-      "step2": "ਦੋਸਤ ਤੁਹਾਡੇ ਲਿੰਕ ਤੋਂ EaseCab ਇੰਸਟਾਲ ਕਰੇ — ਉਹ ਆਪਣੇ ਆਪ ਤੁਹਾਡੇ ਨਾਲ ਜੁੜ ਜਾਵੇਗਾ।",
-      "step3": "ਜਦੋਂ {count} ਦੋਸਤ ਮੈਂਬਰਸ਼ਿਪ ਲੈ ਲੈਣਗੇ, ਤੁਹਾਨੂੰ 30 ਦਿਨ ਮੁਫ਼ਤ — ਪਲਾਨ ਵਿੱਚ ਆਪਣੇ ਆਪ ਜੁੜ ਜਾਣਗੇ।"
+      "step1": "WhatsApp ਤੇ ਆਪਣਾ ਲਿੰਕ ਭੇਜੋ।",
+      "step2": "ਉਹ ਲਿੰਕ ਤੋਂ ਇੰਸਟਾਲ ਕਰੇ, ਤੁਹਾਡੇ ਨਾਲ ਜੁੜ ਜਾਵੇਗਾ।",
+      "step3": "{count} ਦੋਸਤ ਭੁਗਤਾਨ ਕਰਨ, ਤੁਹਾਨੂੰ 30 ਦਿਨ ਮੁਫ਼ਤ।",
+      "step1Title": "ਸਾਂਝਾ ਕਰੋ",
+      "step2Title": "ਦੋਸਤ ਜੁੜੇਗਾ",
+      "step3Title": "30 ਦਿਨ ਮੁਫ਼ਤ"
     },
     "referredBy": "ਤੁਹਾਨੂੰ {name} ਨੇ ਰੈਫ਼ਰ ਕੀਤਾ",
     "list": {
       "title": "ਤੁਹਾਡੇ ਰੈਫ਼ਰਲ ({count})",
       "empty": "ਅਜੇ ਕੋਈ ਰੈਫ਼ਰਲ ਨਹੀਂ। ਸੱਦਾ ਸਾਂਝਾ ਕਰਕੇ ਸ਼ੁਰੂ ਕਰੋ।",
-      "joined": "ਜੁੜੇ {date}"
+      "joined": "ਜੁੜੇ {date}",
+      "needMore": "{count, plural, one {ਅਗਲੇ ਮੁਫ਼ਤ ਮਹੀਨੇ ਲਈ # ਹੋਰ ਭੁਗਤਾਨ ਵਾਲਾ ਦੋਸਤ ਚਾਹੀਦਾ} other {ਅਗਲੇ ਮੁਫ਼ਤ ਮਹੀਨੇ ਲਈ # ਹੋਰ ਭੁਗਤਾਨ ਵਾਲੇ ਦੋਸਤ ਚਾਹੀਦੇ}}",
+      "countedSub": "ਮੁਫ਼ਤ ਮਹੀਨੇ ਵਿੱਚ ਗਿਣਿਆ ਗਿਆ"
     },
     "status": {
       "paid": "ਭੁਗਤਾਨ ਹੋਇਆ",
@@ -86,7 +91,19 @@
       "waiting": "ਅਜੇ ਭੁਗਤਾਨ ਨਹੀਂ"
     },
     "error": "ਰੈਫ਼ਰਲ ਲੋਡ ਨਹੀਂ ਹੋਏ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
-    "driver": "ਡਰਾਈਵਰ"
+    "driver": "ਡਰਾਈਵਰ",
+    "noneYet": "ਅਜੇ ਕੋਈ ਮੁਫ਼ਤ ਮਹੀਨਾ ਨਹੀਂ",
+    "validTill": "ਪਲਾਨ {date} ਤੱਕ ਵੈਧ",
+    "copy": "ਸੱਦਾ ਲਿੰਕ ਕਾਪੀ ਕਰੋ",
+    "copied": "ਸੱਦਾ ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ",
+    "history": {
+      "title": "ਮੁਫ਼ਤ ਮਹੀਨਿਆਂ ਦਾ ਇਤਿਹਾਸ",
+      "days": "+{days} ਦਿਨ ਜੁੜੇ",
+      "from": "{names} ਤੋਂ"
+    },
+    "celebrate": "+{days} ਦਿਨ ਮੁਫ਼ਤ!",
+    "celebrateSub": "ਤੁਹਾਡੇ ਪਲਾਨ ਵਿੱਚ ਜੁੜ ਗਏ",
+    "joinedVia": "ਤੁਸੀਂ {name} ਰਾਹੀਂ ਜੁੜੇ"
   },
   "dayPass": {
     "headline": "24 ਘੰਟੇ ਦਾ ਪਾਸ · ₹49",

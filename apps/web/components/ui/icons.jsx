@@ -8,7 +8,7 @@ import {
   IconReceiptTax, IconMinus, IconExternalLink, IconLoader2, IconCircleX, IconCalendarCheck,
   IconBuildingBank, IconCalendarEvent, IconRosetteDiscountCheckFilled, IconArrowRight, IconChevronDown, IconStopwatch, IconGift,
   IconBell, IconBellOff, IconArrowsShuffle, IconPinned, IconPinnedFilled,
-  IconGasStation, IconCurrentLocation,
+  IconGasStation, IconCurrentLocation, IconCopy,
 } from '@tabler/icons-react'
 
 /**
@@ -83,6 +83,7 @@ export const Verified = ic(IconRosetteDiscountCheckFilled, 22)
 export const ArrowR = ic(IconArrowRight, 18)
 export const Timer = ic(IconStopwatch, 26)
 export const Gift = ic(IconGift, 26)
+export const Copy = ic(IconCopy, 18)
 export const Bell = ic(IconBell, 18)
 export const BellOff = ic(IconBellOff, 18)
 export const Shuffle = ic(IconArrowsShuffle, 22)

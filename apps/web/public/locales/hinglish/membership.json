@@ -70,15 +70,20 @@
     "shareText": "Bhai, EaseCab app use karo — Punjab, Haryana aur Delhi ki saari taxi duties ek jagah, roz nayi. Is link se download karo: {link}",
     "how": {
       "title": "Kaise kaam karta hai",
-      "step1": "WhatsApp pe apna invite share karo.",
-      "step2": "Dost aapke link se EaseCab install kare — woh apne aap aapse jud jayega.",
-      "step3": "Jab {count} dost membership le lenge, aapko 30 din free — plan mein apne aap jud jayenge."
+      "step1": "WhatsApp pe apna link bhejo.",
+      "step2": "Woh link se install kare, aapse jud jayega.",
+      "step3": "{count} dost pay karein, aapko 30 din free.",
+      "step1Title": "Share karo",
+      "step2Title": "Dost judega",
+      "step3Title": "30 din free"
     },
     "referredBy": "Aapko {name} ne refer kiya",
     "list": {
       "title": "Aapke referrals ({count})",
       "empty": "Abhi koi referral nahi. Invite share karke shuru karo.",
-      "joined": "Joined {date}"
+      "joined": "Joined {date}",
+      "needMore": "{count, plural, one {Agle free mahine ke liye # aur paid dost chahiye} other {Agle free mahine ke liye # aur paid dost chahiye}}",
+      "countedSub": "Free mahine mein count ho gaya"
     },
     "status": {
       "paid": "Paid",
@@ -86,7 +91,19 @@
       "waiting": "Abhi paid nahi"
     },
     "error": "Referrals load nahi hue. Dobara try karein.",
-    "driver": "Driver"
+    "driver": "Driver",
+    "noneYet": "Abhi koi free mahina nahi",
+    "validTill": "Plan {date} tak valid",
+    "copy": "Invite link copy karo",
+    "copied": "Invite link copy ho gaya",
+    "history": {
+      "title": "Free mahino ki history",
+      "days": "+{days} din jude",
+      "from": "{names} se"
+    },
+    "celebrate": "+{days} din free!",
+    "celebrateSub": "Aapke plan mein jud gaye",
+    "joinedVia": "Aap {name} ke through jude"
   },
   "dayPass": {
     "headline": "24 hours pass · ₹49",

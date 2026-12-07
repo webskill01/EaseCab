@@ -70,15 +70,20 @@
     "shareText": "Veer, EaseCab app use karo — Punjab te alag alag sheher ate Delhi di saari taxi duty iko jagah, har minute current duty. Is link ton download karo: {link}",
     "how": {
       "title": "How it works",
-      "step1": "Share your invite link on WhatsApp.",
-      "step2": "Your friend installs EaseCab from your link — they are linked to you automatically.",
-      "step3": "When {count} friends buy membership, you get 30 days free — added to your plan automatically."
+      "step1": "Send your link on WhatsApp.",
+      "step2": "They install from it and link to you.",
+      "step3": "When {count} friends pay, you get 30 days.",
+      "step1Title": "Share",
+      "step2Title": "Friend joins",
+      "step3Title": "30 days free"
     },
     "referredBy": "You were referred by {name}",
     "list": {
       "title": "Your referrals ({count})",
       "empty": "No referrals yet. Share your invite to start.",
-      "joined": "Joined {date}"
+      "joined": "Joined {date}",
+      "needMore": "{count, plural, one {# more paid friend for your next free month} other {# more paid friends for your next free month}}",
+      "countedSub": "Counted toward a free month"
     },
     "status": {
       "paid": "Paid",
@@ -86,7 +91,19 @@
       "waiting": "Not paid yet"
     },
     "error": "Couldn't load referrals. Please try again.",
-    "driver": "Driver"
+    "driver": "Driver",
+    "noneYet": "No free months yet",
+    "validTill": "Plan valid till {date}",
+    "copy": "Copy invite link",
+    "copied": "Invite link copied",
+    "history": {
+      "title": "Free months history",
+      "days": "+{days} days added",
+      "from": "From {names}"
+    },
+    "celebrate": "+{days} days free!",
+    "celebrateSub": "Added to your plan",
+    "joinedVia": "You joined through {name}"
   },
   "dayPass": {
     "headline": "24 hours pass · ₹49",
