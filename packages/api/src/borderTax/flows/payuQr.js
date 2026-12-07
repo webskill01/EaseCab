@@ -22,6 +22,7 @@ const STATUS_POLL_MS = 3000; // receipt-tab check while waiting for PayU's resul
 const IDLE_MS = 5000; // no QR tab by then → switch the checkout to its QR view by URL hash
 const QR_POLL_MS = 400;
 const GENERATE_GAP_MS = 2000;
+const UPI_PICK_MS = 8000; // still no QR: the checkout may be on its method list -> tap UPI
 const BLANK_MS = 8000; // nothing on the checkout this long → reload (normal QR shows in ~5s)
 const RELOADS = 2; // the last one gets the full QR_WAIT_MS
 const QR_CANDIDATES = 4; // square images tried per poll (logos, icons, the QR)
@@ -122,6 +123,13 @@ async function generate(page) {
   return btn.click({ timeout: 3000 }).then(() => true, () => false);
 }
 
+/** PayU's method list: tap the plain "UPI" option. @returns {Promise<boolean>} tapped */
+async function upiOption(page) {
+  const opt = page.getByText(/^\s*UPI\s*$/).first();
+  if (!(await opt.isVisible().catch(() => false))) return false;
+  return opt.click({ timeout: 3000 }).then(() => true, () => false);
+}
+
 /** Full-page screenshot of a QR miss → VPS tmp, to map the checkout that beat us. Path or null. */
 async function keepMissShot(page) {
   try {
@@ -147,11 +155,18 @@ async function showQr(page, bailBlank = false, seen = {}) {
   let onTab = false;
   let found = null;
   let pressed = -Infinity; // Generate QR at most every GENERATE_GAP_MS: the real QR takes ~1 s to draw
+  let upiOpened = false;
   while (!found && Date.now() - t0 < QR_WAIT_MS) {
     if (!onTab && (await qrTab.isVisible().catch(() => false))) onTab = await qrTab.click({ timeout: 2000 }).then(() => true, () => false);
     if (!onTab && Date.now() - t0 >= IDLE_MS) { // no QR tab on this checkout: jump to its QR view
       await page.evaluate(() => { location.hash = location.hash.replace(/paymentoptions.*$/, 'upfrontQr'); }).catch(() => {});
       onTab = true;
+    }
+    // HR 9699a350 (7 Dec): checkout sat on its method list (UPI, Cards, Net Banking, NEFT/RTGS) and the hash jump
+    // did nothing: open UPI once, then look for its QR tab again
+    if (!upiOpened && Date.now() - t0 >= UPI_PICK_MS) {
+      upiOpened = true;
+      if (await upiOption(page)) onTab = false;
     }
     if (Date.now() - pressed >= GENERATE_GAP_MS && (await generate(page))) pressed = Date.now();
     found = await findQr(page);

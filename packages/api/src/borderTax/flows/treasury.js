@@ -251,12 +251,23 @@ async function passThrough(context, cfg, captured, io, again, respawn, gone, t0)
     return null;
   }
   io.log?.(`treasury page loaded in ${Date.now() - t0}ms`);
+  // off the treasury = the bank is on its way: wait for it, don't give up (d79aac04 7 Dec: eGRAS → PayU took 21s,
+  // round 2 found PayU's page, "controls missing" → no_qr with PayU open)
+  const late = () => {
+    const off = (() => { try { return new URL(page.url()).hostname !== cfg.host; } catch { return false; } })();
+    return off ? Promise.race([captured, new Promise((r) => { setTimeout(() => r(null), VERDICT_MS); })]) : null;
+  };
   for (let i = 0; i < TRIES; i += 1) {
     try {
-      const bank = await attempt(page, cfg, captured, io);
+      const bank = (await attempt(page, cfg, captured, io)) || (await late());
       if (bank) return bank;
     } catch (e) {
       if (e.failureCode) throw Object.assign(e, { atBank: true }); // captcha timeout / stopped: past eTransPgi → clear the lock
+      const bank = await late();
+      if (bank) {
+        io.log?.(`treasury pass-through: bank page came late (${e.message.split('\n')[0].slice(0, 60)})`);
+        return bank;
+      }
       io.log?.(`treasury pass-through: ${e.message.split('\n')[0]} — form: ${await describe(page)}`);
       return null;
     }

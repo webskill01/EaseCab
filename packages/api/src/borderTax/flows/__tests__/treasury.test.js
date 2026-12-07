@@ -246,6 +246,19 @@ test('eGRAS drops the challan to its home page after Go → treasury_down at onc
   assert.ok(Date.now() - t0 < 10_000, 'not after the 20s verdict wait');
 });
 
+test('bank hand-off comes after the 20s verdict wait (eGRAS -> PayU in 21s) -> still taken, not no_qr (d79aac04)', async (t) => {
+  let chromium;
+  try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
+  const MID = 'https://mid.example.test/view';
+  const html = `<form method="post" action="${MID}"><input type="submit" value="Continue"></form>`;
+  let ok;
+  try { ok = await setup(chromium, html); } catch { return t.skip('chromium not launchable (CI)'); }
+  t.after(() => ok.browser.close());
+  await ok.context.route(`${MID}*`, (route) => route.fulfill({ contentType: 'text/html', body: `<form id="g" method="post" action="${BANK}"><input type="hidden" name="grn" value="7"></form>
+    <script>setTimeout(() => document.getElementById('g').submit(), 21000)</script>` }));
+  assert.match(await passTreasury(ok.context, { host: HOST }, ok.captured, { log: () => {} }), /grn=7/);
+});
+
 test('himkosh "Wrong Verification Code" → next captcha at once, not after the 20s verdict wait', async (t) => {
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }

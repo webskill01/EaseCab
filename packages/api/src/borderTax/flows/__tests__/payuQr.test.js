@@ -114,6 +114,24 @@ test('openQr: HP webcheckoutpro — dummy QR until "Generate QR" is pressed', as
   assert.strictEqual(upi, 'upi://pay?pa=test@payu&am=100.00&tr=TEST1&mode=04');
 });
 
+test('openQr: checkout parked on its method list (UPI / Cards / Net Banking) -> taps UPI -> QR (HR 9699a350)', async (t) => {
+  let chromium;
+  try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
+  let browser;
+  try { browser = await chromium.launch(); } catch { return t.skip('chromium not launchable (CI)'); }
+  t.after(() => browser.close());
+  const { openQr } = require('../payuQr');
+  const png = require('fs').readFileSync(require('path').join(__dirname, 'fixtures/upi-qr.png')).toString('base64');
+  const context = await browser.newContext();
+  await context.route('https://api.payu.in/**', (route) => route.fulfill({ contentType: 'text/html', body: `<body><h3>Payment options</h3>
+    <div id="q"></div><div onclick="document.getElementById('q').innerHTML='<img width=200 height=200 src=data:image/png;base64,${png}>'">UPI</div>
+    <div>Cards</div><div>Net Banking</div><div>NEFT/RTGS</div></body>` }));
+  const page = await context.newPage();
+  await page.goto('https://api.payu.in/public/#/x/paymentoptions');
+  const { upi } = await openQr(page, { log: () => {} });
+  assert.strictEqual(upi, 'upi://pay?pa=test@payu&am=100.00&tr=TEST1&mode=04');
+});
+
 test('watchStatus: reads PayU status off the post-back to the treasury only, until stopped', () => {
   const { watchStatus } = require('../payuQr');
   const { EventEmitter } = require('events');
