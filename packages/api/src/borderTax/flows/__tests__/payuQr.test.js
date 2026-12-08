@@ -124,8 +124,8 @@ test('openQr: checkout parked on its method list (UPI / Cards / Net Banking) -> 
   const png = require('fs').readFileSync(require('path').join(__dirname, 'fixtures/upi-qr.png')).toString('base64');
   const context = await browser.newContext();
   await context.route('https://api.payu.in/**', (route) => route.fulfill({ contentType: 'text/html', body: `<body><h3>Payment options</h3>
-    <div id="q"></div><div onclick="document.getElementById('q').innerHTML='<img width=200 height=200 src=data:image/png;base64,${png}>'">UPI</div>
-    <div>Cards</div><div>Net Banking</div><div>NEFT/RTGS</div></body>` }));
+    <div id="q"></div><span style="display:none">UPI</span><ul><li onclick="document.getElementById('q').innerHTML='<img width=200 height=200 src=data:image/png;base64,${png}>'">UPI</li>
+    <li>Cards</li><li>Net Banking</li><li>NEFT/RTGS</li></ul></body>` }));
   const page = await context.newPage();
   await page.goto('https://api.payu.in/public/#/x/paymentoptions');
   const { upi } = await openQr(page, { log: () => {} });

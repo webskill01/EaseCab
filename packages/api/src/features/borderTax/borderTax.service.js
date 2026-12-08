@@ -85,7 +85,7 @@ function createBorderTaxService({ repo, logger, r2 = null, fees = null }) {
    * @returns {Promise<?Date>} null = no lock of ours known
    */
   async function lockedUntil(vehicleNo, stateCd) {
-    const since = new Date(Date.now() - 2 * BORDER_TAX.UNLOCK_AFTER_SEC * 1000);
+    const since = new Date(Date.now() - BORDER_TAX.LOCK_LOOKBACK_SEC * 1000); // was 62 min: missed a clear still retrying (e83880f6)
     for (const id of await repo.recentForVehicle(vehicleNo, stateCd, since)) {
       const u = await repo.getUnlock(id);
       if ([U.WAITING, U.QUEUED].includes(u.status)) return new Date(Math.max(Number(u.at), Date.now()) + 60_000);

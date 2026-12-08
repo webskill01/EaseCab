@@ -243,6 +243,8 @@ const BORDER_TAX = Object.freeze({
   UNLOCK_POLL_SEC: 60, // worker checks for due unlocks this often
   UNLOCK_TRIES: 3, // portal/captcha errors before giving up (operator alerted)
   UNLOCK_RETRY_SEC: 300,
+  // filings this recent are checked for a booked clear before a new one: bank_pending retries ran 94 min (HR 9699a350, 7 Dec)
+  LOCK_LOOKBACK_SEC: 6 * 3600,
   CHECKPOST_UP_MS: 20_000, // checkpostv4 index + main bundle must download within this before a filing (2026-11-21 outage)
   PORTAL_KEY: 'CHECKPOST', // watcher key for the checkpostv4 portal itself (down = every state), beside state codes
   WAIT_UP_TTL_SEC: 86_400, // a driver stopped by a down site is pushed when it's back, within a day

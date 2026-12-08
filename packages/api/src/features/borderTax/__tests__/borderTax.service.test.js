@@ -298,6 +298,14 @@ test('latePaid: a failed/expired filing becomes PAID with its receipt; a paid on
   assert.strictEqual(await svc.latePaid('b2', { receiptNo: 'HRR9', receiptKey: 'k' }), false);
 });
 
+test('create: lock check looks back past the bank_pending retries (9699a350 cleared 94 min on; e83880f6 re-filed at 84)', async () => {
+  const repo = fakeRepo({});
+  let since;
+  repo.recentForVehicle = async (v, st, s) => { since = s; return []; };
+  await createBorderTaxService({ repo, logger }).create('u1', input());
+  assert.ok(Date.now() - since.getTime() >= 2 * 3600_000, `looked back only ${Math.round((Date.now() - since.getTime()) / 60_000)} min`);
+});
+
 test('restart: a lost payment page (payment_unknown) schedules an unlock — it frees the vehicle or finds the receipt', async () => {
   const repo = fakeRepo({ b1: { id: 'b1', status: 'awaiting_payment' } });
   await createBorderTaxService({ repo, logger }).recoverAfterRestart();

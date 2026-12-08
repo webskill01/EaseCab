@@ -123,11 +123,19 @@ async function generate(page) {
   return btn.click({ timeout: 3000 }).then(() => true, () => false);
 }
 
-/** PayU's method list: tap the plain "UPI" option. @returns {Promise<boolean>} tapped */
+/**
+ * PayU's method list: tap the visible "UPI" item (the one describe() lists). getByText().first() hit a
+ * hidden "UPI" and never tapped (HR 887573b4, 8 Dec). @returns {Promise<string>} what happened, for the miss log
+ */
 async function upiOption(page) {
-  const opt = page.getByText(/^\s*UPI\s*$/).first();
-  if (!(await opt.isVisible().catch(() => false))) return false;
-  return opt.click({ timeout: 3000 }).then(() => true, () => false);
+  const tagged = await page.$$eval('button, a, [role=button], li', (els) => {
+    const el = els.find((e) => e.offsetParent && (e.innerText || '').trim() === 'UPI');
+    if (el) el.setAttribute('data-ec', 'upi');
+    return !!el;
+  }).catch(() => false);
+  if (!tagged) return 'no UPI item';
+  const ok = await page.click('[data-ec=upi]', { timeout: 3000 }).then(() => true, () => false);
+  return ok ? 'tapped UPI' : 'UPI tap failed';
 }
 
 /** Full-page screenshot of a QR miss → VPS tmp, to map the checkout that beat us. Path or null. */
@@ -166,7 +174,8 @@ async function showQr(page, bailBlank = false, seen = {}) {
     // did nothing: open UPI once, then look for its QR tab again
     if (!upiOpened && Date.now() - t0 >= UPI_PICK_MS) {
       upiOpened = true;
-      if (await upiOption(page)) onTab = false;
+      seen.upi = await upiOption(page);
+      if (seen.upi === 'tapped UPI') onTab = false;
     }
     if (Date.now() - pressed >= GENERATE_GAP_MS && (await generate(page))) pressed = Date.now();
     found = await findQr(page);
@@ -198,7 +207,8 @@ async function openQr(page, io) {
   }
   if (!found) {
     const file = await keepMissShot(page);
-    throw portalError(F.NO_QR, `no UPI QR on PayU ${new URL(page.url()).pathname} — [${await describe(page)}]${file ? ` shot ${file}` : ''}`);
+    const route = new URL(page.url()).hash.replace(/\d+/g, 'N').slice(0, 60); // which checkout view (ids masked)
+    throw portalError(F.NO_QR, `no UPI QR on PayU ${new URL(page.url()).pathname}${route} (${seen.upi || 'no UPI tap'}) — [${await describe(page)}]${file ? ` shot ${file}` : ''}`);
   }
   const { shot, upi } = found;
   // never the link itself (payment data) — its param names + mode tell whether UPI apps accept it as an intent
