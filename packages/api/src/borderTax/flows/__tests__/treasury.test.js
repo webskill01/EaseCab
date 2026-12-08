@@ -259,6 +259,19 @@ test('bank hand-off comes after the 20s verdict wait (eGRAS -> PayU in 21s) -> s
   assert.match(await passTreasury(ok.context, { host: HOST }, ok.captured, { log: () => {} }), /grn=7/);
 });
 
+test('eGRAS sits on its own GRN page 25s before PayU -> still taken, not no_qr (5f7eb000)', async (t) => {
+  let chromium;
+  try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
+  const html = `<form method="post" action="https://${HOST}/grnview"><input type="submit" value="Continue"></form>`;
+  let ok;
+  try { ok = await setup(chromium, html); } catch { return t.skip('chromium not launchable (CI)'); }
+  t.after(() => ok.browser.close());
+  await ok.context.route(`https://${HOST}/grnview*`, (route) => route.fulfill({ contentType: 'text/html', body: `<p>GRN 163348930</p>
+    <form id="g" method="post" action="${BANK}"><input type="hidden" name="grn" value="9"></form>
+    <script>setTimeout(() => document.getElementById('g').submit(), 25000)</script>` }));
+  assert.match(await passTreasury(ok.context, { host: HOST }, ok.captured, { log: () => {} }), /grn=9/);
+});
+
 test('himkosh "Wrong Verification Code" → next captcha at once, not after the 20s verdict wait', async (t) => {
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }

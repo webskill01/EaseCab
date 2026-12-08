@@ -253,8 +253,9 @@ async function passThrough(context, cfg, captured, io, again, respawn, gone, t0)
   io.log?.(`treasury page loaded in ${Date.now() - t0}ms`);
   // off the treasury = the bank is on its way: wait for it, don't give up (d79aac04 7 Dec: eGRAS → PayU took 21s,
   // round 2 found PayU's page, "controls missing" → no_qr with PayU open)
-  const late = () => {
-    const off = (() => { try { return new URL(page.url()).hostname !== cfg.host; } catch { return false; } })();
+  // anyHost: the form is gone (no controls) — eGRAS can sit on its own GRN page 25s before PayU (HR 5f7eb000, 8 Dec)
+  const late = (anyHost = false) => {
+    const off = anyHost || (() => { try { return new URL(page.url()).hostname !== cfg.host; } catch { return false; } })();
     return off ? Promise.race([captured, new Promise((r) => { setTimeout(() => r(null), VERDICT_MS); })]) : null;
   };
   for (let i = 0; i < TRIES; i += 1) {
@@ -263,7 +264,7 @@ async function passThrough(context, cfg, captured, io, again, respawn, gone, t0)
       if (bank) return bank;
     } catch (e) {
       if (e.failureCode) throw Object.assign(e, { atBank: true }); // captcha timeout / stopped: past eTransPgi → clear the lock
-      const bank = await late();
+      const bank = await late(true);
       if (bank) {
         io.log?.(`treasury pass-through: bank page came late (${e.message.split('\n')[0].slice(0, 60)})`);
         return bank;
