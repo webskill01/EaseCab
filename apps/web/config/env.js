@@ -22,6 +22,8 @@ const schema = z.object({
   // and posting is gated on profile completeness alone. Must match the API's
   // VERIFICATION_ENABLED; flip both when escrow/trusted-vendors lands.
   NEXT_PUBLIC_VERIFICATION_ENABLED: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
+  // PostHog project key (Phase 40.1). Public by design (send-only). Unset → analytics off.
+  NEXT_PUBLIC_POSTHOG_KEY: z.string().startsWith('phc_').optional(),
 })
 
 const parsed = schema.safeParse({
@@ -35,6 +37,7 @@ const parsed = schema.safeParse({
   NEXT_PUBLIC_SUPPORT_WHATSAPP: process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP,
   NEXT_PUBLIC_SUPPORT_EMAIL: process.env.NEXT_PUBLIC_SUPPORT_EMAIL,
   NEXT_PUBLIC_VERIFICATION_ENABLED: process.env.NEXT_PUBLIC_VERIFICATION_ENABLED,
+  NEXT_PUBLIC_POSTHOG_KEY: process.env.NEXT_PUBLIC_POSTHOG_KEY,
 })
 
 if (!parsed.success) {

@@ -4,6 +4,8 @@ import { openCheckout } from '@/features/subscription/services/cashfreeClient'
 import { getEstimate, getFee, createFeeOrder, verifyFee, createFiling, listFilings, listLiveStates, getFiling, getReceiptUrl, sendCaptcha, refreshCaptcha, confirmFare, cancelFiling, unlockFiling } from '../services/borderTaxApi'
 import { isFinal, gettingReceipt, unlocking, BT_POLL_MS } from '../lib/borderTax'
 import { BT_LIVE_STATES } from '../lib/states'
+import { ANALYTICS_EVENT, ANALYTICS_PAYMENT_KIND } from '@easecab/shared'
+import { track } from '@/features/analytics/lib/analytics'
 
 const LIST_KEY = ['bordertax']
 
@@ -65,6 +67,7 @@ export function useFee() {
  * @returns {Promise<'paid'|'pending'|'closed'>} closed = modal shut unpaid; throws on anything else
  */
 export async function payFee() {
+  track(ANALYTICS_EVENT.CHECKOUT_STARTED, { plan: ANALYTICS_PAYMENT_KIND.BT_FEE })
   const order = await createFeeOrder()
   if (order.alreadyPaid) return 'paid'
   await openCheckout({ order })
@@ -80,10 +83,10 @@ export function useBorderTaxActions() {
   const qc = useQueryClient()
   const refresh = () => qc.invalidateQueries({ queryKey: LIST_KEY })
   return {
-    create: useMutation({ mutationFn: createFiling, onSuccess: refresh }),
+    create: useMutation({ mutationFn: createFiling, onSuccess: (_, body) => { track(ANALYTICS_EVENT.BT_STARTED, { state: body?.stateCd }); return refresh() } }),
     captcha: useMutation({ mutationFn: ({ id, answer }) => sendCaptcha(id, answer), onSuccess: refresh }),
     refresh: useMutation({ mutationFn: (id) => refreshCaptcha(id), onSuccess: refresh }),
-    fare: useMutation({ mutationFn: ({ id, confirm }) => confirmFare(id, confirm), onSuccess: refresh }),
+    fare: useMutation({ mutationFn: ({ id, confirm }) => confirmFare(id, confirm), onSuccess: (_, { confirm }) => { track(ANALYTICS_EVENT.BT_FARE_ANSWERED, { confirm }); return refresh() } }),
     cancel: useMutation({ mutationFn: (id) => cancelFiling(id), onSuccess: refresh }),
     unlock: useMutation({ mutationFn: (id) => unlockFiling(id), onSuccess: refresh }),
   }

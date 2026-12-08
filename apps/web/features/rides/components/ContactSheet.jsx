@@ -12,6 +12,8 @@ import { MEMBERSHIP_STATE } from '@/features/subscription/lib/membership'
 import { DayPassButton } from '@/features/subscription/components/DayPassButton'
 import { RIDE_KIND } from '../lib/rideView'
 import { useVehicleLabel } from '@/features/rides/hooks/useLocalNames'
+import { ANALYTICS_EVENT } from '@easecab/shared'
+import { track } from '@/features/analytics/lib/analytics'
 
 /** wa.me wants the number without the leading +. */
 function waLink(phone) {
@@ -76,7 +78,8 @@ export function ContactSheet({ ride, membershipState, membershipLoading = false,
   // Contacted tab. The deep link navigates regardless — a failed log just means the
   // ride isn't listed, never a blocked call. Idempotent server-side (Call+WhatsApp
   // = one row), so tapping both is fine.
-  const logContact = () => {
+  const logContact = (channel) => {
+    track(ANALYTICS_EVENT.CONTACT_TAPPED, { channel, kind: ride.kind })
     const log = ride.kind === RIDE_KIND.VERIFIED ? logContactVerifiedRide : logContactRide
     log(ride.id)
       .then(() => qc.invalidateQueries({ queryKey: ['contacted'] }))
@@ -95,6 +98,11 @@ export function ContactSheet({ ride, membershipState, membershipLoading = false,
   useEffect(() => {
     if (!membershipLoading && !noMembership) fire()
   }, [fire, membershipLoading, noMembership])
+
+  // Paywall funnel step (Phase 40.1): once per sheet that lands on the gate.
+  useEffect(() => {
+    if (!membershipLoading && gatedOut) track(ANALYTICS_EVENT.PAYWALL_SHOWN, { source: 'contact', state: membershipState })
+  }, [membershipLoading, gatedOut, membershipState])
 
   if (membershipLoading) return null
 
@@ -189,12 +197,12 @@ export function ContactSheet({ ride, membershipState, membershipLoading = false,
 
         <div className="flex gap-2">
           <Button asChild size="lg" variant="wa" className={`flex-1 ${phone ? '' : 'pointer-events-none bg-ec-disabled'}`}>
-            <a href={phone ? waLink(phone) : undefined} onClick={logContact} target="_blank" rel="noopener noreferrer" aria-disabled={!phone}>
+            <a href={phone ? waLink(phone) : undefined} onClick={() => logContact('whatsapp')} target="_blank" rel="noopener noreferrer" aria-disabled={!phone}>
               <Whatsapp size={18} />{t('reveal.waBtn')}
             </a>
           </Button>
           <Button asChild size="lg" variant="primary" className={`flex-1 ${phone ? '' : 'pointer-events-none bg-ec-disabled shadow-none'}`}>
-            <a href={phone ? `tel:${phone}` : undefined} onClick={logContact} aria-disabled={!phone}>
+            <a href={phone ? `tel:${phone}` : undefined} onClick={() => logContact('call')} aria-disabled={!phone}>
               <Phone size={17} />{t('reveal.callBtn')}
             </a>
           </Button>

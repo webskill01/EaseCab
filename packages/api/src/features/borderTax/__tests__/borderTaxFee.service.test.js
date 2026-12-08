@@ -7,7 +7,7 @@ const { createBorderTaxFeeService } = require('../borderTaxFee.service');
 const MEMBER = { status: 'active', expiresAt: new Date(Date.now() + 86_400_000) };
 
 /** Fee repo + Cashfree fakes; `state` is what Cashfree answers on re-fetch. */
-function setup({ sub = null, credit = null, open = null, session = null, state = { state: 'paid', amountRupees: 25, paymentId: 'p1' } } = {}) {
+function setup({ sub = null, credit = null, open = null, session = null, state = { state: 'paid', amountRupees: 25, paymentId: 'p1' } , analytics } = {}) {
   const fees = {};
   if (open) fees[open.orderId] = open;
   const made = [];
@@ -27,7 +27,7 @@ function setup({ sub = null, credit = null, open = null, session = null, state =
   };
   const svc = createBorderTaxFeeService({
     repo, cashfree, config: { cashfree: { env: 'sandbox' } },
-    findSub: async () => sub, findPayer: async () => ({ phone: '+919999999999', name: 'A' }),
+    findSub: async () => sub, findPayer: async () => ({ phone: '+919999999999', name: 'A' }), analytics,
   });
   return { svc, fees, made };
 }
@@ -72,4 +72,13 @@ test('takeCredit / useCredit: free with access, credit handed over, none → nul
   assert.deepStrictEqual(await setup({ credit: { id: 'f1', requestId: 'r0' } }).svc.takeCredit('u1'), { feeId: 'f1', from: 'r0' });
   assert.strictEqual(await setup().svc.takeCredit('u1'), null);
   assert.strictEqual(await setup().svc.useCredit({}, 'r1'), true);
+});
+
+test('a fresh fee payment sends one payment_completed (bt_fee, ₹25); the duplicate verify sends none', async () => {
+  const events = [];
+  const t = setup({ analytics: { capture: (...a) => events.push(a) } });
+  const { orderId } = await t.svc.createOrder('u1');
+  await t.svc.verify('u1', orderId);
+  await t.svc.verify('u1', orderId);
+  assert.deepStrictEqual(events, [['u1', 'payment_completed', { kind: 'bt_fee', amount_inr: 25 }]]);
 });

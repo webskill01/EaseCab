@@ -16,6 +16,7 @@ const { createTwoFactorClient } = require('./lib/twoFactor');
 const { createGoogleRoutesClient } = require('./lib/googleRoutes');
 const { createSurepassClient, createStubSurepassClient } = require('./lib/surepass');
 const { createR2Client, createStubR2Client } = require('./lib/r2.js');
+const { createAnalytics } = require('./lib/analytics');
 
 /**
  * Express server entry point (PM2 `easecab-api`, port 4000). Validates env, builds
@@ -156,7 +157,8 @@ async function main() {
 
   // Unset key → fuel route search falls back to a straight line (no Google call).
   const googleRoutes = serverEnv.GOOGLE_MAPS_SERVER_KEY ? createGoogleRoutesClient({ apiKey: serverEnv.GOOGLE_MAPS_SERVER_KEY }) : null;
-  const app = buildApp({ prisma, redis, logger, config, identity, smsOtp, testLogin, subscriber, cashfree, surepass, chatStore, pushSender, pushSubscriber, forwarderSubscriber, uploads, googleRoutes });
+  const analytics = createAnalytics({ key: serverEnv.POSTHOG_KEY, logger });
+  const app = buildApp({ prisma, redis, logger, config, identity, smsOtp, testLogin, subscriber, cashfree, surepass, chatStore, pushSender, pushSubscriber, forwarderSubscriber, uploads, googleRoutes, analytics });
   const server = app.listen(serverEnv.PORT, () => {
     logger.info({ port: serverEnv.PORT, env: serverEnv.NODE_ENV }, 'easecab api listening');
   });

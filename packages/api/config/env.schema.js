@@ -60,6 +60,9 @@ const DEFAULT_CORS_ORIGINS = 'https://easecab.com,https://api.easecab.com,https:
 const serverEnvSchema = envSchema.extend({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
+  // PostHog project key (Phase 40.1) for server-side signup/payment events. Public by
+  // design (same phc_ key as the web app). OPTIONAL: unset → analytics is a no-op.
+  POSTHOG_KEY: z.string().startsWith('phc_').optional(),
   // User JWT (CLAUDE.md §3.6). Admin gets a SEPARATE secret in its own phase (§6).
   JWT_ACCESS_SECRET: z.string().min(32),
   JWT_REFRESH_SECRET: z.string().min(32),

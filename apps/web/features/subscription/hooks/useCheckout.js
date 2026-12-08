@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { createCheckout, verifyPayment } from '../services/subscriptionApi'
 import { openCheckout } from '../services/cashfreeClient'
+import { ANALYTICS_EVENT } from '@easecab/shared'
+import { track } from '@/features/analytics/lib/analytics'
 
 /**
  * Cashfree upgrade/renew orchestration: create order → open the modal → ask the API
@@ -24,6 +26,7 @@ export function useCheckout() {
     setSucceeded(false)
     setPending(false)
     setCheckingOut(true)
+    track(ANALYTICS_EVENT.CHECKOUT_STARTED, { plan: planId || 'm1' })
     try {
       const order = await createCheckout(planId)
       // alreadyPaid = an earlier checkout was paid but never confirmed; the API just credited it.

@@ -22,6 +22,7 @@
     "firebase": "^10.14.1",
     "next": "16.4.6",
     "next-intl": "^4.13",
+    "posthog-js": "^1.457.14",
     "react": "^18",
     "react-dom": "^18",
     "react-easy-crop": "^6.0.2",

@@ -11,6 +11,8 @@ const {
   WEBHOOK_RATE_LIMIT,
   BORDER_TAX,
   PAYMENT_RECONCILE,
+  ANALYTICS_EVENT,
+  ANALYTICS_PAYMENT_KIND,
   isSubscriptionActive,
   hasAppAccess,
   computeRenewal,
@@ -55,8 +57,9 @@ function toPublicPayment(p) {
  * @param {{ cashfree: { secretKey: string, env: 'sandbox'|'production', stub?: boolean } }} deps.config
  * @param {(userId: string) => Promise<void>} [deps.onPaid] - after a fresh credit (referral rewards); must not throw
  * @param {(orderId: string) => Promise<object>} [deps.settleFee] - border-tax fee orders (btf_) share this webhook
+ * @param {{ capture: Function }} [deps.analytics] - PostHog server capture; one payment_completed per fresh credit
  */
-function createSubscriptionService({ repo, cashfree, config, onPaid = async () => {}, settleFee = null }) {
+function createSubscriptionService({ repo, cashfree, config, onPaid = async () => {}, settleFee = null, analytics = { capture: () => {} } }) {
   const { secretKey, stub, env } = config.cashfree;
 
   /** Shared idempotent credit path for an already-verified payment on a known order. */
@@ -76,6 +79,9 @@ function createSubscriptionService({ repo, cashfree, config, onPaid = async () =
     if (duplicate) return { credited: false, reason: 'duplicate' };
 
     await repo.invalidateSubCache(order.userId);
+    analytics.capture(order.userId, ANALYTICS_EVENT.PAYMENT_COMPLETED, {
+      kind: isDayPass ? ANALYTICS_PAYMENT_KIND.DAY_PASS : ANALYTICS_PAYMENT_KIND.MEMBERSHIP, amount_inr: order.amount / 100,
+    });
     if (!isDayPass) await onPaid(order.userId); // a pass never earns a referral reward
     return { credited: true };
   }

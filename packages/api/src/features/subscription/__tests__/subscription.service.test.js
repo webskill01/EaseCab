@@ -384,3 +384,23 @@ test('handleWebhook: a btf_ order goes to the border-tax fee settle, never membe
   const out = await svc.handleWebhook({ rawBody: raw, timestamp: '1', signature: sign('1', raw) });
   assert.deepStrictEqual([seen, out], [['btf_abc'], { credited: false, paid: true, reason: null }]);
 });
+
+test('a fresh credit sends one payment_completed (user id + kind + rupees, no phone); a duplicate sends none', async () => {
+  const events = [];
+  const analytics = { capture: (...a) => events.push(a) };
+  const svc = createSubscriptionService({ repo: baseRepo(), cashfree: paidGateway, config: CONFIG, analytics });
+  await svc.verifyPayment({ userId: 'u1', orderId: 'sub_1' });
+  assert.deepStrictEqual(events, [['u1', 'payment_completed', { kind: 'membership', amount_inr: 149 }]]);
+
+  const dup = createSubscriptionService({ repo: baseRepo({ async recordCaptureAndExtend() { return { duplicate: true }; } }), cashfree: paidGateway, config: CONFIG, analytics });
+  await dup.verifyPayment({ userId: 'u1', orderId: 'sub_1' });
+  assert.strictEqual(events.length, 1);
+});
+
+test('a ₹49 credit is reported as a day_pass payment', async () => {
+  const events = [];
+  const repo = baseRepo({ async findOrderRecord() { return { userId: 'u1', amount: 4900 }; } });
+  const svc = createSubscriptionService({ repo, cashfree: paid('556', 49), config: CONFIG, analytics: { capture: (...a) => events.push(a) } });
+  await svc.verifyPayment({ userId: 'u1', orderId: 'sub_2' });
+  assert.deepStrictEqual(events[0][2], { kind: 'day_pass', amount_inr: 49 });
+});

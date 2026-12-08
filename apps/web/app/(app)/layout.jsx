@@ -7,6 +7,7 @@ import { AutoClaimReferral } from '@/features/referrals/components/AutoClaimRefe
 import { PushSoundPlayer } from '@/features/notifications/components/PushSoundPlayer'
 import { ProfileGate } from '@/features/profile/components/ProfileGate'
 import { SupportHoursSheet } from '@/features/shell/components/SupportButton'
+import { AnalyticsIdentify } from '@/features/analytics/components/AnalyticsIdentify'
 
 /**
  * Authenticated app shell. AuthGuard (client) gates the whole subtree on a
@@ -18,6 +19,7 @@ export default async function AppLayout({ children }) {
   return (
     <AuthGuard>
       <AutoClaimReferral />
+      <AnalyticsIdentify />
       <PushSoundPlayer />
       <ProfileGate />
       <SupportHoursSheet />

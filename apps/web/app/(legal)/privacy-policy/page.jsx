@@ -9,7 +9,7 @@ export default function PrivacyPolicy() {
     <article className="prose prose-gray max-w-none">
       <h1>Privacy Policy</h1>
       <p className="text-sm text-gray-500">
-        Effective Date: May 30, 2026 &nbsp;·&nbsp; Last Updated: December 4, 2026
+        Effective Date: May 30, 2026 &nbsp;·&nbsp; Last Updated: December 8, 2026
       </p>
 
       <h2>1. Introduction</h2>
@@ -85,6 +85,13 @@ export default function PrivacyPolicy() {
         for security, debugging, and aggregated analytics. Logs never contain phone numbers, OTPs,
         JWT tokens, or payment credentials.
       </p>
+      <p>
+        In the app we also record which screens you open and key actions (for example signing up,
+        posting a ride, tapping contact, paying), plus anonymised screen recordings of some
+        sessions, to find bugs and confusing screens. These are linked to your internal account ID
+        only, never your phone number or name. Recordings hide everything you type and every
+        phone-length number on screen, and never include photos or payment QR codes.
+      </p>
 
       <h2>3. How We Use Your Information</h2>
       <ul>
@@ -119,6 +126,10 @@ export default function PrivacyPolicy() {
           out the road for route searches. The map loads from Google, which receives your device&apos;s
           IP address and the map area you view; route searches send only the start and end points,
           from our server. Google&apos;s Privacy Policy applies.
+        </li>
+        <li>
+          <strong>PostHog</strong> — Product analytics and session recordings (see 2.5), hosted in
+          the European Union. Data is not sold or used for advertising.
         </li>
       </ul>
 
@@ -185,7 +196,9 @@ export default function PrivacyPolicy() {
       <p>
         We use a single httpOnly session cookie for authentication. We do not use tracking cookies,
         advertising cookies, or any third-party cookies. No cookie consent banner is required
-        because we use only strictly necessary session cookies.
+        because we use only strictly necessary session cookies. Our analytics (PostHog) keeps an
+        anonymous ID in your browser&apos;s local storage, not in a cookie, and clears it when you
+        log out.
       </p>
 
       <h2>9. Children&apos;s Privacy</h2>

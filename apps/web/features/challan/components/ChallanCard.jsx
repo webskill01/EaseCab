@@ -20,7 +20,7 @@ function Photos({ photos, onPhoto }) {
       {photos.map((src, i) => (
         <button key={src} type="button" onClick={() => onPhoto(photos, i)} aria-label={t('photoAlt', { n: i + 1 })} className="aspect-video overflow-hidden rounded-xl bg-ec-ink">
           {/* eslint-disable-next-line @next/next/no-img-element -- presigned R2 URL, expires hourly; next/image would cache it */}
-          <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
+          <img src={src} alt="" loading="lazy" className="ph-no-capture h-full w-full object-cover" />
         </button>
       ))}
     </div>

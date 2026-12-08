@@ -188,12 +188,13 @@ const { createAdminVehiclesRouter } = require('./features/admin/adminVehicles.ro
  * @param {{ presignPut, presignGet, headObject, publicUrl }} [deps.uploads] - injected
  *   Cloudflare R2 boundary (Step 21a). Optional like chatStore/pushSender — only the
  *   uploads routes touch it, so harnesses that don't exercise uploads may omit it.
+ * @param {{ capture: Function }} [deps.analytics] - PostHog server capture (Phase 40.1); no-op when omitted
  * @returns {import('express').Express}
  */
 /** Caller ids for the request log (internal ids, not PII). */
 const who = (req) => (req.user ? { userId: req.user.id } : req.admin ? { adminId: req.admin.id } : {});
 
-function buildApp({ prisma, redis, logger, config, identity, smsOtp = null, testLogin = null, subscriber, cashfree, surepass, chatStore, pushSender, pushSubscriber, forwarderSubscriber, uploads, googleRoutes = null }) {
+function buildApp({ prisma, redis, logger, config, identity, smsOtp = null, testLogin = null, subscriber, cashfree, surepass, chatStore, pushSender, pushSubscriber, forwarderSubscriber, uploads, googleRoutes = null, analytics = { capture: () => {} } }) {
   const app = express();
   app.disable('x-powered-by');
   // Behind Nginx — trust the first proxy hop so client IP (rate limiting) and
@@ -257,9 +258,9 @@ function buildApp({ prisma, redis, logger, config, identity, smsOtp = null, test
   const borderTaxRepo = createBorderTaxRepository({ prisma, redis });
   const borderTaxFees = createBorderTaxFeeService({
     repo: createBorderTaxFeeRepository({ prisma, redis }), cashfree, config,
-    findSub: borderTaxRepo.findSubscriptionByUserId, findPayer: subscriptionRepo.findPayer,
+    findSub: borderTaxRepo.findSubscriptionByUserId, findPayer: subscriptionRepo.findPayer, analytics,
   });
-  const subscriptionService = createSubscriptionService({ repo: subscriptionRepo, cashfree, config, onPaid, settleFee: borderTaxFees.settle });
+  const subscriptionService = createSubscriptionService({ repo: subscriptionRepo, cashfree, config, onPaid, settleFee: borderTaxFees.settle, analytics });
   app.locals.subscriptionService = subscriptionService; // server.js runs the reconcile sweep on it
   app.use(
     '/api/v1/subscriptions/webhook',
@@ -281,7 +282,7 @@ function buildApp({ prisma, redis, logger, config, identity, smsOtp = null, test
   const v1 = express.Router();
 
   // Auth (Step 9) — public.
-  const authService = createAuthService({ repo: authRepo, jwt: app.locals.jwt, identity, smsOtp, testLogin });
+  const authService = createAuthService({ repo: authRepo, jwt: app.locals.jwt, identity, smsOtp, testLogin, analytics });
   v1.use('/auth', createAuthRouter({ service: authService, config, requireAuth }));
 
   // Cities (Step 13) — authed typeahead for the post form + Step-18 filter bar.

@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { createPost } from '../services/postApi'
 import { toCreateBody } from '../lib/postForm'
+import { ANALYTICS_EVENT } from '@easecab/shared'
+import { track } from '@/features/analytics/lib/analytics'
 
 /**
  * Create-a-post mutation with the verification soft gate (Step 20). A
@@ -12,6 +14,7 @@ export function usePostRide() {
   const [gated, setGated] = useState(false)
   const m = useMutation({
     mutationFn: (form) => createPost(toCreateBody(form)),
+    onSuccess: () => track(ANALYTICS_EVENT.RIDE_POSTED),
     onError: (err) => { if (err?.code === 'VERIFICATION_REQUIRED') setGated(true) },
   })
   return {

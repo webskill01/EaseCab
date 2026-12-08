@@ -1,7 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
-const { AppError, ERROR_CODES, OTP_RATE_LIMIT, OTP_CHANNEL, OTP_SESSION, USER_ROLE, isRideModerator } = require('@easecab/shared');
+const { AppError, ERROR_CODES, OTP_RATE_LIMIT, OTP_CHANNEL, OTP_SESSION, USER_ROLE, isRideModerator, ANALYTICS_EVENT } = require('@easecab/shared');
 
 /**
  * Reduce a Prisma user (+subscription) to the fields safe to return to the client
@@ -56,8 +56,9 @@ function isCurrentSession(storedSid, tokenSid) {
  * @param {?ReturnType<import('../../lib/twoFactor').createTwoFactorClient>} [deps.smsOtp]
  * @param {?{ phone: string, code: string }} [deps.testLogin] - Play-reviewer number that
  *   skips the SMS and accepts a fixed code (replaces the Firebase console test number).
+ * @param {{ capture: Function }} [deps.analytics] - PostHog server capture; signup_completed on a new user
  */
-function createAuthService({ repo, jwt, identity, smsOtp = null, testLogin = null }) {
+function createAuthService({ repo, jwt, identity, smsOtp = null, testLogin = null, analytics = { capture: () => {} } }) {
   const isTestPhone = (phone) => Boolean(testLogin) && phone === testLogin.phone;
 
   function issueTokens(user, sid) {
@@ -72,6 +73,7 @@ function createAuthService({ repo, jwt, identity, smsOtp = null, testLogin = nul
     if (!user) {
       user = await repo.createUser(phone);
       isNewUser = true;
+      analytics.capture(user.id, ANALYTICS_EVENT.SIGNUP_COMPLETED);
     } else if (user.isDeleted) {
       user = await repo.restoreUser(user.id);
     }

@@ -1,7 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
-const { AppError, ERROR_CODES, BORDER_TAX, hasAppAccess } = require('@easecab/shared');
+const { AppError, ERROR_CODES, BORDER_TAX, hasAppAccess, ANALYTICS_EVENT, ANALYTICS_PAYMENT_KIND } = require('@easecab/shared');
 
 /**
  * ₹25 border-tax service fee (Phase 35.7, paid upfront). Members and day-pass holders file free.
@@ -15,8 +15,9 @@ const { AppError, ERROR_CODES, BORDER_TAX, hasAppAccess } = require('@easecab/sh
  * @param {{ cashfree: { env: string } }} deps.config
  * @param {(userId: string) => Promise<?object>} deps.findSub - subscription snapshot (status, expiresAt, dayPassUntil)
  * @param {(userId: string) => Promise<{ phone: string, name: ?string }>} deps.findPayer
+ * @param {{ capture: Function }} [deps.analytics] - PostHog server capture; one payment_completed per fresh fee
  */
-function createBorderTaxFeeService({ repo, cashfree, config, findSub, findPayer }) {
+function createBorderTaxFeeService({ repo, cashfree, config, findSub, findPayer, analytics = { capture: () => {} } }) {
   const { env } = config.cashfree;
 
   async function limit(userId) {
@@ -36,6 +37,7 @@ function createBorderTaxFeeService({ repo, cashfree, config, findSub, findPayer 
       throw new AppError(ERROR_CODES.INTERNAL_ERROR, `fee amount mismatch on ${orderId}`, 500);
     }
     const fresh = await repo.markPaid(orderId, { paymentId: state.paymentId, paidAt: new Date() });
+    if (fresh) analytics.capture(row.userId, ANALYTICS_EVENT.PAYMENT_COMPLETED, { kind: ANALYTICS_PAYMENT_KIND.BT_FEE, amount_inr: row.amount / 100 });
     return { paid: true, reason: fresh ? null : 'duplicate' };
   }
 

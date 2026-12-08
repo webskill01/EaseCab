@@ -46,7 +46,7 @@ export function PayQrSheet({ f, onClose }) {
           </div>
         ) : (
           <div className="flex flex-col items-center gap-3 rounded-ec-card border border-ec-line bg-white p-4 shadow-ec-card">
-            {f.live?.qr && <Image src={f.live.qr} alt={t('bt.qr.alt')} width={220} height={220} unoptimized className="block" />}
+            {f.live?.qr && <Image src={f.live.qr} alt={t('bt.qr.alt')} width={220} height={220} unoptimized className="ph-no-capture block" />}
             <p className="text-[12px] font-bold uppercase tracking-wide text-ec-blueInk">{t('bt.qr.scanCaps')}</p>
             {upi && <a href={f.live.upi} onClick={() => sendPayEvent(f.id, 'pay_tapped')} className={`${buttonVariants({ size: 'lg' })} w-full text-[16px]`}>{t('bt.qr.upiCta', { amount })}</a>}
           </div>

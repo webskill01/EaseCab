@@ -264,3 +264,14 @@ test('refresh: reviewer number never claims (stays multi-device)', async () => {
   await svc.refresh('t');
   assert.strictEqual(claimed, false);
 });
+
+test('signup_completed is sent once for a new user (by id, never the phone); not for a returning user', async () => {
+  const identity = { verifyOtpToken: async () => ({ phone: '+919876543210' }) };
+  const events = [];
+  const analytics = { capture: (...a) => events.push(a) };
+  await createAuthService({ repo: baseRepo(), jwt: jwtStub, identity, analytics }).verifyOtp({ idToken: 'idtok' });
+  assert.deepStrictEqual(events, [['new', 'signup_completed']]);
+  const old = baseRepo({ findUserByPhone: async () => ({ id: 'u1', phone: '+919876543210', isDeleted: false }) });
+  await createAuthService({ repo: old, jwt: jwtStub, identity, analytics }).verifyOtp({ idToken: 'idtok' });
+  assert.strictEqual(events.length, 1);
+});
