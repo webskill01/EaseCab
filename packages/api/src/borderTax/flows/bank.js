@@ -184,7 +184,9 @@ async function bankHandoff(page, stateCd, io, probed = null) {
     const ok = await pickSession(page.context(), treasury, respawn, io);
     if (ok !== page.context()) moved = ok;
   }
-  await page.click('#sendSubmit');
+  // noWaitAfter: the click is done once Submit is pressed; waiting on a slow eGRAS load threw after 30s with the
+  // challan already posted (HR 3c3e298e, 9 Dec) -> portal_error. The race below waits for the bank/treasury itself.
+  await page.click('#sendSubmit', { noWaitAfter: true });
   // ponytail: a SweetAlert confirm after Submit was seen once on HP — click it if it shows, no wait otherwise
   page.locator('.swal2-popup button.swal2-confirm:visible').click({ timeout: 10_000 }).catch(() => {});
   const first = await Promise.race([captured, atTreasury, page.waitForTimeout(HANDOFF_MS).then(() => null)]);
