@@ -150,3 +150,23 @@ test('handoffHtml: stores amount + id as CryptoJS AES("checkpost") and posts enc
   assert.match(d.store['$a*m#t'], /^U2FsdGVkX1/); // base64 "Salted__"
   assert.match(d.store['$r*.c#p.t'], /^U2FsdGVkX1/);
 });
+
+test('openPgi: Vahan bad cert once (HR 585c0598) → posted again and lands; a timeout is never re-posted', async () => {
+  const { openPgi } = require('../httpFile');
+  const PG = { pgiUrl: PGI, response: 'ab12', paymentId: 'HRP1', amount: '100' };
+  const fake = (errs) => {
+    const p = { gotos: 0, route: async () => {}, goto: async () => { p.gotos += 1; }, waitForTimeout: async () => {},
+      waitForURL: async () => { const e = errs.shift(); if (e) throw new Error(e); } };
+    return p;
+  };
+  const io = { log: () => {} };
+  const cert = fake(['page.waitForURL: net::ERR_CERT_AUTHORITY_INVALID']);
+  await openPgi(cert, PG, io);
+  assert.strictEqual(cert.gotos, 2);
+  const twice = fake(['net::ERR_CERT_AUTHORITY_INVALID', 'net::ERR_CERT_AUTHORITY_INVALID']);
+  await assert.rejects(openPgi(twice, PG, io), /ERR_CERT/);
+  assert.strictEqual(twice.gotos, 2);
+  const slow = fake(['page.waitForURL: Timeout 30000ms exceeded.']);
+  await assert.rejects(openPgi(slow, PG, io), /Timeout/);
+  assert.strictEqual(slow.gotos, 1);
+});

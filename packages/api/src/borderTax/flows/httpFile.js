@@ -22,6 +22,9 @@ const FINAL = new Set([F.ALREADY_PAID, F.VEHICLE_PENDING, F.SAME_STATE, F.VEHICL
 const HANDOFF_URL = 'https://services.parivahan.gov.in/checkpostv4/easecab-pay.html';
 const STORE_KEY = 'checkpost'; // main.js sessionService: CryptoJS.AES with this passphrase
 const PGI_MS = 30_000;
+// TLS/connect refused before the post left (Vahan served a bad cert once: HR 585c0598, 10 Dec) → safe to post again, once
+const PGI_REPOST = /net::ERR_(CERT_[A-Z_]+|SSL_[A-Z_]+|CONNECTION_[A-Z_]+)/;
+const REPOST_MS = 2000;
 
 /** Page that does what checkpostv4's Pay Online does after submitTaxPaymentDetails1: store amount + id, post the blob. */
 function handoffHtml({ pgiUrl, response, paymentId, amount }) {
@@ -36,13 +39,20 @@ f.append(i); f.submit();
 }
 
 /** Browser onto eTransPgi with the HTTP Pay Online's answer (bank/paymentProcess reads amount + id back on return). */
-async function openPgi(page, pgi, io) {
+async function openPgi(page, pgi, io, again = true) {
   await page.route(HANDOFF_URL, (r) => r.fulfill({ contentType: 'text/html', body: handoffHtml(pgi) }));
   // the auto-submit can interrupt goto itself; waitForURL is the real check
   await page.goto(HANDOFF_URL, { waitUntil: 'commit' }).catch((e) => io.log(`http pay: hand-off page ${e.message.split('\n')[0].slice(0, 80)}`));
   // commit, not load: an eTransPgi script hung "load" 30s (HR a109a67b 2 Dec; its jquery 502s on b7b1cf84) —
   // bankHandoff waits for #dropOperator itself and binds the terms rule when jQuery never loaded
-  await page.waitForURL(/eTransPgi/, { timeout: PGI_MS, waitUntil: 'commit' });
+  try {
+    await page.waitForURL(/eTransPgi/, { timeout: PGI_MS, waitUntil: 'commit' });
+  } catch (e) {
+    if (!again || !PGI_REPOST.test(e.message)) throw e;
+    io.log(`http pay: eTransPgi ${e.message.match(PGI_REPOST)[0]} — posting it again`);
+    await page.waitForTimeout(REPOST_MS);
+    return openPgi(page, pgi, io, false);
+  }
 }
 
 /**
@@ -78,4 +88,4 @@ async function fileHttp(page, job, io, probed) {
   }
 }
 
-module.exports = { fileHttp, handoffHtml, HTTP_STATES };
+module.exports = { fileHttp, handoffHtml, openPgi, HTTP_STATES };
