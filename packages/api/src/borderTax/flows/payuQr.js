@@ -325,4 +325,4 @@ async function awaitPaid(page, io, back, also = () => null) {
   return { receiptNo: found.receiptNo, pdf: await receiptPdf(found.page, io.log) };
 }
 
-module.exports = { openQr, awaitPaid, payStatus, watchStatus, receiptOn, receiptPdf, decodeQr, findQr, tagQr, describe, RECEIPT_RE };
+module.exports = { openQr, awaitPaid, payStatus, watchStatus, receiptOn, receiptPdf, decodeQr, findQr, tagQr, describe, keepMissShot, RECEIPT_RE };

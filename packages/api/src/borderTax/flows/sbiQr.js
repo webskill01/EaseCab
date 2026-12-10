@@ -3,7 +3,7 @@
 /* global document -- page.evaluate callbacks run in the browser */
 const { BORDER_TAX, BORDER_TAX_FAILURE: F } = require('@easecab/shared');
 const { portalError } = require('./portal');
-const { tagQr, decodeQr, describe, receiptOn, receiptPdf } = require('./payuQr');
+const { tagQr, decodeQr, describe, keepMissShot, receiptOn, receiptPdf } = require('./payuQr');
 
 /**
  * UP in-app UPI QR on SBIePay Lite (mapped live 2026-11-12): options page → UPI (paySubmitUPI) →
@@ -15,6 +15,7 @@ const QR_WAIT_MS = 25_000;
 const STEP_MS = 30_000; // was networkidle: SBI's 5-min QR timer is already running, every second counts (2026-11-23)
 const QR_POLL_MS = 400;
 const UPI_LINK = 'a[onclick*="paySubmitUPI"]';
+const CLICK_HERE = /^\s*click here\s*$/i;
 const FAILED = /fail|declin|reject|expir|cancel/i;
 const SBI_HOST = /(^|\.)(sbi\.bank\.in|onlinesbi\.sbi)$/; // UP: merchant.sbi.bank.in, PB: merchant.onlinesbi.sbi
 
@@ -26,6 +27,28 @@ async function secondsLeft(page) {
   }).catch(() => null);
 }
 
+/**
+ * Headings + form field names of a page that beat us, never field values (payer data): UP 3ea0ea86 (10 Dec) got
+ * merchantGSTNDetailsconfirm instead of the QR page, 1 in 26, and the link texts alone could not say what it wanted.
+ */
+async function pageShape(page) {
+  return page.evaluate(() => {
+    const heads = [...document.querySelectorAll('h1,h2,h3,h4,label,th,legend')].map((e) => e.innerText.trim().slice(0, 40)).filter(Boolean).slice(0, 12);
+    const fields = [...document.querySelectorAll('input:not([type=hidden]),select,textarea')].map((e) => e.name || e.id || e.type).slice(0, 12);
+    return `heads {${heads.join('|')}} fields {${fields.join(',')}}`.replace(/\d/g, '#');
+  }).catch(() => '');
+}
+
+/** Polls up to QR_WAIT_MS for SBI's QR (tagged data-ec=qr). */
+async function waitQr(page) {
+  let tag = { qr: false };
+  for (let t = 0; t < QR_WAIT_MS && !tag.qr; t += QR_POLL_MS) {
+    await page.waitForTimeout(QR_POLL_MS);
+    tag = await tagQr(page);
+  }
+  return tag;
+}
+
 /** @returns {Promise<{ qr: string, upi: ?string, secLeft: ?number }>} @throws NO_QR */
 async function openSbiQr(page, io) {
   await page.locator(UPI_LINK).first().waitFor({ state: 'attached', timeout: STEP_MS }).catch(() => {});
@@ -35,12 +58,17 @@ async function openSbiQr(page, io) {
   // on the next page before looking for CONFIRM (the click below then auto-waits for the button)
   await page.waitForURL((u) => u.href !== from, { waitUntil: 'domcontentloaded', timeout: STEP_MS }).catch(() => {});
   await page.getByRole('button', { name: /confirm/i }).or(page.locator('input[value*="CONFIRM" i]')).first().click();
-  let tag = { qr: false };
-  for (let t = 0; t < QR_WAIT_MS && !tag.qr; t += QR_POLL_MS) {
-    await page.waitForTimeout(QR_POLL_MS);
-    tag = await tagQr(page);
+  let tag = await waitQr(page);
+  if (!tag.qr && (await page.getByText(CLICK_HERE).count())) {
+    // UP 3ea0ea86 + 28ab709a (10 Dec, same car): merchantGSTNDetailsconfirm, a bare "Click here" page, not the QR
+    io.log(`SBI ${new URL(page.url()).pathname} without a QR: ${await pageShape(page)} — tapping "Click here"`);
+    await page.getByText(CLICK_HERE).first().click({ timeout: 5000 }).catch((e) => io.log(`SBI click here: ${e.message.split('\n')[0]}`));
+    tag = await waitQr(page);
   }
-  if (!tag.qr) throw portalError(F.NO_QR, `no QR on SBIePay — [${await describe(page)}]`);
+  if (!tag.qr) {
+    const shot = await keepMissShot(page);
+    throw portalError(F.NO_QR, `no QR on SBIePay ${new URL(page.url()).pathname} — [${await describe(page)}] ${await pageShape(page)}${shot ? ` shot ${shot}` : ''}`);
+  }
   const shot = await page.locator('[data-ec=qr]').screenshot();
   const upi = decodeQr(shot);
   const secLeft = await secondsLeft(page);
