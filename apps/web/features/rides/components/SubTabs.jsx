@@ -18,7 +18,7 @@ export function SubTabs({ sub, onChange, dutiesCount = 0 }) {
     [FEED_SUB.VERIFIED, t('tabs.verified'), true],
   ]
   return (
-    <div className="bg-ec-bg px-4 pb-1 pt-2">
+    <div data-tour="feed-tabs" className="bg-ec-bg px-4 pb-1 pt-2">
       <div className="flex gap-1 rounded-xl border border-ec-line bg-white p-1" role="tablist">
         {items.map(([key, label, withShield]) => {
           const on = sub === key

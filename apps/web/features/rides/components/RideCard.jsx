@@ -67,6 +67,7 @@ function CardActions({ ride, disabled, onContact, onReport, onModDelete }) {
     <div className="flex gap-1.5">
       <button
         type="button"
+        data-tour="ride-contact"
         disabled={disabled}
         onClick={disabled ? undefined : () => onContact(ride, 'wa')}
         className={`${btn} flex-1 ${disabled ? 'cursor-default bg-ec-disabled' : 'bg-ec-wa'}`}
@@ -191,6 +192,7 @@ export function RideCard({ ride, now, onContact, onReport, onModDelete, owner })
 
   return (
     <article
+      data-tour="ride-card"
       data-status={display}
       className={`relative rounded-ec-card border px-3 py-2.5 shadow-ec-card ${
         done ? 'border-ec-line bg-ec-bg' : verified ? 'border-ec-blue/20 bg-white' : 'border-ec-line bg-white'
@@ -236,7 +238,7 @@ export function RideCard({ ride, now, onContact, onReport, onModDelete, owner })
           {ride.groupName ? (
             // WhatsApp-style "↪ Forwarded" marker: the source group, above the vehicle.
             // Full name, wrapping onto more lines when long (no ellipsis).
-            <p className="mb-1.5 break-words text-[12.5px] font-semibold leading-snug text-ec-ink60">
+            <p data-tour="ride-forwarded" className="mb-1.5 break-words text-[12.5px] font-semibold leading-snug text-ec-ink60">
               <span className="mr-1 inline-flex align-[-3px] text-ec-ink40"><Forward size={15} /></span>
               {t('card.forwardedGroup')}{' '}
               <span className="font-extrabold text-ec-ink">{ride.groupName}</span>

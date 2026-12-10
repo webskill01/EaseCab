@@ -58,6 +58,7 @@ export function GroupModeToggle() {
     <>
       <button
         type="button"
+        data-tour="feed-groups"
         role="switch"
         aria-checked={gm.on}
         onClick={onClick}

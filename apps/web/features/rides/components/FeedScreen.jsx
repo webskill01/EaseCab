@@ -155,7 +155,7 @@ function ClassicFeed() {
     <div ref={headerRef} className={HEADER_SCROLLS_AWAY ? '-mx-4 shrink-0' : undefined}>
       <div className="flex gap-2 bg-ec-bg px-4 pt-2">
         <NotificationsButton onClick={() => router.push('/notifications')} />
-        <div className="min-w-0 flex-1">
+        <div data-tour="feed-filter" className="min-w-0 flex-1">
           <CityFilter selected={selectedCities} onToggle={toggleCity} onClear={clearCities} />
         </div>
         <GroupModeToggle />

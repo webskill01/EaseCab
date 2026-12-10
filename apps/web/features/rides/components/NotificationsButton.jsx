@@ -20,6 +20,7 @@ export function NotificationsButton({ onClick }) {
   return (
     <button
       type="button"
+      data-tour="feed-alerts"
       onClick={onClick}
       className="relative flex h-10 flex-1 items-center justify-center gap-2 rounded-xl border-[1.5px] border-ec-line bg-white text-[14px] font-bold text-ec-blueInk shadow-ec-card"
     >

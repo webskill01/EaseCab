@@ -48,7 +48,7 @@ export function SevaStrip() {
   const seva = useSevaActions()
   const due = useDueCount()
   return (
-    <div className="bg-ec-bg px-4 pt-1.5">
+    <div data-tour="feed-seva" className="bg-ec-bg px-4 pt-1.5">
       <h2 className="text-[13px] font-extrabold tracking-tight text-ec-ink">{t('title')}</h2>
       <div className="mt-1.5 grid grid-cols-6 gap-1">
         {ACTIONS.map(([key, Icon, action, tone, tag]) => {

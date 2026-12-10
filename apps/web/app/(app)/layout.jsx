@@ -8,6 +8,7 @@ import { PushSoundPlayer } from '@/features/notifications/components/PushSoundPl
 import { ProfileGate } from '@/features/profile/components/ProfileGate'
 import { SupportHoursSheet } from '@/features/shell/components/SupportButton'
 import { AnalyticsIdentify } from '@/features/analytics/components/AnalyticsIdentify'
+import { HelperProvider } from '@/features/helper/components/HelperProvider'
 
 /**
  * Authenticated app shell. AuthGuard (client) gates the whole subtree on a
@@ -25,14 +26,16 @@ export default async function AppLayout({ children }) {
       <SupportHoursSheet />
       {/* fixed inset-0, not h-[100dvh]: Android Chrome/TWA can keep a stale dvh after
           returning from wa.me/tel:, pushing the bottom nav under the phone's nav bar. */}
-      <div className="fixed inset-0 flex flex-col bg-ec-bg">
-        <TopBar locale={locale} />
-        {/* min-h-0 lets a full-height child (the feed) own its own scroll region */}
-        <main className="flex min-h-0 flex-1 flex-col">
-          <PageTransition>{children}</PageTransition>
-        </main>
-        <AppBottomNav />
-      </div>
+      <HelperProvider>
+        <div className="fixed inset-0 flex flex-col bg-ec-bg">
+          <TopBar locale={locale} />
+          {/* min-h-0 lets a full-height child (the feed) own its own scroll region */}
+          <main className="flex min-h-0 flex-1 flex-col">
+            <PageTransition>{children}</PageTransition>
+          </main>
+          <AppBottomNav />
+        </div>
+      </HelperProvider>
     </AuthGuard>
   )
 }

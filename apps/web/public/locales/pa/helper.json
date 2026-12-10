@@ -1,0 +1,21 @@
+{
+  "name": "Disha",
+  "replay": "Disha se madad lo",
+  "next": "Aage",
+  "skip": "Skip karo",
+  "done": "Ho gaya!",
+  "progress": "{n}/{total}",
+  "feed": {
+    "hello": "Namaste! Main Disha hoon, EaseCab se. Chaliye ek minute mein app samajh lete hain.",
+    "filter": "Yahan apna shehar chuno. Phir sirf usi shehar ki rides dikhengi.",
+    "alerts": "Ghanti dabao aur alerts on karo. Nayi ride aate hi phone bajega.",
+    "groups": "Yeh Group Mode hai. Isme rides bilkul WhatsApp groups ki tarah alag-alag shehar ke groups mein dikhti hain.",
+    "seva": "Ye Seva hai. Border tax, petrol pump check, challan aur gaadi ke papers, sab ek jagah.",
+    "tabs": "Live Rides mein WhatsApp groups se aane wali taaza rides hain. Driver Duties mein drivers ki khud post ki hui duties.",
+    "card": "Har ride pe pickup, drop, time, gaadi aur ride ki details likhi hoti hain.",
+    "forwarded": "Ye us WhatsApp group ka naam hai jahan ye duty post hui thi. Call karte waqt bata dijiye ki duty isi group mein dekhi, isse saamne wale ko turant samajh aa jaata hai.",
+    "contact": "Ride pasand aaye to yahan dabao. Seedha WhatsApp ya call karke baat karo.",
+    "post": "Apni duty post karni hai? Ye plus button dabao. Post karna bilkul free hai.",
+    "disha": "Kabhi bhi madad chahiye ya kuch samajhna ho to yahan dabayein, main phir se samjha doongi."
+  }
+}

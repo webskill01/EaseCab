@@ -2,6 +2,7 @@ import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { SupportButton } from './SupportButton'
 import { LanguageMenu } from './LanguageMenu'
+import { HelperButton } from '@/features/helper/components/HelperButton'
 import { DayPassChip } from '@/features/subscription/components/DayPassChip'
 
 /**
@@ -26,6 +27,7 @@ export function TopBar({ locale }) {
       <DayPassChip />
       <LanguageMenu current={locale} />
       <SupportButton />
+      <HelperButton />
     </header>
   )
 }
