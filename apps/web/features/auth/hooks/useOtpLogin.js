@@ -6,6 +6,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { requestOtp, verifyOtp } from '../services/authApi'
 import { sendOtp, confirm } from '../services/otpClient'
 import { errorKey } from '../lib/errorKey'
+import { ANALYTICS_EVENT } from '@easecab/shared'
+import { track } from '@/features/analytics/lib/analytics'
 
 /**
  * Login state machine: 'phone' → 'otp' → ('perms' → 'done' for new users | redirect
@@ -35,8 +37,10 @@ export function useOtpLogin() {
       if (!serverOtpRef.current) confirmationRef.current = await sendOtp(e164)
       setPhone(e164)
       setPhase('otp')
+      track(ANALYTICS_EVENT.OTP_SENT, { channel: serverOtpRef.current ? 'server' : 'firebase' })
     } catch (err) {
       setError(errorKey(err))
+      track(ANALYTICS_EVENT.LOGIN_FAILED, { step: 'phone', reason: errorKey(err) })
     } finally {
       setLoading(false)
     }
@@ -53,10 +57,12 @@ export function useOtpLogin() {
       // New session = new user: drop every cached query (profile, membership, rides…) so a
       // number switch on the same device never shows the previous account's data.
       qc.clear()
+      track(ANALYTICS_EVENT.OTP_VERIFIED, { isNewUser })
       if (isNewUser) setPhase('perms')
       else router.replace('/feed')
     } catch (err) {
       setError(errorKey(err))
+      track(ANALYTICS_EVENT.LOGIN_FAILED, { step: 'otp', reason: errorKey(err) })
     } finally {
       setLoading(false)
     }

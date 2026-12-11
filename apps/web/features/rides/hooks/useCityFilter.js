@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { PUSH } from '@easecab/shared'
+import { PUSH, ANALYTICS_EVENT } from '@easecab/shared'
+import { track } from '@/features/analytics/lib/analytics'
 import { usePushPreferences } from '@/features/notifications/hooks/usePushPreferences'
 import { readCityLock, writeCityLock } from '../lib/cityLock'
 
@@ -35,7 +36,9 @@ export function useCityFilter() {
     setSelected(server)
   }, [prefs]) // eslint-disable-line react-hooks/exhaustive-deps -- `update` is a fresh closure each render
 
-  const save = (next) => {
+  // City names only (no PII) — shows which routes members look for.
+  const save = (next, action, city) => {
+    track(ANALYTICS_EVENT.CITY_FILTER_CHANGED, { action, city: city?.name, count: next.length })
     writeCityLock(next)
     setSelected(next)
     update({ notificationCities: next.map((c) => c.id) })
@@ -44,8 +47,8 @@ export function useCityFilter() {
   const toggle = (city) => {
     const on = selected.some((c) => c.id === city.id)
     if (!on && selected.length >= PUSH.NOTIFICATION_CITIES_MAX) return // server cap
-    save(on ? selected.filter((c) => c.id !== city.id) : [...selected, { id: city.id, name: city.name }])
+    save(on ? selected.filter((c) => c.id !== city.id) : [...selected, { id: city.id, name: city.name }], on ? 'remove' : 'add', city)
   }
 
-  return { selected, toggle, clear: () => save([]) }
+  return { selected, toggle, clear: () => save([], 'clear') }
 }

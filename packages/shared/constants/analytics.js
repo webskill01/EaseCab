@@ -19,6 +19,10 @@ const ANALYTICS_EVENT = Object.freeze({
   TOUR_STARTED: 'tour_started',
   TOUR_FINISHED: 'tour_finished',
   TOUR_SKIPPED: 'tour_skipped',
+  OTP_SENT: 'otp_sent',
+  OTP_VERIFIED: 'otp_verified',
+  LOGIN_FAILED: 'login_failed',
+  CITY_FILTER_CHANGED: 'city_filter_changed',
 });
 
 /** `kind` on payment_completed / `plan` on checkout_started. */
