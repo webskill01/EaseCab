@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { usePathname } from 'next/navigation'
 import { SUPPORT_HOURS } from '@easecab/shared'
 import { StatusSheet } from '@/components/ui/StatusSheet'
 import { Button } from '@/components/ui/button'
@@ -53,27 +52,5 @@ export function SupportHoursSheet() {
     <StatusSheet tone="info" icon={<Headset size={24} />} title={t('title')} body={t('body')} onClose={() => setOpen(false)}>
       <Button type="button" size="lg" className="w-full" onClick={() => setOpen(false)}>{t('ok')}</Button>
     </StatusSheet>
-  )
-}
-
-/**
- * Top-bar Support button (chrome.jsx TopBar). Opens the support channel —
- * WhatsApp when a support number is configured, otherwise a support email.
- */
-export function SupportButton() {
-  const t = useTranslations('common')
-  // Feed: Disha (HelperButton) takes this slot; support stays on every other screen.
-  if (usePathname() === '/feed') return null
-  return (
-    <a
-      href={supportHref()}
-      onClick={guardSupport}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="flex h-9 shrink-0 flex-col items-center justify-center gap-0.5 rounded-[10px] px-1 text-ec-blueInk"
-    >
-      <Headset size={18} />
-      <span className="text-[10px] font-bold leading-none">{t('shell.support')}</span>
-    </a>
   )
 }

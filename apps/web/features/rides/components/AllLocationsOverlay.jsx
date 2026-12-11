@@ -57,7 +57,7 @@ export function AllLocationsOverlay({ selected, onClose, onToggle, onClear }) {
     <Overlay onClose={onClose} label={t('filter.allLocations')}>
       <OverlayHeader title={t('filter.allLocations')} onBack={onClose} backLabel={tc('actions.back')} />
       <div className="flex-1 overflow-y-auto p-4">
-        <div className="flex h-12 items-center gap-2.5 rounded-xl border border-ec-line bg-white px-3.5">
+        <div data-tour="filter-search" className="flex h-12 items-center gap-2.5 rounded-xl border border-ec-line bg-white px-3.5">
           <span className="inline-flex text-ec-ink40"><Search size={18} /></span>
           <input
             value={q}
@@ -74,6 +74,7 @@ export function AllLocationsOverlay({ selected, onClose, onToggle, onClear }) {
           !searching && (
             <button
               type="button"
+              data-tour="filter-all"
               onClick={onClear}
               className="mt-3 flex h-12 w-full items-center gap-2.5 rounded-xl bg-ec-sky px-3.5 text-[14.5px] font-extrabold text-ec-blue"
             >
@@ -83,7 +84,7 @@ export function AllLocationsOverlay({ selected, onClose, onToggle, onClear }) {
             </button>
           )
         ) : (
-          <div className="mt-3 grid grid-cols-2 gap-2.5">
+          <div data-tour="filter-all" className="mt-3 grid grid-cols-2 gap-2.5">
             <div className="flex h-12 items-center justify-center gap-2 rounded-xl border border-ec-line bg-white text-[14px] font-extrabold text-ec-blueInk">
               <span className="inline-flex text-ec-blue"><Pin size={16} /></span>
               {t('filter.citiesSelected', { count: selected.length })}
@@ -102,7 +103,7 @@ export function AllLocationsOverlay({ selected, onClose, onToggle, onClear }) {
         {!searching && quickPicks.length > 0 && (
           <>
             <p className="mb-2.5 mt-4 text-[12.5px] font-bold text-ec-ink60">{t('filter.quickPick')}</p>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div data-tour="filter-quick" className="grid grid-cols-2 gap-2.5">
               {geoChip && (
                 <button
                   key="my"
@@ -141,8 +142,8 @@ export function AllLocationsOverlay({ selected, onClose, onToggle, onClear }) {
           ) : groups.length === 0 ? (
             <p className="px-2.5 py-3 text-center text-[13px] font-medium text-ec-ink40">{t('filter.noResults')}</p>
           ) : (
-            groups.map((g) => (
-              <div key={g.letter} className="mb-4">
+            groups.map((g, i) => (
+              <div key={g.letter} data-tour={i === 0 ? 'filter-list' : undefined} className="mb-4">
                 <div className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-[10px] bg-ec-sky text-[18px] font-extrabold text-ec-blueInk">{g.letter}</div>
                 <div className="grid grid-cols-2 gap-2.5">
                   {g.cities.map((c) => {

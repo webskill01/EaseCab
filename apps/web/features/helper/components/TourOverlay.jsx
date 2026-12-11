@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { HelperAvatar } from './HelperAvatar'
-import { audioSrc } from '../lib/tours'
+import { audioSrc, TOUR_STEP_EVENT } from '../lib/tours'
 
 const PAD = 6 // glow ring breathing room around the target
 const GAP = 12 // target ↔ bubble
 const BUBBLE_H = 190 // rough bubble height, to pick above vs below
-const SCROLL_SETTLE_MS = 350
+const SETTLE_MS = 250 // target box unchanged this long = scrolling/layout done
 const AFTER_CLIP_MS = 700 // pause after Disha finishes a line before the next step
 const MOUTH_MS = 110
 const MOUTH_SHAPES = [0, 0.45, 0.8, 1, 0.6]
@@ -36,21 +36,35 @@ function useBlink() {
   return blink
 }
 
-/** Find + scroll to the step's target and keep its box; a missing target skips the step. */
+/**
+ * Find + scroll to the step's target and track its box every frame: smooth scroll, sheets
+ * sliding and late content (fees, banners) all move it. The bubble shows once the box has
+ * held still for SETTLE_MS; the ring keeps following after that. Missing target skips.
+ */
 function useTargetRect(step, onNext) {
   const [rect, setRect] = useState(null)
+  const [settled, setSettled] = useState(false)
   useEffect(() => {
     if (!step.target) return undefined
     const el = document.querySelector(`[data-tour="${step.target}"]`)
     if (!el) { onNext(); return undefined }
+    window.dispatchEvent(new CustomEvent(TOUR_STEP_EVENT, { detail: step.target })) // lets a screen open a folded sheet first
     el.scrollIntoView({ block: 'center', behavior: 'smooth' })
-    // The ring follows the target's own corner radius (round + button → round ring).
-    const measure = () => setRect({ box: el.getBoundingClientRect(), radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 8 })
-    const tm = setTimeout(measure, SCROLL_SETTLE_MS)
-    window.addEventListener('resize', measure)
-    return () => { clearTimeout(tm); window.removeEventListener('resize', measure) }
+    const radius = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 8 // round button → round ring
+    let last = ''
+    let stillSince = performance.now()
+    let frame
+    const tick = (now) => {
+      const box = el.getBoundingClientRect()
+      const sig = [box.top, box.left, box.width, box.height].map(Math.round).join()
+      if (sig !== last) { last = sig; stillSince = now; setRect({ box, radius }) }
+      else if (now - stillSince > SETTLE_MS) setSettled(true)
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
   }, [step]) // eslint-disable-line react-hooks/exhaustive-deps -- one lookup per step (overlay is keyed by step)
-  return rect
+  return settled ? rect : null
 }
 
 /** Plays the step's clip once shown; auto-advances when it ends. No clip / autoplay blocked → waits for Next. */

@@ -70,7 +70,13 @@ describe('FuelScreen', () => {
     renderWithIntl(<FuelScreen />)
     expect(await screen.findByText(/Location is blocked/)).toBeInTheDocument()
     expect(api.listNearby).not.toHaveBeenCalled()
+    // Still blocked: the browser won't re-prompt, so the turn-it-on guide opens (no skeleton flash)
     await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByText('Location is turned off')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+    // Driver allowed it in Settings → retry from the guide asks again and loads pumps
+    geo.geoDenied.mockResolvedValue(false)
+    await user.click(screen.getByRole('button', { name: "I've turned it on" }))
     expect(await screen.findByText('Sandhu CNG')).toBeInTheDocument()
   })
 

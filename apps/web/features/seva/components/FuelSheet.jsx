@@ -33,6 +33,17 @@ const settle = (offs, y, v) => {
   return Object.values(SNAPS).reduce((a, b) => (Math.abs(offs[b] - aim) < Math.abs(offs[a] - aim) ? b : a))
 }
 
+const ORDER = Object.freeze([SNAPS.FULL, SNAPS.HALF, SNAPS.PEEK]) // top → bottom
+const DIR_PX = 24 // a drag this long always moves at least one snap its way
+
+/** settle(), but a clear drag never springs back: down lands at least one snap lower, up one higher. */
+export const pick = (offs, from, y, v) => {
+  const best = settle(offs, y, v)
+  if (y - from > DIR_PX && offs[best] <= from) return ORDER.find((k) => offs[k] > from) ?? best
+  if (from - y > DIR_PX && offs[best] >= from) return [...ORDER].reverse().find((k) => offs[k] < from) ?? best
+  return best
+}
+
 /** Pointer drag on the grip: follows the finger 1:1, then settles on the snap the fling points at. */
 function useDrag(set, offs, snap, onSnap) {
   const d = useRef(null)
@@ -53,7 +64,7 @@ function useDrag(set, offs, snap, onSnap) {
     d.current = null
     if (!s) return
     if (Math.abs(e.clientY - s.y0) < TAP_PX) return onSnap(NEXT[snap])
-    const target = settle(offs, s.y, s.v)
+    const target = pick(offs, s.from, s.y, s.v)
     set(offs[target], true) // React may not re-render when the snap is unchanged
     onSnap(target)
   }
@@ -96,7 +107,7 @@ function useBodyDrag(body, live) {
       s = null
       if (!d?.on) return
       const { offs, paint, onSnap } = live.current
-      const target = d.y < d.from ? SNAPS.FULL : settle(offs, d.y, d.v) // any lift opens the list fully
+      const target = d.y < d.from ? SNAPS.FULL : pick(offs, d.from, d.y, d.v) // any lift opens the list fully
       paint(offs[target], true)
       onSnap(target)
     }

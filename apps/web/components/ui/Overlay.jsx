@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevL } from '@/components/ui/icons'
 
 /**
@@ -13,6 +13,9 @@ import { ChevL } from '@/components/ui/icons'
  */
 export function Overlay({ onClose, label, children }) {
   const onCloseRef = useRef(onClose)
+  // Start below the app top bar, so the bar (and Disha) stays on screen like on every other page.
+  const [top, setTop] = useState(0)
+  useLayoutEffect(() => setTop(document.querySelector('[data-topbar]')?.offsetHeight ?? 0), [])
   onCloseRef.current = onClose
 
   useEffect(() => {
@@ -50,7 +53,7 @@ export function Overlay({ onClose, label, children }) {
   }, [])
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={label} className="fixed inset-0 z-50 flex flex-col bg-ec-bg animate-ec-slide-in">
+    <div role="dialog" aria-modal="true" aria-label={label} style={{ top }} className="fixed inset-x-0 bottom-0 z-50 flex flex-col bg-ec-bg animate-ec-slide-in">
       {children}
     </div>
   )

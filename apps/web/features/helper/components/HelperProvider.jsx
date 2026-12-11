@@ -61,7 +61,8 @@ export function HelperProvider({ children }) {
     setTour(null)
   }
   const next = () => (tour.index + 1 >= tour.steps.length ? end(true) : setTour({ ...tour, index: tour.index + 1 }))
-  const replay = () => start(currentScreens(pathname), false)
+  const sheets = () => SHEET_TOURS.filter(isReady)
+  const replay = () => start(sheets().length ? sheets() : currentScreens(pathname), false) // an open sheet/overlay wins
 
   return (
     <HelperContext.Provider value={{ hasTour: pageTours.length > 0, replay }}>

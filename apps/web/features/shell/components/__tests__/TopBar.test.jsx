@@ -7,13 +7,12 @@ vi.mock('@/i18n/actions', () => ({ setLocale: vi.fn() }))
 import { TopBar } from '../TopBar'
 
 describe('TopBar', () => {
-  it('shows the brand, language switcher and Support — and NO chats or logout', () => {
+  it('shows the brand, language switcher — and NO support, chats or logout', () => {
     renderWithIntl(<TopBar locale="en" />)
     expect(screen.getByText('EaseCab')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /chats/i })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /language/i })).toBeInTheDocument()
-    // Support is an anchor (opens WhatsApp / mailto), so it carries the link role.
-    expect(screen.getByRole('link', { name: /support/i })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /support/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /log out/i })).not.toBeInTheDocument()
   })
 })

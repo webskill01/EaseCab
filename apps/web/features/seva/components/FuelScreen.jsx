@@ -8,6 +8,8 @@ import { Plus, CurrentLocation, Spinner, Pin, X, Check } from '@/components/ui/i
 import { Button } from '@/components/ui/button'
 import { Bar } from '@/components/ui/Skeleton'
 import { getCurrentPosition, geoDenied } from '@/features/notifications/services/geoClient'
+import { PermBlockedSheet, BLOCKED_PERM } from '@/features/notifications/components/PermBlockedSheet'
+import { TOUR_STEP_EVENT } from '@/features/helper/lib/tours'
 import { CityPicker } from '@/features/rides/components/CityPicker'
 import { useNearby, useCityPumps, useFuelActions, savedFuel, saveFuel } from '../hooks/useFuel'
 import { AddFuelStationSheet } from './AddFuelStationSheet'
@@ -21,9 +23,17 @@ const EMPTY = Object.freeze([])
 const MAP_PAD = Object.freeze({ top: TOP_PX, bottom: PEEK_PX + 16, left: 40, right: 40 })
 const TOAST_MS = 4000
 
-/** Asks for the phone's position; geo = { pos } | { error: 'denied' | 'failed' } | null while waiting. */
+const SHEET_TOUR_STEPS = Object.freeze(['fuel-locate', 'fuel-list', 'fuel-add']) // Disha points inside the list → open it
+
+/**
+ * Asks for the phone's position; geo = { pos } | { error: 'denied' | 'failed' } | null while waiting.
+ * retry keeps the current screen (no skeleton flash) and fires the OS prompt again; when the
+ * browser has the permission blocked (it never re-prompts), it opens the turn-it-on guide.
+ */
 function usePosition() {
   const [geo, setGeo] = useState(null)
+  const [locating, setLocating] = useState(false)
+  const [blocked, setBlocked] = useState(false)
   const locate = useCallback(async () => {
     try {
       setGeo({ pos: await getCurrentPosition() })
@@ -32,7 +42,13 @@ function usePosition() {
     }
   }, [])
   useEffect(() => { locate() }, [locate])
-  return { ...geo, retry: () => { setGeo(null); locate() } }
+  const retry = async () => {
+    if (await geoDenied()) { setBlocked(true); return }
+    setLocating(true)
+    await locate()
+    setLocating(false)
+  }
+  return { ...geo, locating, blocked, closeBlocked: () => setBlocked(false), retry }
 }
 
 /** Sheet title for "Near me": count of pumps, or what the list is waiting on. */
@@ -102,7 +118,9 @@ function NearBody({ geo, query, rows, onAdd }) {
     return (
       <div className="py-6 text-center">
         <p className="text-[14px] font-bold text-ec-ink">{t(`geo.${geo.error}`)}</p>
-        <button type="button" onClick={geo.retry} className="mt-3 h-10 rounded-ec-chip bg-ec-blue px-5 text-[14px] font-bold text-white active:scale-95">{t('geo.retry')}</button>
+        <button type="button" data-tour="fuel-locate" onClick={geo.retry} disabled={geo.locating} className="mt-3 inline-flex h-10 items-center gap-2 rounded-ec-chip bg-ec-blue px-5 text-[14px] font-bold text-white active:scale-95 disabled:opacity-70">
+          {geo.locating && <Spinner size={16} className="animate-spin" />}{t('geo.retry')}
+        </button>
       </div>
     )
   }
@@ -138,6 +156,11 @@ function useFuelScreen() {
   const pickFuel = (f) => { setFuel(f); saveFuel(f); setSelectedId(null) }
   const pickMode = (m) => { setMode(m); setSelectedId(null); setSnap(m !== MODES.NEAR ? SNAPS.HALF : SNAPS.PEEK) }
   const open = useCallback((id) => { setSelectedId(id); setSnap(SNAPS.PEEK) }, [])
+  useEffect(() => {
+    const onStep = (e) => { if (SHEET_TOUR_STEPS.includes(e.detail)) { setSelectedId(null); setSnap(SNAPS.FULL) } }
+    window.addEventListener(TOUR_STEP_EVENT, onStep)
+    return () => window.removeEventListener(TOUR_STEP_EVENT, onStep)
+  }, [])
   return { geo, fuel, mode, isRoute, isCity, city, pickCity, inCity, snap, setSnap, near, r, stations, selected: stations.find((s) => s.id === selectedId), open, close: () => setSelectedId(null), pickFuel, pickMode }
 }
 
@@ -198,6 +221,7 @@ export function FuelScreen() {
         <p className="mt-5 text-center text-[11.5px] font-medium leading-relaxed text-ec-ink40">{t('disclaimer')}</p>
       </FuelSheet>
       </>}
+      {s.geo.blocked && <PermBlockedSheet kind={BLOCKED_PERM.LOCATION} onRetry={s.geo.retry} onClose={s.geo.closeBlocked} />}
       {adding && adding !== 'pin' && <AddFuelStationSheet pos={adding} defaultFuel={s.fuel} pending={add.isPending} error={addError} onSubmit={submitAdd} onClose={() => setAdding(null)} />}
     </div>
   )

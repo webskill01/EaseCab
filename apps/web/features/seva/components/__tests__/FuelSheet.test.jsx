@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeAll } from 'vitest'
 import { fireEvent, screen } from '@testing-library/react'
 import { renderWithIntl } from '@/test/intl'
-import { FuelSheet, SNAPS } from '../FuelSheet'
+import { FuelSheet, SNAPS, pick } from '../FuelSheet'
 
 beforeAll(() => {
   // jsdom has no layout: report an 800px-tall screen so peek / half / full differ.
@@ -44,5 +44,17 @@ describe('FuelSheet list ↔ sheet coupling', () => {
     const { onSnap, body } = setup(SNAPS.PEEK)
     swipe(body, 600, 598)
     expect(onSnap).not.toHaveBeenCalled()
+  })
+})
+
+describe('pick', () => {
+  const offs = { full: 132, half: 416, peek: 540 }
+  it('a short pull down never springs back up', () => {
+    expect(pick(offs, offs.full, offs.full + 40, 0)).toBe(SNAPS.HALF)
+    expect(pick(offs, offs.half, offs.half + 30, 0)).toBe(SNAPS.PEEK)
+  })
+  it('a short lift moves one snap up; a tiny wobble stays put', () => {
+    expect(pick(offs, offs.peek, offs.peek - 30, 0)).toBe(SNAPS.HALF)
+    expect(pick(offs, offs.half, offs.half + 10, 0)).toBe(SNAPS.HALF)
   })
 })

@@ -20,8 +20,9 @@ export const TOURS = Object.freeze({
   duties: [s('poster', 'ride-poster'), s('profile', 'ride-poster-profile'), s('contact', 'ride-contact')],
   contact: [s('warning', 'contact-warning'), s('buttons', 'contact-buttons')],
   paygate: [s('join', 'paygate-join'), s('renew', 'paygate-renew')],
+  filter: [s('search', 'filter-search'), s('all', 'filter-all'), s('quick', 'filter-quick'), s('list', 'filter-list')],
   poster: [s('top', 'poster-top'), s('about', 'poster-about'), s('report', 'poster-report')],
-  groups: [s('intro', null), s('all', 'group-all'), s('duties', 'group-duties'), s('chips', 'group-chips'), s('add', 'group-add'), s('edit', 'group-edit')],
+  groups: [s('intro', null), s('all', 'group-all'), s('duties', 'group-duties'), s('chips', 'group-chips'), s('add', 'group-add'), s('edit', 'group-edit'), s('back', 'feed-groups')],
   thread: [s('message', 'thread-msg'), s('older', 'thread-older')],
   seva: [
     s('intro', null), s('bordertax', 'seva-bordertax'), s('wa', 'seva-wagroup'), s('refer', 'seva-refer'),
@@ -34,7 +35,7 @@ export const TOURS = Object.freeze({
     s('fee', 'bt-fee'), s('pay', 'bt-pay'),
   ],
   btdistance: [s('distance', 'bt-distance')],
-  fuel: [s('mode', 'fuel-mode'), s('type', 'fuel-type'), s('list', 'fuel-list'), s('add', 'fuel-add')],
+  fuel: [s('mode', 'fuel-mode'), s('type', 'fuel-type'), s('locate', 'fuel-locate'), s('list', 'fuel-list'), s('add', 'fuel-add')],
   papers: [s('card', 'papers-card'), s('others', 'papers-others'), s('add', 'papers-add'), s('empty', 'papers-empty')],
   paper: [s('refresh', 'paper-refresh'), s('card', 'paper-card'), s('attention', 'paper-attention'), s('bell', 'paper-bell')],
   challans: [s('total', 'challans-total'), s('card', 'challans-card'), s('add', 'challans-add'), s('empty', 'challans-empty')],
@@ -60,7 +61,7 @@ export const TOURS = Object.freeze({
  */
 export const TOUR_READY = Object.freeze({
   feed: 'ride-card', groups: 'group-all', duties: 'ride-poster', thread: 'thread-msg',
-  contact: 'contact-warning', paygate: ['paygate-join', 'paygate-renew'], poster: 'poster-top',
+  contact: 'contact-warning', filter: 'filter-search', paygate: ['paygate-join', 'paygate-renew'], poster: 'poster-top',
   seva: 'seva-bordertax', bordertax: 'bt-vehicle', bordertaxform: 'bt-dates', btdistance: 'bt-distance', fuel: 'fuel-mode',
   papers: ['papers-card', 'papers-empty'], paper: 'paper-refresh', challans: ['challans-card', 'challans-empty'], challan: 'challan-recheck',
   post: 'post-tabs', mine: 'mine-tabs', alerts: 'alerts-master', membership: 'mem-status',
@@ -68,9 +69,12 @@ export const TOUR_READY = Object.freeze({
 })
 
 /** Sheets that open over any screen; they run inside a modal, so the no-modal wait is skipped. */
-export const SHEET_TOURS = Object.freeze(['contact', 'paygate'])
+export const SHEET_TOURS = Object.freeze(['contact', 'paygate', 'filter'])
 
 // Order matters: the replay button plays the first tour whose ready target is showing.
+/** Fired on window as each step starts (detail = its data-tour target). */
+export const TOUR_STEP_EVENT = 'ec:tour-step'
+
 const SCREEN_PATHS = Object.freeze([
   [/^\/feed$/, ['feed', 'groups', 'duties']],
   [/^\/feed\/g\/[^/]+$/, ['thread']],

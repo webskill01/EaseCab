@@ -1,6 +1,7 @@
 {
   "name": "Disha",
   "replay": "Disha se madad lo",
+  "support": "Support se baat karo",
   "next": "Aage",
   "skip": "Skip karo",
   "done": "Ho gaya!",
@@ -32,6 +33,12 @@
     "warning": "Ek zaroori baat. Kisi ko bhi advance payment mat dena, chahe koi kuch bhi bole. EaseCab sirf duty ki jaankari deta hai, paise ke len-den mein shaamil nahi hota.",
     "buttons": "Ab yahan se seedha call ya WhatsApp karke baat karo."
   },
+  "filter": {
+    "search": "Shehar ka naam likhke dhoondo.",
+    "all": "Yahan dabake filter hatao, aur sab shehron ki rides wapas dekho.",
+    "quick": "My Location dabao to aapka shehar apne aap chun liya jayega. Pichhle chune hue shehar bhi yahin milte hain.",
+    "list": "Ek se zyada shehar chun sakte ho. Feed mein sirf chune hue shehron ki rides dikhengi, aur alerts bhi sirf unhi shehron ke liye bajenge."
+  },
   "paygate": {
     "join": "Number dekhne ke liye membership chahiye. Mahine ki membership lo, ya sirf aaj ke liye 24 ghante ka pass.",
     "renew": "Aapki membership khatam ho gayi hai. Renew karo, ya 24 ghante ka pass lo."
@@ -47,7 +54,8 @@
     "duties": "Driver Duties mein drivers ki khud post ki hui duties hain.",
     "chips": "Sab, Unread aur Driver Duty se rides chhaanto.",
     "add": "Apne kaam ka group chahiye? Group jodo dabao, apne matlab ka shehar chuno aur group banao.",
-    "edit": "Edit dabake group pin karo, uske alerts on ya off karo, ya group hatao."
+    "edit": "Edit dabake group pin karo, uske alerts on ya off karo, ya group hatao.",
+    "back": "Purane tareeke se rides dekhni hain? Ye Group Mode button off kar do, rides pehle jaisi list mein aa jayengi."
   },
   "thread": {
     "message": "Ride pe dabake rakho. Call, text copy, WhatsApp pe bhejna aur report, sab yahin.",
@@ -71,6 +79,7 @@
   "fuel": {
     "mode": "Paas ke pump, kisi shehar ke pump, ya raaste ke pump, yahan se chuno.",
     "type": "Kaunsa fuel chahiye, wo chuno.",
+    "locate": "Ye feature phone ki location on hone pe hi chalta hai. Yahan dabao aur location allow karo, tabhi paas ke pump dikhenge.",
     "list": "Pump pe dabao. Raasta dekho, aur batao CNG mili ya nahi, taaki baaki drivers ki madad ho.",
     "add": "Koi pump list mein nahi hai? Yahan dabake map pe jodo."
   },

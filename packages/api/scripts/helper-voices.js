@@ -47,6 +47,12 @@ const LINES = Object.freeze({
       warning: 'एक ज़रूरी बात। किसी को भी advance payment मत देना, चाहे कोई कुछ भी बोले। EaseCab सिर्फ़ duty की जानकारी देता है, पैसे के लेन-देन में शामिल नहीं होता।',
       buttons: 'अब यहाँ से सीधा call या WhatsApp करके बात करो।',
     },
+    filter: {
+      search: 'शहर का नाम लिखके ढूँढो।',
+      all: 'यहाँ दबाके filter हटाओ, और सब शहरों की rides वापस देखो।',
+      quick: 'My Location दबाओ तो आपका शहर अपने आप चुन लिया जाएगा। पिछले चुने हुए शहर भी यहीं मिलते हैं।',
+      list: 'एक से ज़्यादा शहर चुन सकते हो। Feed में सिर्फ़ चुने हुए शहरों की rides दिखेंगी, और alerts भी सिर्फ़ उन्हीं शहरों के लिए बजेंगे।',
+    },
     paygate: {
       join: 'Number देखने के लिए membership चाहिए। महीने की membership लो, या सिर्फ़ आज के लिए चौबीस घंटे का pass।',
       renew: 'आपकी membership ख़त्म हो गई है। Renew करो, या चौबीस घंटे का pass लो।',
@@ -63,6 +69,7 @@ const LINES = Object.freeze({
       chips: 'सब, Unread और Driver Duty से rides छाँटो।',
       add: 'अपने काम का group चाहिए? Group जोड़ो दबाओ, अपने मतलब का शहर चुनो, और group बनाओ।',
       edit: 'Edit दबाके group pin करो, उसके alerts on या off करो, या group हटाओ।',
+      back: 'पुराने तरीक़े से rides देखनी हैं? ये Group Mode button off कर दो, rides पहले जैसी list में आ जाएँगी।',
     },
     thread: {
       message: 'Ride पे दबाके रखो। Call, text copy, WhatsApp पे भेजना और report, सब यहीं।',
@@ -97,6 +104,7 @@ const LINES = Object.freeze({
     fuel: {
       mode: 'पास के pump, किसी शहर के pump, या रास्ते के pump, यहाँ से चुनो।',
       type: 'कौनसा fuel चाहिए, वो चुनो।',
+      locate: 'ये feature phone की location on होने पे ही चलता है। यहाँ दबाओ और location allow करो, तभी पास के pump दिखेंगे।',
       list: 'Pump पे दबाओ। रास्ता देखो, और बताओ CNG मिली या नहीं, ताकि बाक़ी drivers की मदद हो।',
       add: 'कोई pump list में नहीं है? यहाँ दबाके map पे जोड़ो।',
     },
