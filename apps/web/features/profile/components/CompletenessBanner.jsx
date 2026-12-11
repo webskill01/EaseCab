@@ -12,6 +12,7 @@ export function CompletenessBanner({ onAction }) {
   return (
     <button
       type="button"
+      data-tour="profile-banner"
       onClick={onAction}
       className="flex w-full items-center gap-3 rounded-2xl border border-ec-warning/40 bg-ec-warnBg px-3.5 py-3 text-left"
     >

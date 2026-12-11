@@ -80,6 +80,7 @@ function Messages({ msgs, follow, onContact, onHold }) {
   const days = msgs.map((m) => istDayKey(m.at))
   return msgs.map((m, i) => {
     const live = follow.isLive(m)
+    const tour = i === msgs.length - 1 ? 'thread-msg' : undefined // Disha rings the newest ride
     return (
       <Fragment key={msgKey(m)}>
         {days[i] !== days[i - 1] && <p className="mx-auto my-1 rounded-lg bg-white/90 px-2.5 py-0.5 text-[11.5px] font-semibold text-ec-ink60">{days[i] === today ? t('today') : t('yesterday')}</p>}
@@ -87,8 +88,8 @@ function Messages({ msgs, follow, onContact, onHold }) {
           <p ref={follow.dividerRef} className="-mx-3 my-1.5 bg-white/70 py-1 text-center text-[12px] font-bold text-ec-ink60">{t('unreadDivider', { n: follow.unreadCount })}</p>
         )}
         {m.kind === 'ride'
-          ? <RideBubble ride={m.item} onContact={onContact} onHold={onHold} live={live} />
-          : <DutyBubble post={m.item} onContact={onContact} onHold={onHold} live={live} />}
+          ? <RideBubble ride={m.item} onContact={onContact} onHold={onHold} live={live} tour={tour} />
+          : <DutyBubble post={m.item} onContact={onContact} onHold={onHold} live={live} tour={tour} />}
       </Fragment>
     )
   })
@@ -126,7 +127,7 @@ export function GroupThread({ groupKey }) {
       <div className="relative flex min-h-0 flex-1 flex-col">
         <div ref={follow.scrollRef} onScroll={follow.onScroll} className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto overflow-x-hidden px-3 py-3">
           {thread.hasOlder && (
-            <button type="button" onClick={thread.loadOlder} disabled={thread.loadingOlder}
+            <button type="button" data-tour="thread-older" onClick={thread.loadOlder} disabled={thread.loadingOlder}
               className="mx-auto mb-1 rounded-full bg-white px-3 py-1 text-[12px] font-bold text-ec-ink60 shadow-ec-card">
               {thread.loadingOlder ? '…' : t('loadOlder')}
             </button>

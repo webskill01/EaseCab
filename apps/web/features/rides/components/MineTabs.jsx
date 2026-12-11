@@ -10,7 +10,7 @@ export function MineTabs({ sub, onChange }) {
   const items = [[MINE_SUB.POSTED, t('tabs.posted')], [MINE_SUB.CONTACTED, t('tabs.contacted')]]
   return (
     <div className="bg-ec-bg px-4 py-2">
-      <div className="flex gap-1 rounded-xl border border-ec-line bg-white p-1" role="tablist">
+      <div className="flex gap-1 rounded-xl border border-ec-line bg-white p-1" role="tablist" data-tour="mine-tabs">
         {items.map(([key, label]) => {
           const on = sub === key
           return (

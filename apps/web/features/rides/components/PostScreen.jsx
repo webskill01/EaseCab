@@ -100,7 +100,7 @@ export function PostScreen() {
       {/* Segmented-pill mode switch (mockup post.jsx): one bordered white container
           with the active tab as an inset blue chip — not two free-standing buttons. */}
       <div className="px-4 pt-2.5">
-        <div role="tablist" className="flex gap-1 rounded-xl border border-ec-line bg-white p-1">
+        <div role="tablist" data-tour="post-tabs" className="flex gap-1 rounded-xl border border-ec-line bg-white p-1">
           {[TAB.FORM, TAB.PASTE].map((key) => (
             <button
               key={key}
@@ -118,7 +118,7 @@ export function PostScreen() {
       </div>
 
       {gated && (
-        <button type="button" onClick={() => setGateOpen(true)}
+        <button type="button" data-tour="post-gate" onClick={() => setGateOpen(true)}
           className="mx-4 mt-3 flex items-center gap-2.5 rounded-xl border border-ec-warning/40 bg-ec-warnBg px-3.5 py-3 text-left">
           <span className="shrink-0 text-ec-warning"><Shield size={20} /></span>
           <span className="flex-1 text-[13px] font-bold leading-snug text-ec-amberTx">{t('gate.banner')}</span>

@@ -28,7 +28,7 @@ function ExpiryChip({ doc }) {
 function Bell44({ on, label, onClick }) {
   const tone = on ? 'bg-ec-sky text-ec-blue' : 'bg-ec-bg text-ec-ink40'
   return (
-    <button type="button" aria-label={label} aria-pressed={on} onClick={onClick} className={`mr-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${tone}`}>
+    <button type="button" data-tour="paper-bell" aria-label={label} aria-pressed={on} onClick={onClick} className={`mr-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${tone}`}>
       {on ? <Bell size={20} /> : <BellOff size={20} />}
     </button>
   )

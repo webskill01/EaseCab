@@ -29,7 +29,7 @@ function StatusCard({ state, note, t }) {
   const meta = STATUS_META[state]
   const Icon = meta.Icon
   return (
-    <section className={`rounded-2xl border p-[18px] ${meta.wrap}`}>
+    <section data-tour="mem-status" className={`rounded-2xl border p-[18px] ${meta.wrap}`}>
       <div className="flex items-center gap-2.5">
         <div className={`flex h-10 w-10 items-center justify-center rounded-[11px] text-white ${meta.tile}`}><Icon size={20} /></div>
         <div className="min-w-0 flex-1">
@@ -110,6 +110,7 @@ export function MembershipScreen() {
           <div>
             <button
               type="button"
+              data-tour="mem-pay"
               disabled={checkout.checkingOut}
               onClick={() => checkout.start(planId)}
               className="flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-ec-blue text-[15.5px] font-extrabold text-white shadow-ec-blue disabled:opacity-60"

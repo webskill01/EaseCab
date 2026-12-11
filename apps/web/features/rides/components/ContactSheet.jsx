@@ -113,7 +113,7 @@ export function ContactSheet({ ride, membershipState, membershipLoading = false,
       : { title: t('gate.contactTitle'), sub: t('gate.contactSub'), cta: t('gate.subscribe') }
     return (
       <StatusSheet tone="brand" icon={<Crown size={24} />} title={g.title} body={g.sub} onClose={onClose}>
-        <div className="flex flex-col gap-3 text-left">
+        <div data-tour={membershipState === MEMBERSHIP_STATE.EXPIRED ? 'paygate-renew' : 'paygate-join'} className="flex flex-col gap-3 text-left">
           <RouteLine ride={ride} />
           {/* ₹49 day pass first; the Feed/GroupThread caller flips membershipState to ACTIVE once
               ['membership'] refreshes, which re-fires the reveal. onDone only covers a server
@@ -183,7 +183,7 @@ export function ContactSheet({ ride, membershipState, membershipLoading = false,
             ALWAYS English + Hindi together (Punjabi locale: English + Punjabi — the pa
             file carries Punjabi under advanceWarningHi, user request 2026-10-05): the
             people most at risk read one or the other, and we no longer vet anyone. */}
-        <div role="alert" className="rounded-ec-card border border-ec-danger/40 bg-ec-dangerBg px-3.5 py-3">
+        <div role="alert" data-tour="contact-warning" className="rounded-ec-card border border-ec-danger/40 bg-ec-dangerBg px-3.5 py-3">
           <div className="flex items-start gap-2.5">
             <span className="mt-0.5 shrink-0 text-ec-danger"><Warning size={20} /></span>
             <div>
@@ -195,7 +195,7 @@ export function ContactSheet({ ride, membershipState, membershipLoading = false,
           <p className="mt-2 text-[12.5px] font-semibold leading-snug text-ec-ink60">{t('reveal.fareNote')}</p>
         </div>
 
-        <div className="flex gap-2">
+        <div data-tour="contact-buttons" className="flex gap-2">
           <Button asChild size="lg" variant="wa" className={`flex-1 ${phone ? '' : 'pointer-events-none bg-ec-disabled'}`}>
             <a href={phone ? waLink(phone) : undefined} onClick={() => logContact('whatsapp')} target="_blank" rel="noopener noreferrer" aria-disabled={!phone}>
               <Whatsapp size={18} />{t('reveal.waBtn')}

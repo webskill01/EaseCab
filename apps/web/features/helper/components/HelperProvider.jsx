@@ -1,66 +1,81 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { ANALYTICS_EVENT } from '@easecab/shared'
 import { track } from '@/features/analytics/lib/analytics'
-import { TOURS, TOUR_READY, screenOf, isSeen, markSeen } from '../lib/tours'
+import { SHEET_TOURS, screensOf, currentScreens, visibleSteps, isReady, isSeen, markSeen } from '../lib/tours'
 import { TourOverlay } from './TourOverlay'
 
-const AUTO_POLL_MS = 1500 // wait for the screen to settle and any sheet/popup to close
-const AUTO_MAX_TRIES = 40 // ~1 min, then give up until the next visit
+const AUTO_POLL_MS = 1500 // how often to look for a tour that is ready to start
 
-const HelperContext = createContext({ screen: null, start: () => {} })
+const HelperContext = createContext({ hasTour: false, replay: () => {} })
 
-/** `{ screen, start(screen) }` for the top-bar Disha button. */
+/** `{ hasTour, replay() }` for the top-bar Disha button. */
 export function useHelper() {
   return useContext(HelperContext)
 }
 
+/** First unseen tour on this route whose ready target is showing (page tours wait for sheets to close). */
+function dueTour(pageTours) {
+  const modalOpen = !!document.querySelector('[aria-modal="true"]')
+  const pick = (list, inModal) => list.find((x) => !isSeen(x) && (inModal || !modalOpen) && isReady(x))
+  return pick(SHEET_TOURS, true) ?? pick(pageTours, false) ?? null
+}
+
 /**
- * Runs Disha's tours. First visit to a screen with a tour → it starts by itself once no
- * sheet/popup (aria-modal) is open; the top-bar button replays it any time.
+ * Runs Disha's tours. Each tour starts by itself the first time its screen (or tab, or
+ * sheet) is showing; the top-bar button replays the tour of what is on screen.
  */
 export function HelperProvider({ children }) {
   const pathname = usePathname()
-  const screen = screenOf(pathname)
-  const [tour, setTour] = useState(null) // { screen, index }
+  const pageTours = screensOf(pathname)
+  const [tour, setTour] = useState(null) // { steps, index }
+  const busy = useRef(false)
 
-  const start = useCallback((s, auto = false) => {
-    if (!TOURS[s]) return
-    markSeen(s)
-    track(ANALYTICS_EVENT.TOUR_STARTED, { screen: s, auto })
-    setTour({ screen: s, index: 0 })
-  }, [])
+  const start = (screens, auto) => {
+    const steps = visibleSteps(screens)
+    if (!steps.length) return
+    screens.forEach(markSeen)
+    busy.current = true
+    track(ANALYTICS_EVENT.TOUR_STARTED, { screen: screens.join('+'), auto })
+    setTour({ steps, index: 0 })
+  }
 
+  const key = pageTours.join(',')
   useEffect(() => {
-    const leave = () => setTour(null) // leaving the screen ends its tour
-    // navigator.webdriver: e2e runs + bots never get the auto tour (it would cover the screen)
-    if (!screen || isSeen(screen) || navigator.webdriver) return leave
-    let tries = 0
+    const leave = () => { busy.current = false; setTour(null) } // leaving the route ends its tour
+    // navigator.webdriver: e2e runs + bots never get auto tours (they would cover the screen)
+    if (navigator.webdriver) return leave
     const id = setInterval(() => {
-      tries += 1
-      if (tries > AUTO_MAX_TRIES) return clearInterval(id)
-      if (document.querySelector('[aria-modal="true"]') || !document.querySelector(`[data-tour="${TOUR_READY[screen]}"]`)) return undefined
-      clearInterval(id)
-      start(screen, true)
-      return undefined
+      if (busy.current) return
+      const due = dueTour(pageTours)
+      if (due) start([due], true)
     }, AUTO_POLL_MS)
     return () => { clearInterval(id); leave() }
-  }, [screen, start])
+  }, [key]) // eslint-disable-line react-hooks/exhaustive-deps -- pageTours derives from key; start only touches setters + a ref
 
-  const steps = tour ? TOURS[tour.screen] : null
   const end = (finished) => {
-    track(finished ? ANALYTICS_EVENT.TOUR_FINISHED : ANALYTICS_EVENT.TOUR_SKIPPED, { screen: tour.screen, step: steps[tour.index].id })
+    track(finished ? ANALYTICS_EVENT.TOUR_FINISHED : ANALYTICS_EVENT.TOUR_SKIPPED, { screen: tour.steps[tour.index].screen, step: tour.steps[tour.index].id })
+    busy.current = false
     setTour(null)
   }
-  const next = () => (tour.index + 1 >= steps.length ? end(true) : setTour({ ...tour, index: tour.index + 1 }))
+  const next = () => (tour.index + 1 >= tour.steps.length ? end(true) : setTour({ ...tour, index: tour.index + 1 }))
+  const replay = () => start(currentScreens(pathname), false)
 
   return (
-    <HelperContext.Provider value={{ screen, start }}>
+    <HelperContext.Provider value={{ hasTour: pageTours.length > 0, replay }}>
       {children}
       {tour && (
-        <TourOverlay key={tour.index} screen={tour.screen} step={steps[tour.index]} index={tour.index} total={steps.length} onNext={next} onSkip={() => end(false)} />
+        <TourOverlay
+          key={tour.index}
+          screen={tour.steps[tour.index].screen}
+          step={tour.steps[tour.index]}
+          index={tour.index}
+          total={tour.steps.length}
+          onNext={next}
+          onSkip={() => end(false)}
+        />
       )}
     </HelperContext.Provider>
   )

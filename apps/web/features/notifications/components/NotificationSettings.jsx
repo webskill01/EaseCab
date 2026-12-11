@@ -13,9 +13,9 @@ import { bubbleSupported, bubbleOn, setBubble } from '@/features/pwa/services/tw
 import { batteryRestricted, openAppSettings, alertSoundOff, openSoundSettings } from '../services/nativePush'
 import { ListSkeleton } from '@/components/ui/Skeleton'
 
-function Toggle({ on, onChange, label, hint, disabled }) {
+function Toggle({ on, onChange, label, hint, disabled, tour }) {
   return (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-3 py-3 text-left disabled:opacity-50">
+    <button type="button" role="switch" data-tour={tour} aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-3 py-3 text-left disabled:opacity-50">
       <span className="min-w-0">
         <span className="block text-[14px] font-bold text-ec-ink">{label}</span>
         <span className="block text-[12px] font-medium text-ec-ink60">{hint}</span>
@@ -69,19 +69,20 @@ export function NotificationSettings() {
     <section className="rounded-2xl border border-ec-line bg-white p-4">
       <h2 className="flex items-center gap-2 text-[15px] font-extrabold text-ec-ink"><BellEdit size={16} /> {t('notifications.title')}</h2>
       <div className="mt-1 divide-y divide-ec-line">
-        <Toggle on={masterOn} onChange={setMaster} disabled={alerts.isEnabling} label={t('notifications.master')} hint={mode} />
+        <Toggle on={masterOn} onChange={setMaster} disabled={alerts.isEnabling} tour="alerts-master" label={t('notifications.master')} hint={mode} />
         <Toggle
           on={!!prefs.geoCity}
           onChange={setGeo}
+          tour="alerts-geo"
           disabled={!masterOn || nearest.isLocating}
           label={t('notifications.geo')}
           hint={prefs.geoCity ? t('notifications.geoCity', { city: prefs.geoCity.name }) : t('notifications.geoHint')}
         />
         {bubbleSupported() && (
-          <Toggle on={bubble} onChange={(next) => { setBubbleState(next); setBubble(next) }} label={t('notifications.bubble')} hint={t('notifications.bubbleHint')} />
+          <Toggle on={bubble} tour="alerts-bubble" onChange={(next) => { setBubbleState(next); setBubble(next) }} label={t('notifications.bubble')} hint={t('notifications.bubbleHint')} />
         )}
         {masterOn && alertSoundOff() && (
-          <button type="button" onClick={openSoundSettings} className="flex w-full items-start gap-2.5 py-3 text-left">
+          <button type="button" data-tour="alerts-sound" onClick={openSoundSettings} className="flex w-full items-start gap-2.5 py-3 text-left">
             <Warning size={18} className="mt-0.5 shrink-0 text-ec-danger" />
             <span className="min-w-0">
               <span className="block text-[14px] font-bold text-ec-danger">{t('notifications.sound')}</span>
@@ -90,7 +91,7 @@ export function NotificationSettings() {
           </button>
         )}
         {masterOn && batteryRestricted() && (
-          <button type="button" onClick={openAppSettings} className="flex w-full items-start gap-2.5 py-3 text-left">
+          <button type="button" data-tour="alerts-battery" onClick={openAppSettings} className="flex w-full items-start gap-2.5 py-3 text-left">
             <Battery size={18} className="mt-0.5 shrink-0 text-ec-danger" />
             <span className="min-w-0">
               <span className="block text-[14px] font-bold text-ec-danger">{t('notifications.battery')}</span>

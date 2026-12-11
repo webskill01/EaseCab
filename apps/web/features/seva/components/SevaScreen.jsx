@@ -15,7 +15,8 @@ const SECTIONS = [
   ['services', [['borderTax', Road, 'openBorderTax', 'free'], ['waGroup', Whatsapp, 'openWaGroup', 'new'], ['refer', Gift, 'openRefer', 'new'], ['fuel', GasStation, 'openFuel', 'new'], ['papers', CalendarCheck, 'openPapers', 'new'], ['challan', Receipt, 'openChallan', 'new']]],
 ]
 
-function Tile({ label, badge, danger, Icon, onClick }) {
+// Disha's Seva tour rings each tile (data-tour = seva-<key>, lower-case).
+function Tile({ label, badge, danger, Icon, onClick, tour }) {
   const live = Boolean(onClick)
   const badgeTone = danger ? 'bg-ec-dangerBg text-ec-dangerTx' : live ? 'bg-ec-successBg text-ec-successTx' : 'bg-ec-line text-ec-ink60'
   return (
@@ -23,6 +24,7 @@ function Tile({ label, badge, danger, Icon, onClick }) {
       type="button"
       disabled={!live}
       onClick={onClick}
+      data-tour={tour}
       className="relative flex aspect-square flex-col items-center justify-center gap-2.5 rounded-2xl border border-ec-line bg-white p-2 shadow-ec-card transition-transform active:scale-[0.97] disabled:shadow-none"
     >
       {badge && (
@@ -54,7 +56,7 @@ export function SevaScreen() {
             {tiles.map(([key, Icon, href, badge], i) => {
               const hot = key === 'papers' && due > 0 // red "N DUE" replaces the NEW tag
               const tag = key === 'borderTax' ? seva.borderTaxTag : badge // members: Free; others: Open (₹25 per filing inside)
-              return <Tile key={`${key}-${i}`} Icon={Icon} label={t(`tiles.${key}`)} badge={hot ? t('tiles.due', { count: due }) : tag ? t(`tiles.${tag}`) : null} danger={hot} onClick={href ? seva[href] : undefined} />
+              return <Tile key={`${key}-${i}`} tour={`seva-${key.toLowerCase()}`} Icon={Icon} label={t(`tiles.${key}`)} badge={hot ? t('tiles.due', { count: due }) : tag ? t(`tiles.${tag}`) : null} danger={hot} onClick={href ? seva[href] : undefined} />
             })}
           </div>
         </section>

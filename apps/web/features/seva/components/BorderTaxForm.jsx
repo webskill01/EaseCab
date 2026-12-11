@@ -41,7 +41,7 @@ function LatestFee({ form }) {
   const fee = ownFee(useFilings().data, form)
   if (!fee) return null
   return (
-    <p className="-mt-1.5 text-[12.5px] font-semibold text-ec-ink60">
+    <p data-tour="bt-last" className="-mt-1.5 text-[12.5px] font-semibold text-ec-ink60">
       {t('bt.fee.mine', { amount: rupees(fee), n: form.days })}
     </p>
   )
@@ -76,7 +76,7 @@ function DaysStepper({ days, onChange, label }) {
 function ModePicker({ modes, value, onChange }) {
   const t = useTranslations('seva')
   return (
-    <div>
+    <div data-tour="bt-period">
       <span className={LABEL}>{t('bt.mode')}</span>
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('bt.mode')}>
         {modes.map((m) => (
@@ -116,7 +116,7 @@ export function BorderTaxForm({ form, onChange, onSubmit, submitting, error, bus
     <section className={CARD}>
       <h2 className="mb-3.5 text-[17px] font-extrabold tracking-tight text-ec-ink">{t('bt.formTitle')}</h2>
       <div className="flex flex-col gap-3.5">
-        <div className="flex gap-3">
+        <div data-tour="bt-vehicle" className="flex gap-3">
           <Field label={t('bt.vehicle')} className="flex-1">
             <input className={`${FIELD} uppercase tracking-wide ${bad('vehicle') ? BAD : ''}`} value={form.vehicleNo} maxLength={13} autoCapitalize="characters" autoComplete="off" list={SAVED_RC_LIST}
               onChange={(e) => onChange({ vehicleNo: e.target.value })} />
@@ -128,7 +128,7 @@ export function BorderTaxForm({ form, onChange, onSubmit, submitting, error, bus
           </Field>
         </div>
         <SavedVehicleOptions />
-        <div className="flex gap-3">
+        <div data-tour="bt-state" className="flex gap-3">
           <Field label={t('bt.state')} className="flex-1">
             <Select bad={bad('state')} value={form.stateCd} onChange={(e) => onChange({ stateCd: e.target.value, checkpost: '', taxMode: BT_DAYS_MODE })}>
               <option value="" disabled>{t('bt.statePh')}</option>
@@ -146,17 +146,21 @@ export function BorderTaxForm({ form, onChange, onSubmit, submitting, error, bus
         {more && (<>
           {daysMode && <LatestFee form={form} />}
           {st?.taxModes.length > 1 && <ModePicker modes={st.taxModes} value={form.taxMode} onChange={(taxMode) => onChange({ taxMode })} />}
+          <div data-tour="bt-dates" className="flex flex-col gap-3.5">
           <Field label={t('bt.start')}>
             <input type="datetime-local" className={`${FIELD} ${bad('start') ? BAD : ''}`} value={form.startAt}
               min={toLocalInput(now)} max={toLocalInput(new Date(now.getTime() + BT_MAX_AHEAD_DAYS * DAY_MS))}
               onChange={(e) => onChange({ startAt: e.target.value })} />
           </Field>
           {daysMode && <DaysStepper days={form.days} label={t('bt.days')} onChange={(days) => onChange({ days })} />}
+          </div>
           {st?.needsDistance && (
-            <Field label={t('bt.distance')}>
-              <input type="number" inputMode="numeric" className={`${FIELD} ${bad('distance') ? BAD : ''}`} value={form.distanceKm}
-                onChange={(e) => onChange({ distanceKm: e.target.value.replace(/\D/g, '').slice(0, 4) })} />
-            </Field>
+            <div data-tour="bt-distance">
+              <Field label={t('bt.distance')}>
+                <input type="number" inputMode="numeric" className={`${FIELD} ${bad('distance') ? BAD : ''}`} value={form.distanceKm}
+                  onChange={(e) => onChange({ distanceKm: e.target.value.replace(/\D/g, '').slice(0, 4) })} />
+              </Field>
+            </div>
           )}
           <div className="flex items-center gap-3 rounded-xl border border-ec-skyDeep bg-ec-sky px-3.5 py-3">
             <span className="text-ec-blueInk"><Verified /></span>
@@ -167,20 +171,20 @@ export function BorderTaxForm({ form, onChange, onSubmit, submitting, error, bus
               </p>
             </div>
           </div>
-          <label className={`flex items-start gap-2.5 rounded-lg ${bad('declare') ? 'bg-ec-dangerBg p-2 ring-1 ring-ec-danger' : ''}`}>
+          <label data-tour="bt-declare" className={`flex items-start gap-2.5 rounded-lg ${bad('declare') ? 'bg-ec-dangerBg p-2 ring-1 ring-ec-danger' : ''}`}>
             <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-ec-blue" checked={form.declare} onChange={(e) => onChange({ declare: e.target.checked })} />
             <span className="text-[12.5px] font-medium leading-snug text-ec-ink60">{t('bt.declare')}</span>
           </label>
           <FormIssues items={issues.map((k) => t(`bt.issues.${k}`))} />
           {errorText && <p className="rounded-xl bg-ec-dangerBg px-3 py-2 text-[13px] font-semibold text-ec-danger" role="status">{errorText}</p>}
           <div className="flex items-center gap-3">
-            <div className="min-w-0 flex-1">
+            <div data-tour="bt-fee" className="min-w-0 flex-1">
               <AboutFee form={form} />
               {fee?.feePaise
                 ? <p className="text-[12px] font-semibold leading-snug text-ec-ink60">{t('bt.feeNote')}</p>
                 : <p className="text-[12px] font-semibold leading-snug text-ec-successTx">{t(fee?.credit ? 'bt.creditNote' : 'bt.freeNote')}</p>}
             </div>
-            <Button type="button" size="lg" className="min-w-[150px]" disabled={submitting || Boolean(busyLeft)} onClick={pay}>
+            <Button type="button" data-tour="bt-pay" size="lg" className="min-w-[150px]" disabled={submitting || Boolean(busyLeft)} onClick={pay}>
               {submitting ? t('bt.submitting') : t('bt.submit')}
             </Button>
           </div>

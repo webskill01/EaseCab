@@ -15,7 +15,7 @@ export function VehicleHero({ vehicle, needs, validCount, total, refreshing, onR
     <div className="grid gap-3 rounded-[18px] border border-ec-line bg-white p-3.5 shadow-ec-card">
       <div className="flex items-center justify-between gap-2.5">
         <Plate regn={vehicle.regnNo} big />
-        <button type="button" onClick={onRefresh} disabled={refreshing} className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-ec-chip border border-ec-line bg-white px-3 text-[12px] font-extrabold text-ec-blueInk disabled:opacity-60">
+        <button type="button" data-tour="paper-refresh" onClick={onRefresh} disabled={refreshing} className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-ec-chip border border-ec-line bg-white px-3 text-[12px] font-extrabold text-ec-blueInk disabled:opacity-60">
           {refreshing ? <Spinner size={15} className="animate-spin" /> : <Repeat size={15} />}
           {t('refresh')}
         </button>

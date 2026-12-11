@@ -39,7 +39,7 @@ export function FilingHistory({ filings, isLoading, onOpen, hasMore, loadingMore
   // ponytail: filters the pages already loaded; "Show older filings" still pages in more
   const shown = FILTERS[filter] ? filings.filter((f) => FILTERS[filter].includes(BT_TONE[f.status])) : filings
   return (
-    <section className="mt-5">
+    <section data-tour="bt-history" className="mt-5">
       <h2 className="mb-2.5 text-[16px] font-extrabold tracking-tight text-ec-ink">{t('bt.history')}</h2>
       {filings.length > 0 && (
         <div className="mb-3 flex gap-2 overflow-x-auto">

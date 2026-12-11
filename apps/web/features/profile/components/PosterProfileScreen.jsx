@@ -50,7 +50,7 @@ export function PosterProfileScreen({ userId }) {
       </button>
       <span className="flex-1 text-[15px] font-extrabold text-ec-ink">{t('poster.title')}</span>
       {showReport && (
-        <button type="button" onClick={() => setReportOpen(true)} aria-label={t('poster.report.flag')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ec-danger">
+        <button type="button" data-tour="poster-report" onClick={() => setReportOpen(true)} aria-label={t('poster.report.flag')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ec-danger">
           <Flag size={19} />
         </button>
       )}
@@ -70,7 +70,7 @@ export function PosterProfileScreen({ userId }) {
       {header(!isSelf)}
       {reportOpen && <ReportUserSheet userId={userId} onClose={() => setReportOpen(false)} />}
       {/* Hero */}
-      <div className="relative bg-ec-blueInk px-4 pb-12 pt-7 text-center">
+      <div data-tour="poster-top" className="relative bg-ec-blueInk px-4 pb-12 pt-7 text-center">
         {p.profilePicUrl ? (
           <img src={p.profilePicUrl} alt="" className="mx-auto h-[92px] w-[92px] rounded-full border-2 border-ec-blue object-cover" />
         ) : (
@@ -102,7 +102,7 @@ export function PosterProfileScreen({ userId }) {
         </div>
 
         {/* About */}
-        <section className="mt-3.5 rounded-2xl border border-ec-line bg-white p-4 shadow-ec-card">
+        <section data-tour="poster-about" className="mt-3.5 rounded-2xl border border-ec-line bg-white p-4 shadow-ec-card">
           <p className="text-[12.5px] font-extrabold uppercase tracking-wide text-ec-ink60">{t('poster.about', { name: firstName })}</p>
           <p className="mt-2 text-[13.5px] font-medium leading-relaxed text-ec-ink">{p.bio || t('poster.aboutEmpty')}</p>
           {p.languagesSpoken.length > 0 && (

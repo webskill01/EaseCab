@@ -44,7 +44,8 @@ function useTargetRect(step, onNext) {
     const el = document.querySelector(`[data-tour="${step.target}"]`)
     if (!el) { onNext(); return undefined }
     el.scrollIntoView({ block: 'center', behavior: 'smooth' })
-    const measure = () => setRect(el.getBoundingClientRect())
+    // The ring follows the target's own corner radius (round + button → round ring).
+    const measure = () => setRect({ box: el.getBoundingClientRect(), radius: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 8 })
     const tm = setTimeout(measure, SCROLL_SETTLE_MS)
     window.addEventListener('resize', measure)
     return () => { clearTimeout(tm); window.removeEventListener('resize', measure) }
@@ -69,10 +70,16 @@ function useVoice({ ready, src, onNext }) {
   return talking
 }
 
-function bubblePosition(rect) {
-  if (!rect) return { bottom: 96 } // intro: low on screen, thumb reach
-  if (rect.bottom + PAD + GAP + BUBBLE_H < window.innerHeight) return { top: rect.bottom + PAD + GAP }
-  return { bottom: window.innerHeight - rect.top + PAD + GAP }
+/** Ring box around the target: PAD all round, `padTop` overrides the top edge. */
+function ringStyle({ box, radius }, padTop = PAD) {
+  return { top: box.top - padTop, left: box.left - PAD, width: box.width + 2 * PAD, height: box.height + PAD + padTop, borderRadius: radius + PAD }
+}
+
+function bubblePosition(ring) {
+  if (!ring) return { bottom: 96 } // intro: low on screen, thumb reach
+  const bottom = ring.top + ring.height
+  if (bottom + GAP + BUBBLE_H < window.innerHeight) return { top: bottom + GAP }
+  return { bottom: window.innerHeight - ring.top + GAP }
 }
 
 /**
@@ -83,6 +90,7 @@ export function TourOverlay({ screen, step, index, total, onNext, onSkip }) {
   const t = useTranslations('helper')
   const rect = useTargetRect(step, onNext)
   const ready = !step.target || rect !== null
+  const ring = rect && ringStyle(rect, step.padTop)
   const talking = useVoice({ ready, src: audioSrc(screen, step.id), onNext })
   const mouth = useMouth(talking)
   const blink = useBlink()
@@ -90,15 +98,15 @@ export function TourOverlay({ screen, step, index, total, onNext, onSkip }) {
 
   return (
     <div role="dialog" aria-modal="true" aria-label={t('name')} className="fixed inset-0 z-[70]">
-      {rect ? (
+      {ring ? (
         <>
           <div
-            className="pointer-events-none fixed rounded-[14px] transition-all duration-300"
-            style={{ top: rect.top - PAD, left: rect.left - PAD, width: rect.width + 2 * PAD, height: rect.height + 2 * PAD, boxShadow: '0 0 0 9999px rgba(15,23,42,0.62)' }}
+            className="pointer-events-none fixed transition-all duration-300"
+            style={{ ...ring, boxShadow: '0 0 0 9999px rgba(15,23,42,0.62)' }}
           />
           <div
-            className="pointer-events-none fixed rounded-[14px] animate-ec-glow motion-reduce:animate-none"
-            style={{ top: rect.top - PAD, left: rect.left - PAD, width: rect.width + 2 * PAD, height: rect.height + 2 * PAD }}
+            className="pointer-events-none fixed animate-ec-glow motion-reduce:animate-none"
+            style={ring}
           />
         </>
       ) : (
@@ -106,7 +114,7 @@ export function TourOverlay({ screen, step, index, total, onNext, onSkip }) {
       )}
 
       {ready && (
-        <div className="fixed inset-x-3 animate-ec-fade rounded-2xl bg-white p-3.5 shadow-[0_12px_40px_rgba(15,23,42,0.28)]" style={bubblePosition(rect)}>
+        <div className="fixed inset-x-3 animate-ec-fade rounded-2xl bg-white p-3.5 shadow-[0_12px_40px_rgba(15,23,42,0.28)]" style={bubblePosition(ring)}>
           <div className="flex gap-3">
             <div className="shrink-0">
               <HelperAvatar size={56} mouthOpen={mouth} blink={blink} waveDeg={index === 0 ? -10 : undefined} />

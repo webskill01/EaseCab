@@ -44,7 +44,7 @@ function Ring({ done, total }) {
 /** Blue hero: ring + progress line, then the "bank" strip of free months earned + valid-till. */
 function Hero({ data, t }) {
   return (
-    <section className="rounded-ec-card bg-gradient-to-br from-[#2450C4] to-ec-blueInk p-[18px] text-white">
+    <section data-tour="refer-ring" className="rounded-ec-card bg-gradient-to-br from-[#2450C4] to-ec-blueInk p-[18px] text-white">
       <div className="flex items-center gap-4">
         <Ring done={data.towardNext} total={data.perReward} />
         <div className="min-w-0">
@@ -69,7 +69,7 @@ function ShareButtons({ link, text, t, toast }) {
     try { await navigator.clipboard.writeText(link); toast(t('copied')) } catch { toast(link) }
   }
   return (
-    <div className="space-y-2">
+    <div data-tour="refer-share" className="space-y-2">
       <button type="button" onClick={() => shareInvite(text)} className="flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#15803D] text-[15.5px] font-extrabold text-white">
         <Whatsapp size={20} />{t('share')}
       </button>

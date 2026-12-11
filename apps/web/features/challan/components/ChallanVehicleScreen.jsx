@@ -42,7 +42,7 @@ function Hero({ v, pending, onCheck, busy }) {
         {[pending.length ? t('count', { count: pending.length }) : null, states.join(', ') || null, v.checkedAt ? t('checked', { when: agoLabel(v.checkedAt, locale) }) : null].filter(Boolean).join(' · ')}
       </span>
       <div className="flex">
-        <button type="button" onClick={onCheck} disabled={busy || isChecking(v)} className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-[1.5px] border-ec-skyDeep bg-white px-3 text-[13.5px] font-extrabold text-ec-blueInk disabled:opacity-60">
+        <button type="button" data-tour="challan-recheck" onClick={onCheck} disabled={busy || isChecking(v)} className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-[1.5px] border-ec-skyDeep bg-white px-3 text-[13.5px] font-extrabold text-ec-blueInk disabled:opacity-60">
           {busy ? <Spinner size={15} className="animate-spin" /> : <Repeat size={15} />}
           {t('checkAgain')}
         </button>
@@ -58,7 +58,7 @@ function Status({ v, pending }) {
   if (v.checkStatus === CHALLAN_CHECK.FAILED) return <p className={`${NOTE} text-ec-ink60`}>{t('busy')}</p>
   if (pending.length) return null
   return (
-    <div className={`${NOTE} text-center text-ec-ink60`}>
+    <div data-tour="challan-none" className={`${NOTE} text-center text-ec-ink60`}>
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ec-successBg text-ec-successTx"><Check size={30} /></span>
       <b className="mt-2.5 block text-[16px] font-extrabold text-ec-successTx">{t('noPending')}</b>
     </div>
@@ -76,7 +76,7 @@ function Body({ v, onCheck, busy }) {
       <Hero v={v} pending={pending} onCheck={onCheck} busy={busy} />
       <Status v={v} pending={pending} />
       {pending.length > 0 && <><SectionTitle title={t('pendingList')} count={pending.length} /><div className="space-y-3">{pending.map(card)}</div></>}
-      {closed.length > 0 && <><SectionTitle title={t('closed')} count={closed.length} /><div className="space-y-3">{closed.map(card)}</div></>}
+      {closed.length > 0 && <div data-tour="challan-paid"><SectionTitle title={t('closed')} count={closed.length} /><div className="space-y-3">{closed.map(card)}</div></div>}
       {viewer && <PhotoViewer photos={viewer.photos} start={viewer.start} onClose={() => setViewer(null)} />}
     </>
   )

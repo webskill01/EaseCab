@@ -33,12 +33,12 @@ function PhoneText({ text, onPhone }) {
     : <Fragment key={i}>{p.text}</Fragment>))
 }
 
-export function RideBubble({ ride, onContact, onHold, live }) {
+export function RideBubble({ ride, onContact, onHold, live, tour }) {
   const t = useTranslations('rides.card')
   const vm = toBotVM(ride)
   const hold = useLongPress(() => onHold({ text: ride.text || '', vm }))
   return (
-    <div {...hold} className={`${BUBBLE} ${CARD} ${live ? 'animate-ec-rise' : ''}`}>
+    <div {...hold} data-tour={tour} className={`${BUBBLE} ${CARD} ${live ? 'animate-ec-rise' : ''}`}>
       {ride.sourceGroupName && (
         <p className="mb-1 break-words text-[12px] font-semibold leading-snug text-ec-ink60">
           <span className="mr-1 inline-flex align-[-3px] text-ec-ink40"><Forward size={14} /></span>
@@ -65,7 +65,7 @@ function DutyAvatar({ vm }) {
   )
 }
 
-export function DutyBubble({ post, onContact, onHold, live }) {
+export function DutyBubble({ post, onContact, onHold, live, tour }) {
   const t = useTranslations('rides.group')
   const locale = useLocale()
   const veh = useVehicleLabel()
@@ -79,7 +79,7 @@ export function DutyBubble({ post, onContact, onHold, live }) {
   const call = (dialPhone) => onContact({ ...vm, dialPhone })
   const hold = useLongPress(() => onHold({ text: lines.join('\n'), vm }))
   return (
-    <div className={`${BUBBLE} flex items-start gap-2 ${vm.done ? 'opacity-60' : ''} ${live ? 'animate-ec-rise' : ''}`}>
+    <div data-tour={tour} className={`${BUBBLE} flex items-start gap-2 ${vm.done ? 'opacity-60' : ''} ${live ? 'animate-ec-rise' : ''}`}>
       <DutyAvatar vm={vm} />
       <div {...hold} className={`min-w-0 ${CARD}`}>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">

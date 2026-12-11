@@ -132,7 +132,7 @@ export function ProfileScreen() {
       {!profile.profileComplete && <CompletenessBanner onAction={() => (!env.NEXT_PUBLIC_VERIFICATION_ENABLED || v.aadhaarVerified ? goEdit() : router.push('/verify?intent=l1'))} />}
 
       {/* ③ Stats grid — tap to edit */}
-      <div>
+      <div data-tour="profile-stats">
         <div className="grid grid-cols-3 divide-x divide-ec-line overflow-hidden rounded-2xl border border-ec-line bg-white shadow-ec-card">
           <Stat icon={<Bolt size={16} />} label={t('stats.experience')} value={profile.experience != null ? `${profile.experience} ${t('stats.years')}` : '—'} onEdit={goEdit} />
           <Stat icon={<Pin size={15} />} label={t('stats.workingCity')} value={city(profile.workingCity || profile.baseCity) || '—'} onEdit={goEdit} />
@@ -142,7 +142,7 @@ export function ProfileScreen() {
       </div>
 
       {/* ④ About + languages */}
-      <section className="rounded-2xl border border-ec-line bg-white p-4 shadow-ec-card">
+      <section data-tour="profile-about" className="rounded-2xl border border-ec-line bg-white p-4 shadow-ec-card">
         <div className="flex items-center justify-between">
           <p className="text-[12.5px] font-extrabold uppercase tracking-wide text-ec-ink60">{t('about.title')}</p>
           <button type="button" onClick={goEdit} className="inline-flex items-center gap-1 text-[12.5px] font-bold text-ec-blue"><Pencil size={13} />{t('about.edit')}</button>
@@ -161,7 +161,7 @@ export function ProfileScreen() {
       </section>
 
       {/* ⑤ Settings group A */}
-      <nav className="overflow-hidden rounded-2xl border border-ec-line bg-white shadow-ec-card">
+      <nav data-tour="profile-menu" className="overflow-hidden rounded-2xl border border-ec-line bg-white shadow-ec-card">
         {/* Phase 19: verification rows only exist when KYC is switched back on. */}
         {env.NEXT_PUBLIC_VERIFICATION_ENABLED ? <NavRow icon={<Shield size={18} />} tone="success" label={t('nav.verification')}
           value={profile.profileComplete ? t('status.verified') : t('status.pending')}

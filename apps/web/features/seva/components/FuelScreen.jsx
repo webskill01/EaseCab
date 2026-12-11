@@ -111,7 +111,7 @@ function NearBody({ geo, query, rows, onAdd }) {
   return (
     <>
       {query.data?.length ? rows : <Note>{t('empty')}</Note>}
-      <button type="button" onClick={onAdd} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-ec-chip border-[1.5px] border-dashed border-ec-blue px-4 py-2 text-center text-[14px] font-bold leading-tight text-ec-blue active:bg-ec-sky">
+      <button type="button" data-tour="fuel-add" onClick={onAdd} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-ec-chip border-[1.5px] border-dashed border-ec-blue px-4 py-2 text-center text-[14px] font-bold leading-tight text-ec-blue active:bg-ec-sky">
         <Plus size={18} className="shrink-0" />{t('add.cta')}
       </button>
     </>

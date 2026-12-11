@@ -81,7 +81,7 @@ export function MyPostedCard({ post, onMarkDone, onDelete }) {
       </div>
 
       {active && (
-        <div className="mt-3 flex gap-2">
+        <div data-tour="mine-actions" className="mt-3 flex gap-2">
           <button type="button" onClick={() => onMarkDone(post)} className="flex h-[42px] flex-1 items-center justify-center gap-1.5 rounded-[11px] border-[1.5px] border-ec-success/40 bg-ec-successBg/60 text-[13.5px] font-bold text-ec-successTx">
             <Check size={16} />{t('posted.markDone')}
           </button>

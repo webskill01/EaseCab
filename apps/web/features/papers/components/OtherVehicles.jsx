@@ -12,7 +12,7 @@ export function OtherVehicles({ vehicles, tool }) {
   const off = vehicles.filter((v) => !v[tool === 'papers' ? 'papersOn' : 'challanOn'])
   if (!off.length) return null
   return (
-    <div className="mt-4">
+    <div data-tour={`${tool}-others`} className="mt-4">
       <p className="mb-2 text-[12.5px] font-bold text-ec-ink60">{t('otherTitle')}</p>
       <div className="flex flex-wrap gap-2">
         {off.map((v) => (

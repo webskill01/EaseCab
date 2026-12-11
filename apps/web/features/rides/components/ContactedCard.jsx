@@ -27,7 +27,7 @@ export function ContactedCard({ contact }) {
   const stamp = historyStamp(contact.contactedAt, locale)
 
   return (
-    <article className="rounded-ec-card border border-ec-line bg-white p-3.5 shadow-ec-card">
+    <article data-tour="mine-contacted" className="rounded-ec-card border border-ec-line bg-white p-3.5 shadow-ec-card">
       <div className="mb-2.5 flex items-center justify-between">
         <span className="text-[12px] font-semibold text-ec-ink60">
           {t('contacted.label')} · <b className="font-bold text-ec-ink">{stamp || '—'}</b>

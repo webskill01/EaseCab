@@ -13,7 +13,7 @@ function ModeSwitch({ mode, onPick }) {
   const t = useTranslations('seva.fuel.mode')
   const at = Object.values(MODES).indexOf(mode)
   return (
-    <div className="relative grid h-11 min-w-0 flex-1 grid-cols-3 rounded-ec-chip bg-white p-1 shadow-ec-float">
+    <div data-tour="fuel-mode" className="relative grid h-11 min-w-0 flex-1 grid-cols-3 rounded-ec-chip bg-white p-1 shadow-ec-float">
       <span aria-hidden="true" style={{ transform: `translateX(${at * 100}%)` }} className="absolute inset-y-1 left-1 w-[calc((100%-8px)/3)] rounded-ec-chip bg-ec-blueInk transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none" />
       {Object.values(MODES).map((m) => (
         <button key={m} type="button" aria-pressed={mode === m} onClick={() => onPick(m)}
@@ -29,7 +29,7 @@ function ModeSwitch({ mode, onPick }) {
 function FuelChips({ fuel, onPick }) {
   const t = useTranslations('seva.fuel')
   return (
-    <div className="flex gap-2" role="tablist">
+    <div data-tour="fuel-type" className="flex gap-2" role="tablist">
       {Object.values(FUEL_TYPES).map((f) => {
         const on = fuel === f
         return (

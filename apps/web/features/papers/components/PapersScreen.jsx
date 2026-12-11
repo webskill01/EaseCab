@@ -49,7 +49,7 @@ function NeedLine({ vehicle }) {
 
 function VehicleCard({ vehicle }) {
   return (
-    <Link href={`/seva/papers/${vehicle.id}`} className="block rounded-[18px] border border-ec-line bg-white p-3.5 shadow-ec-card transition-transform active:scale-[0.985]">
+    <Link href={`/seva/papers/${vehicle.id}`} data-tour="papers-card" className="block rounded-[18px] border border-ec-line bg-white p-3.5 shadow-ec-card transition-transform active:scale-[0.985]">
       <div className="flex items-center justify-between gap-2">
         <Plate regn={vehicle.regnNo} />
         <span className="text-ec-ink40"><ChevR size={20} /></span>
@@ -93,7 +93,8 @@ export function PapersScreen() {
         {vehicles.length > 0 && <SectionTitle title={t('vehicles')} count={vehicles.length} />}
         <div className="space-y-3">{vehicles.map((v) => <VehicleCard key={v.id} vehicle={v} />)}</div>
         <OtherVehicles vehicles={saved} tool="papers" />
-        <button type="button" onClick={onAdd} disabled={member && full} className="mt-3 flex h-[54px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ec-skyDeep bg-ec-sky text-[14.5px] font-extrabold text-ec-blueInk disabled:opacity-50">
+        {/* No vehicle yet: Disha points at this button with the "add a vehicle first" line. */}
+        <button type="button" data-tour={!q.data ? undefined : vehicles.length ? 'papers-add' : 'papers-empty'} onClick={onAdd} disabled={member && full} className="mt-3 flex h-[54px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ec-skyDeep bg-ec-sky text-[14.5px] font-extrabold text-ec-blueInk disabled:opacity-50">
           <Plus size={20} />
           {t('add')}
         </button>

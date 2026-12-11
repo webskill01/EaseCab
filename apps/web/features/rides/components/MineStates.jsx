@@ -27,7 +27,7 @@ export function MineEmpty({ tab, onCta }) {
       </div>
       <h2 className="text-[17px] font-extrabold text-ec-ink">{t(`empty.${tab}.title`)}</h2>
       <p className="text-[13.5px] font-medium text-ec-ink60">{t(`empty.${tab}.sub`)}</p>
-      <button type="button" onClick={onCta} className="mt-2 h-[46px] rounded-xl bg-ec-blue px-5 text-[14.5px] font-extrabold text-white shadow-ec-blue">
+      <button type="button" data-tour="mine-empty" onClick={onCta} className="mt-2 h-[46px] rounded-xl bg-ec-blue px-5 text-[14.5px] font-extrabold text-white shadow-ec-blue">
         {t(`empty.${tab}.cta`)}
       </button>
     </div>

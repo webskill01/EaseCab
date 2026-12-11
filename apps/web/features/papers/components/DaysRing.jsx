@@ -12,7 +12,7 @@ export function DaysRing({ daysLeft, tone, known }) {
   const s = TONE[tone] ?? TONE.unknown
   const { big, unit } = known ? ringLabel(daysLeft) : { big: NO_DATE, unit: null }
   return (
-    <span className={`relative grid h-[54px] w-[54px] shrink-0 place-items-center ${s.tx}`}>
+    <span data-tour="paper-card" className={`relative grid h-[54px] w-[54px] shrink-0 place-items-center rounded-full ${s.tx}`}>
       <svg viewBox="0 0 54 54" aria-hidden="true" className="absolute inset-0 -rotate-90">
         <circle cx="27" cy="27" r="23" strokeWidth="3.5" className={`${s.fill} ${s.stroke}`} />
       </svg>

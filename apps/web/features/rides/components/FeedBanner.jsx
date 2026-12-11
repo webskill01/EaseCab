@@ -17,16 +17,16 @@ function bannerFor(membership, t) {
   // Never-paid driver with a live pass: the top-bar chip already counts it down.
   if (passUntil && state === MEMBERSHIP_STATE.NONE) return null
   if (passUntil) {
-    return { tone: TONE.join, title: t('banner.passTitle', { time: passTimeLabel(passUntil) }), sub: t('banner.passSub'), cta: t('banner.join') }
+    return { kind: 'pass', tone: TONE.join, title: t('banner.passTitle', { time: passTimeLabel(passUntil) }), sub: t('banner.passSub'), cta: t('banner.join') }
   }
   if (state === MEMBERSHIP_STATE.NONE) {
-    return { tone: TONE.join, title: t('banner.joinTitle'), sub: t('banner.joinSub'), cta: t('banner.join') }
+    return { kind: 'join', tone: TONE.join, title: t('banner.joinTitle'), sub: t('banner.joinSub'), cta: t('banner.join') }
   }
   if (state === MEMBERSHIP_STATE.EXPIRED) {
-    return { tone: TONE.expired, title: t('banner.expiredTitle'), sub: t('banner.expiredSub'), cta: t('banner.renew') }
+    return { kind: 'expired', tone: TONE.expired, title: t('banner.expiredTitle'), sub: t('banner.expiredSub'), cta: t('banner.renew') }
   }
   if (state === MEMBERSHIP_STATE.ACTIVE && daysLeft && daysLeft <= RENEWAL_BANNER_DAYS) {
-    return { tone: TONE.ending, title: t('banner.endingTitle', { days: daysLeft }), sub: t('banner.endingSub'), cta: t('banner.renew') }
+    return { kind: 'ending', tone: TONE.ending, title: t('banner.endingTitle', { days: daysLeft }), sub: t('banner.endingSub'), cta: t('banner.renew') }
   }
   return null
 }
@@ -46,7 +46,7 @@ export function FeedBanner({ membership, onUpgrade }) {
 
   return (
     <div className="bg-ec-bg px-4 pb-1 pt-1">
-      <div className={`rounded-ec-card border px-3 py-2 ${b.tone.box}`}>
+      <div data-tour={`feed-banner-${b.kind}`} className={`rounded-ec-card border px-3 py-2 ${b.tone.box}`}>
         <div className="flex items-center gap-2.5">
           <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] text-white ${b.tone.icon}`}><Info size={16} /></div>
           <div className={`min-w-0 flex-1 text-[13.5px] font-extrabold leading-tight ${b.tone.title}`}>{b.title}</div>

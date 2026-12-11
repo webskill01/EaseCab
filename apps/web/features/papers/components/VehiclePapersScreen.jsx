@@ -52,7 +52,7 @@ function Papers({ vehicle, member, actions }) {
   )
   return (
     <>
-      {needs.length > 0 && <><SectionTitle title={t('needs')} count={needs.length} /><div className="space-y-2.5">{needs.map(card)}</div></>}
+      {needs.length > 0 && <div data-tour="paper-attention"><SectionTitle title={t('needs')} count={needs.length} /><div className="space-y-2.5">{needs.map(card)}</div></div>}
       {valid.length > 0 && <><SectionTitle title={t('valid')} count={valid.length} /><div className="space-y-2.5">{valid.map(card)}</div></>}
     </>
   )

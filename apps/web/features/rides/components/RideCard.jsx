@@ -64,10 +64,9 @@ function CardActions({ ride, disabled, onContact, onReport, onModDelete }) {
   const t = useTranslations('rides')
   const btn = 'flex h-[40px] items-center justify-center gap-1.5 rounded-[11px] text-[13.5px] font-bold text-white'
   return (
-    <div className="flex gap-1.5">
+    <div data-tour="ride-contact" className="flex gap-1.5">
       <button
         type="button"
-        data-tour="ride-contact"
         disabled={disabled}
         onClick={disabled ? undefined : () => onContact(ride, 'wa')}
         className={`${btn} flex-1 ${disabled ? 'cursor-default bg-ec-disabled' : 'bg-ec-wa'}`}
@@ -137,7 +136,7 @@ function PosterRow({ ride }) {
     ride.posterExperience != null ? t('card.yearsExp', { count: ride.posterExperience }) : null,
   ].filter(Boolean).join(' · ')
   return (
-    <div className="mt-2 flex items-center gap-2.5 border-t border-ec-line pt-2.5">
+    <div data-tour="ride-poster" className="mt-2 flex items-center gap-2.5 border-t border-ec-line pt-2.5">
       {ride.posterPhotoUrl ? (
         // Public-tier R2 DP URL; raw <img> like the other avatar surfaces (no next/image remote config).
         // eslint-disable-next-line @next/next/no-img-element
@@ -153,6 +152,7 @@ function PosterRow({ ride }) {
       </div>
       <button
         type="button"
+        data-tour="ride-poster-profile"
         onClick={() => router.push(`/u/${ride.posterId}`)}
         className="h-8 shrink-0 rounded-[9px] bg-ec-blueInk px-3 text-[12px] font-bold text-white"
       >

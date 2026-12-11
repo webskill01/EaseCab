@@ -16,6 +16,139 @@
     "forwarded": "Ye us WhatsApp group ka naam hai jahan ye duty post hui thi. Call karte waqt bata dijiye ki duty isi group mein dekhi, isse saamne wale ko turant samajh aa jaata hai.",
     "contact": "Ride pasand aaye to yahan dabao. Seedha WhatsApp ya call karke baat karo.",
     "post": "Apni duty post karni hai? Ye plus button dabao. Post karna bilkul free hai.",
-    "disha": "Kabhi bhi madad chahiye ya kuch samajhna ho to yahan dabayein, main phir se samjha doongi."
+    "disha": "Kabhi bhi madad chahiye ya kuch samajhna ho to yahan dabayein, main phir se samjha doongi.",
+    "pass": "Aapka 24 ghante ka pass chalu hai. Yahan dikhta hai kitna time baaki hai.",
+    "bannerJoin": "Rides dekhna aur post karna free hai. Call aur WhatsApp karne ke liye membership lo, ya sirf aaj ke liye 24 ghante ka pass.",
+    "bannerExpired": "Aapki membership khatam ho gayi hai. Yahan dabake renew karo, ya 24 ghante ka pass lo.",
+    "bannerEnding": "Aapki membership jaldi khatam hone wali hai. Abhi renew karo, bache hue din jud jaayenge.",
+    "bannerPass": "Pass chalu hai. Poore mahine ki membership lo, zyada sasti padegi."
+  },
+  "duties": {
+    "poster": "Ye duty ek driver ne khud post ki hai. Photo, naam, shehar aur kitne saal ka experience yahin dikhta hai.",
+    "profile": "Driver ke baare mein aur jaanna ho to Profile dekho dabao.",
+    "contact": "Pasand aaye to seedha call ya WhatsApp karo."
+  },
+  "contact": {
+    "warning": "Ek zaroori baat. Kisi ko bhi advance payment mat dena, chahe koi kuch bhi bole. EaseCab sirf duty ki jaankari deta hai, paise ke len-den mein shaamil nahi hota.",
+    "buttons": "Ab yahan se seedha call ya WhatsApp karke baat karo."
+  },
+  "paygate": {
+    "join": "Number dekhne ke liye membership chahiye. Mahine ki membership lo, ya sirf aaj ke liye 24 ghante ka pass.",
+    "renew": "Aapki membership khatam ho gayi hai. Renew karo, ya 24 ghante ka pass lo."
+  },
+  "poster": {
+    "top": "Ye us driver ki profile hai. Naam, shehar, gaadi aur experience yahan dikhta hai.",
+    "about": "Driver ne apne baare mein jo likha hai, woh yahan hai.",
+    "report": "Kuch galat lage, jaise fake profile ya spam, to ye button dabake report karo. Hamari team check karegi."
+  },
+  "groups": {
+    "intro": "Yahan har shehar ka apna group hai, bilkul WhatsApp jaisa. Group kholo aur uski live rides dekho.",
+    "all": "All Mix Duty mein saare shehron ki rides ek saath aati hain.",
+    "duties": "Driver Duties mein drivers ki khud post ki hui duties hain.",
+    "chips": "Sab, Unread aur Driver Duty se rides chhaanto.",
+    "add": "Apne kaam ka group chahiye? Group jodo dabao, apne matlab ka shehar chuno aur group banao.",
+    "edit": "Edit dabake group pin karo, uske alerts on ya off karo, ya group hatao."
+  },
+  "thread": {
+    "message": "Ride pe dabake rakho. Call, text copy, WhatsApp pe bhejna aur report, sab yahin.",
+    "older": "Pichle 24 ghante ki purani rides dekhni hain to yahan dabao."
+  },
+  "seva": {
+    "intro": "Seva mein gaadi aur kaam ke saare zaroori kaam ek jagah hain.",
+    "bordertax": "Doosre state ka tax apne aap aasaani se bharo. Sabhi members ke liye khula hai, sirf paid members ke liye koi commission nahi, bilkul free.",
+    "wa": "Hamare WhatsApp group se judo aur wahan bhi rides pao.",
+    "refer": "Dost ko refer karo aur free mahina kamao.",
+    "fuel": "Paas ke CNG aur petrol pump dhoondo, aur dekho kahan gas mil rahi hai.",
+    "papers": "Gaadi ke saare papers ki expiry date ek jagah dekho.",
+    "challan": "Gaadi ke pending challan check karo."
+  },
+  "bordertax": {
+    "intro": "Yahan border tax khud online bharo aur raseed pao. Sarkari site ke muqable bohot aasaan.",
+    "vehicle": "Gaadi number aur seats daalo.",
+    "state": "Kis state mein ja rahe ho aur kaunse border se, wo chuno.",
+    "history": "Purani bhari gayi saari filings aur raseed History mein milengi."
+  },
+  "fuel": {
+    "mode": "Paas ke pump, kisi shehar ke pump, ya raaste ke pump, yahan se chuno.",
+    "type": "Kaunsa fuel chahiye, wo chuno.",
+    "list": "Pump pe dabao. Raasta dekho, aur batao CNG mili ya nahi, taaki baaki drivers ki madad ho.",
+    "add": "Koi pump list mein nahi hai? Yahan dabake map pe jodo."
+  },
+  "papers": {
+    "card": "Har gaadi pe dikhta hai kaunsa paper khatam hai aur kitne din baaki hain.",
+    "others": "Challan mein daali gaadiyan yahan dikhti hain. Tap karke jodo.",
+    "add": "Nayi gaadi jodni hai? Yahan dabao.",
+    "empty": "Abhi koi gaadi nahi judi. Gaadi add karo dabao, number aur chassis ke aakhri 5 ank daalo, phir saare papers ki dates yahin dikhengi."
+  },
+  "paper": {
+    "refresh": "Dates galat ya purani lagein to Refresh dabao aur nayi dates dekho.",
+    "card": "Gol ghere mein dikhta hai paper khatam hone mein kitne din baaki hain.",
+    "attention": "Jo papers khatam ho gaye ya hone wale hain, wo sabse upar Dhyan do mein hain.",
+    "bell": "Ghanti dabao aur chuno kitne din pehle yaad dilaya jaaye."
+  },
+  "challans": {
+    "total": "Saari gaadiyon ke pending challan ka total yahan dikhta hai.",
+    "card": "Gaadi pe dabao aur uske saare challan dekho.",
+    "add": "Nayi gaadi ka challan check karna hai? Yahan jodo.",
+    "empty": "Abhi koi gaadi nahi judi. Gaadi add karo dabao aur number daalo, pending challan yahin dikh jaayenge."
+  },
+  "challan": {
+    "recheck": "Naye challan dekhne ke liye Dobara check karo dabao.",
+    "item": "Har challan pe raqam, galti aur date likhi hoti hai. Photo ho to woh bhi dikhayi jaati hai.",
+    "paid": "Bhare hue ya band challan neeche alag dikhte hain.",
+    "none": "Is gaadi pe koi pending challan nahi hai. Badhiya!"
+  },
+  "post": {
+    "tabs": "Form bharo, ya WhatsApp ka message seedha paste karo.",
+    "gate": "Post karne se pehle profile poori karo, Steps dekho dabao.",
+    "route": "Pickup aur drop shehar chuno. Ulta karna ho to beech wala button dabao.",
+    "details": "Gaadi, date aur time, kiraya daalo, aur note mein ride ki koi aur extra zaroori details daalo.",
+    "contact": "Aapka number apne aap bhar jaata hai.",
+    "submit": "Post dabao. Ride turant sabko dikhegi, bilkul free."
+  },
+  "mine": {
+    "tabs": "Posted mein aapki daali rides, Contacted mein jin rides pe aapne baat ki.",
+    "actions": "Duty lag gayi to Mark done dabao. Dobara daalni hai to Repost, aur galat ho to Delete.",
+    "contacted": "Jin rides pe baat ki, unhe yahan se dobara call ya WhatsApp karo.",
+    "empty": "Abhi yahan kuch nahi. Ride post karo ya kisi ride pe contact karo, wo yahan dikhegi."
+  },
+  "alerts": {
+    "master": "Ride alerts on karo. Kis shehar ke alerts aayenge, ye feed ke city filter se tay hota hai.",
+    "geo": "Ye on karo to jis shehar mein ho, wahan ki rides ke alert apne aap aayenge.",
+    "bubble": "Ye on karo to doosre apps ke upar gol EaseCab button dikhega. Ek tap mein app khul jaayegi.",
+    "sound": "Alert ki awaaz band hai. Yahan dabake chalu karo, warna ride miss ho sakti hai.",
+    "battery": "Battery Unrestricted karo, taaki phone alerts band na kare."
+  },
+  "membership": {
+    "status": "Aapki membership kab tak chalegi, wo yahan dikhta hai.",
+    "plans": "Apna plan chuno. Lamba plan lo to zyada bachat. Koi auto-renew nahi, din upar judte hain.",
+    "pass": "Sirf aaj ke liye chahiye? 24 ghante ka pass lo.",
+    "pay": "Yahan dabake pay karo. Membership turant chalu ho jaati hai.",
+    "history": "Saari ki gayi payments ki details Payment history mein milengi."
+  },
+  "refer": {
+    "ring": "Dost refer karo. 2 dost membership lein, aapko ek mahina free milega.",
+    "link": "Pehle apna link WhatsApp pe bhejo. Dost usi link se app install kare, tabhi woh aapse judega.",
+    "paid": "Dost jab koi bhi membership plan lega, tabhi woh count hoga. Sirf app install karne se count nahi hota.",
+    "share": "WhatsApp pe invite link bhejo, ya link copy karke kahin bhi bhejo.",
+    "list": "Har dost ki line dikhati hai: abhi jude hain, pay kiya hai, free mahine mein count hue.",
+    "history": "Free mahina apne aap aapki membership mein jud jaata hai. Kab mila, woh yahan dikhega."
+  },
+  "profile": {
+    "banner": "Profile poori karo, taaki drivers aapki posts pe bharosa karein.",
+    "stats": "Experience, city ya gaadi badalni ho to us pe tap karo.",
+    "about": "Apne baare mein chhota sa bio likho.",
+    "menu": "Membership, alerts, bhasha, refer aur baaki settings sab yahan hain."
+  },
+  "bordertaxform": {
+    "last": "Is gaadi ka pichla tax is state mein kab tak tha, wo yahan dikhta hai.",
+    "period": "Din ka tax chahiye ya mahine ka, yahan chuno.",
+    "dates": "Kis din se aur kitne din ka tax chahiye, wo daalo.",
+    "declare": "Details sahi hain, ye tick karke pakka karo.",
+    "fee": "Lagbhag kitna tax banega, wo yahan pehle hi dikh jaata hai.",
+    "pay": "Sarkari portal pe request jaane ke baad ek QR dikhaya jaayega. Kisi bhi UPI app se scan karke pay karo, raseed yahin mil jaayegi."
+  },
+  "btdistance": {
+    "distance": "Haryana mein kitne kilometre chaloge, wo yahan daalo. Tax isi doori se banta hai."
   }
 }

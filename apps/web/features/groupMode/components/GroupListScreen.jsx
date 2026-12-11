@@ -44,12 +44,15 @@ export function GroupAvatar({ groupKey, num, size = 48 }) {
   return <span style={{ ...box, fontSize: size * 0.4 }} className={`flex shrink-0 items-center justify-center rounded-full font-extrabold tabular-nums ${tone}`}>{num}</span>
 }
 
+/** Disha's tour rings these two rows. */
+const TOUR_ROW = Object.freeze({ [GROUP_KEY.ALL]: 'group-all', [GROUP_KEY.DUTIES]: 'group-duties' })
+
 function GroupRow({ row, editing, onRemove, onPin, alerts }) {
   const t = useTranslations('rides.group')
   const locale = useLocale()
   const s = row.summary
   return (
-    <li className="flex items-center border-b border-ec-line last:border-0">
+    <li data-tour={TOUR_ROW[row.key]} className="flex items-center border-b border-ec-line last:border-0">
       <Link href={`/feed/g/${row.key}`} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 active:bg-ec-bg">
         <GroupAvatar groupKey={row.key} num={row.num} />
         <div className="min-w-0 flex-1">
@@ -197,7 +200,7 @@ export function GroupListScreen() {
     <div ref={scrollRef} onScroll={(e) => { savedScroll = e.currentTarget.scrollTop }} className={`min-h-0 flex-1 overflow-y-auto bg-white ${fadeIn ? 'animate-ec-fade' : ''}`}>
       <div className="flex gap-2 px-4 pt-2">
         <NotificationsButton onClick={() => router.push('/notifications')} />
-        <button type="button" onClick={() => setAdding(true)}
+        <button type="button" data-tour="group-add" onClick={() => setAdding(true)}
           className="flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border-[1.5px] border-ec-line bg-white text-[14px] font-bold text-ec-blueInk shadow-ec-card">
           <span className="inline-flex text-ec-blue"><Plus size={18} /></span><span className="whitespace-nowrap">{t('addShort')}</span>
         </button>
@@ -205,7 +208,7 @@ export function GroupListScreen() {
       </div>
       <SevaStrip />
       <div className="flex items-center gap-2 px-4 pb-2 pt-2">
-        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto" role="tablist">
+        <div data-tour="group-chips" className="flex min-w-0 flex-1 gap-2 overflow-x-auto" role="tablist">
           {CHIPS.map((c) => (
             <button key={c} type="button" role="tab" aria-selected={chip === c} onClick={() => setChip(c)}
               className={`h-8 shrink-0 rounded-ec-chip px-3.5 text-[13px] font-bold ${chip === c ? 'bg-ec-successBg text-ec-successTx' : 'bg-ec-bg text-ec-ink60'}`}>
@@ -213,7 +216,7 @@ export function GroupListScreen() {
             </button>
           ))}
         </div>
-        <button type="button" onClick={() => setEditing((e) => !e)} className="h-8 shrink-0 px-2 text-[13px] font-bold text-ec-blueInk">{editing ? t('done') : t('edit')}</button>
+        <button type="button" data-tour="group-edit" onClick={() => setEditing((e) => !e)} className="h-8 shrink-0 px-2 text-[13px] font-bold text-ec-blueInk">{editing ? t('done') : t('edit')}</button>
       </div>
       <ul className="pb-4">
         {rows.map((row) => <GroupRow key={row.key} row={row} editing={editing} onRemove={setRemoving} onPin={pin} alerts={alerts} />)}

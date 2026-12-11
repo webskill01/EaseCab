@@ -17,7 +17,7 @@ export function StepCards({ perReward, t }) {
     { k: 'step3', Icon: Gift, tint: 'bg-ec-warnBg text-ec-amberTx' },
   ]
   return (
-    <section>
+    <section data-tour="refer-how">
       <h2 className="mb-2 px-1 text-[14px] font-extrabold text-ec-ink">{t('how.title')}</h2>
       <div className="grid grid-cols-3 gap-2">
         {steps.map(({ k, Icon, tint }, i) => (
@@ -105,7 +105,7 @@ export function FriendList({ data, t }) {
     return t('list.joined', { date: formatPaymentDate(r.joinedAt) })
   }
   return (
-    <section className="overflow-hidden rounded-ec-card border border-ec-line bg-white">
+    <section data-tour="refer-list" className="overflow-hidden rounded-ec-card border border-ec-line bg-white">
       <h2 className="border-b border-ec-line px-4 py-3 text-[14px] font-extrabold text-ec-ink">{t('list.title', { count: data.referrals.length })}</h2>
       {data.referrals.length === 0 ? (
         <p className="px-4 py-5 text-center text-[13px] font-semibold text-ec-ink60">{t('list.empty')}</p>
@@ -123,7 +123,7 @@ export function FriendList({ data, t }) {
 export function RewardHistory({ history, t }) {
   if (!history?.length) return null
   return (
-    <section className="rounded-ec-card border border-ec-line bg-white">
+    <section data-tour="refer-history" className="rounded-ec-card border border-ec-line bg-white">
       <h2 className="border-b border-ec-line px-4 py-3 text-[14px] font-extrabold text-ec-ink">{t('history.title')}</h2>
       <ul>
         {history.map((h) => (

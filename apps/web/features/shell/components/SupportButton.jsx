@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { usePathname } from 'next/navigation'
 import { SUPPORT_HOURS } from '@easecab/shared'
 import { StatusSheet } from '@/components/ui/StatusSheet'
 import { Button } from '@/components/ui/button'
@@ -61,6 +62,8 @@ export function SupportHoursSheet() {
  */
 export function SupportButton() {
   const t = useTranslations('common')
+  // Feed: Disha (HelperButton) takes this slot; support stays on every other screen.
+  if (usePathname() === '/feed') return null
   return (
     <a
       href={supportHref()}

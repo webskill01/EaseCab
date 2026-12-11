@@ -50,7 +50,7 @@ const distance = (t, s, route, fromCentre) => (route ? t('along', { km: Math.rou
 export function FuelStationRow({ station, fuel, route, fromCentre, index, onOpen }) {
   const t = useTranslations('seva.fuel')
   return (
-    <li className="flex animate-ec-rise items-center gap-3 border-b border-ec-line/70 py-3 last:border-b-0 motion-reduce:animate-none"
+    <li data-tour={index === 0 ? 'fuel-list' : undefined} className="flex animate-ec-rise items-center gap-3 border-b border-ec-line/70 py-3 last:border-b-0 motion-reduce:animate-none"
       style={{ animationDelay: `${Math.min(index, MAX_STAGGER) * STAGGER_MS}ms` }}>
       <button type="button" onClick={() => onOpen(station.id)} className="flex min-w-0 flex-1 items-start gap-3 rounded-xl text-left active:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ec-blue">
         <Disc fuel={fuel} />

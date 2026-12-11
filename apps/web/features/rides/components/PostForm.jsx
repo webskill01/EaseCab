@@ -38,7 +38,7 @@ export function PostForm({ form, onChange, onSubmit, submitting, gated = false }
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-4 pb-2.5 pt-2.5">
       {/* Route */}
-      <section className={SECTION}>
+      <section className={SECTION} data-tour="post-route">
         <div className="flex flex-col gap-2">
           <CityPicker label={t('post.from')} value={form.from} onPick={(c) => onChange({ from: c })} />
           <div className="flex justify-center">
@@ -55,6 +55,7 @@ export function PostForm({ form, onChange, onSubmit, submitting, gated = false }
         </div>
       </section>
 
+      <div data-tour="post-details" className="flex flex-col gap-2.5">
       {/* Vehicle */}
       <section className={SECTION}>
         <span className={LABEL}>{t('post.vehicle')}</span>
@@ -84,9 +85,10 @@ export function PostForm({ form, onChange, onSubmit, submitting, gated = false }
           </div>
         </label>
       </section>
+      </div>
 
       {/* Contact */}
-      <section className={SECTION}>
+      <section className={SECTION} data-tour="post-contact">
         <span className={LABEL}>{t('post.contact')}</span>
         <div className="flex items-center gap-2">
           <span className="flex h-12 items-center rounded-xl border border-ec-line bg-ec-bg px-3 text-[14px] font-bold text-ec-ink">+91</span>
@@ -112,7 +114,7 @@ export function PostForm({ form, onChange, onSubmit, submitting, gated = false }
       {/* Pinned action bar — a shrink-0 flex-child footer OUTSIDE the scroll body
           (P13-1 root-cause fix). A sticky last-child had no room to pin against and
           rode along with the content; a real flex footer always stays at the bottom. */}
-      <div className="shrink-0 border-t border-ec-line bg-white px-4 py-3">
+      <div data-tour="post-submit" className="shrink-0 border-t border-ec-line bg-white px-4 py-3">
         {issues.length > 0 && <div className="mb-3"><FormIssues items={issues.map((k) => t(`post.issues.${k}`))} /></div>}
         <button
           type="button"

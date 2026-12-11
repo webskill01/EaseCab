@@ -54,7 +54,7 @@ function PlanOption({ plan, selected, onSelect, t }) {
 /** ₹49 / 24 hours pass row — same radio look, no savings line. */
 function PassOption({ selected, onSelect, t }) {
   return (
-    <button type="button" role="radio" aria-checked={selected} onClick={() => onSelect(DAY_PASS_ID)}
+    <button type="button" role="radio" data-tour="mem-pass" aria-checked={selected} onClick={() => onSelect(DAY_PASS_ID)}
       className={`w-full rounded-2xl border-[1.5px] bg-white px-4 py-3.5 text-left transition-colors ${selected ? 'border-ec-blue bg-ec-sky shadow-[0_6px_18px_rgba(37,99,235,0.15)]' : 'border-ec-line'}`}>
       <div className="flex items-center gap-3">
         <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${selected ? 'border-ec-blue bg-ec-blue text-white' : 'border-ec-ink40'}`}>
@@ -75,7 +75,7 @@ export function PlanPicker({ value, onChange, t, withPass = false }) {
   return (
     <section className="space-y-3">
       <h2 className="text-[15px] font-extrabold text-ec-ink">{t('plan.choose')}</h2>
-      <div role="radiogroup" aria-label={t('plan.choose')} className="space-y-3.5 pt-1">
+      <div role="radiogroup" data-tour="mem-plans" aria-label={t('plan.choose')} className="space-y-3.5 pt-1">
         {withPass && <PassOption selected={value === DAY_PASS_ID} onSelect={onChange} t={t} />}
         {PLANS.map((p) => (
           <PlanOption key={p.id} plan={p} selected={p.id === value} onSelect={onChange} t={t} />

@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import { renderWithIntl } from '@/test/intl'
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn(), replace: vi.fn(), push: vi.fn() }) }))
+vi.mock('next/navigation', () => ({ usePathname: () => '/seva', useRouter: () => ({ refresh: vi.fn(), replace: vi.fn(), push: vi.fn() }) }))
 vi.mock('@/i18n/actions', () => ({ setLocale: vi.fn() }))
 import { TopBar } from '../TopBar'
 

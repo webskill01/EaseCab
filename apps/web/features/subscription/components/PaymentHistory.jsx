@@ -10,7 +10,7 @@ export function PaymentHistory() {
   const { data } = usePayments()
   const payments = data?.payments ?? []
   return (
-    <section>
+    <section data-tour="mem-history">
       <h2 className="mb-2.5 text-[12.5px] font-extrabold uppercase tracking-wide text-ec-ink60">{t('history.title')}</h2>
       {payments.length === 0 ? (
         <p className="text-[13px] font-medium text-ec-ink40">{t('history.empty')}</p>

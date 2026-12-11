@@ -87,7 +87,7 @@ export function DayPassChip() {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label={aria} className={`ec-pass-chip ${BASE} ${look}`}>
+      <button type="button" data-tour="pass-chip" onClick={() => setOpen(true)} aria-label={aria} className={`ec-pass-chip ${BASE} ${look}`}>
         <ChipFace chip={chip} t={t} />
         {chip.kind === PASS_CHIP.OFFER && (
           <span aria-hidden="true" className="pointer-events-none absolute inset-0 animate-ec-shine bg-[linear-gradient(105deg,transparent_35%,rgba(255,255,255,0.45)_50%,transparent_65%)] bg-[length:250%_100%] motion-reduce:hidden" />

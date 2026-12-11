@@ -37,7 +37,7 @@ function Total({ vehicles }) {
   const t = useTranslations('seva.challan')
   const { count, amount } = challanTotals(vehicles)
   return (
-    <div className="rounded-[18px] border border-ec-line bg-white p-3.5 shadow-ec-card">
+    <div data-tour="challans-total" className="rounded-[18px] border border-ec-line bg-white p-3.5 shadow-ec-card">
       <span className="block text-[11px] font-extrabold uppercase tracking-[0.07em] text-ec-ink60">{t('totalAll')}</span>
       <span className={`mt-1 block text-[26px] font-extrabold leading-none tracking-tight tabular-nums ${amount ? 'text-ec-dangerTx' : 'text-ec-successTx'}`}>{rupees(amount)}</span>
       <span className="mt-1.5 block text-[12px] font-semibold text-ec-ink60">{t('count', { count })}</span>
@@ -78,14 +78,15 @@ export function ChallanScreen() {
         {vehicles.length > 0 && <><Total vehicles={vehicles} /><SectionTitle title={tp('vehicles')} count={vehicles.length} /></>}
         <div className="space-y-3">
           {vehicles.map((v) => (
-            <Link key={v.id} href={`/seva/challan/${v.id}`} className="block rounded-[18px] border border-ec-line bg-white p-3.5 shadow-ec-card transition-transform active:scale-[0.985]">
+            <Link key={v.id} href={`/seva/challan/${v.id}`} data-tour="challans-card" className="block rounded-[18px] border border-ec-line bg-white p-3.5 shadow-ec-card transition-transform active:scale-[0.985]">
               <div className="flex items-center justify-between gap-2"><Plate regn={v.regnNo} /><span className="text-ec-ink40"><ChevR size={20} /></span></div>
               <FineBox v={v} />
             </Link>
           ))}
         </div>
         <OtherVehicles vehicles={saved} tool="challan" />
-        <button type="button" onClick={() => (full ? setGate(true) : setAdding(true))} disabled={member && full} className="mt-3 flex h-[54px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ec-skyDeep bg-ec-sky text-[14.5px] font-extrabold text-ec-blueInk disabled:opacity-50">
+        {/* No vehicle yet: Disha points at this button with the "add a vehicle first" line. */}
+        <button type="button" data-tour={!q.data ? undefined : vehicles.length ? 'challans-add' : 'challans-empty'} onClick={() => (full ? setGate(true) : setAdding(true))} disabled={member && full} className="mt-3 flex h-[54px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-ec-skyDeep bg-ec-sky text-[14.5px] font-extrabold text-ec-blueInk disabled:opacity-50">
           <Plus size={20} />{tp('add')}
         </button>
         <p className="mt-2 text-center text-[11.5px] font-medium text-ec-ink60">{t('sub')}</p>

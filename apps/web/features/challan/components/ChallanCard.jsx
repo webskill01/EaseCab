@@ -32,7 +32,7 @@ export function ChallanCard({ c, onPhoto }) {
   const t = useTranslations('seva.challan')
   const locale = useLocale()
   return (
-    <article className="overflow-hidden rounded-[18px] border border-ec-line bg-white shadow-ec-card">
+    <article data-tour="challan-item" className="overflow-hidden rounded-[18px] border border-ec-line bg-white shadow-ec-card">
       <div className="flex items-center justify-between gap-2 px-3.5 pt-3">
         <span className="flex min-w-0 items-center gap-2">
           <StateChip state={c.state} />
