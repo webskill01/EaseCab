@@ -214,6 +214,10 @@ const adminComplimentaryCreateSchema = z.object({
   months: z.number().int().min(0).max(ADMIN_COMPLIMENTARY.MAX_MONTHS),
   label: z.string().trim().max(ADMIN_COMPLIMENTARY.LABEL_MAX).optional(),
   note: z.string().trim().max(ADMIN_COMPLIMENTARY.NOTE_MAX).optional(),
+  // IST day the free plan started (a direct payer added late). Not in the future.
+  startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+    .refine((d) => !Number.isNaN(Date.parse(d)) && Date.parse(`${d}T00:00:00+05:30`) <= Date.now(), 'Start date cannot be in the future')
+    .optional(),
 });
 
 const adminComplimentaryUserParamSchema = z.object({ userId: z.string().uuid() });

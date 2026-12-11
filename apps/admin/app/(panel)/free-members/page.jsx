@@ -26,6 +26,7 @@ const SORTS = [
 ]
 
 const MONTHS = [0, 1, 2, 3, 6, 12]
+const todayIST = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) // YYYY-MM-DD
 const date = (iso) => new Date(iso).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium' })
 
 function AddForm({ add }) {
@@ -33,13 +34,14 @@ function AddForm({ add }) {
   const [phone, setPhone] = useState('')
   const [months, setMonths] = useState(1)
   const [note, setNote] = useState('')
+  const [startDate, setStartDate] = useState('')
   const submit = (e) => {
     e.preventDefault()
-    add.mutate({ phone, months, label: label.trim(), note: note.trim() }, { onSuccess: () => { setLabel(''); setPhone(''); setNote('') } })
+    add.mutate({ phone, months, label: label.trim(), note: note.trim(), startDate }, { onSuccess: () => { setLabel(''); setPhone(''); setNote(''); setStartDate('') } })
   }
 
   return (
-    <form onSubmit={submit} className={`${card} mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto_1.5fr_auto] lg:items-end`}>
+    <form onSubmit={submit} className={`${card} mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto_auto_1.5fr_auto] lg:items-end`}>
       <label className="text-xs font-medium text-ec-ink60">
         Name
         <input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={60} placeholder="Who is this?" className={`${input} mt-1`} />
@@ -53,6 +55,10 @@ function AddForm({ add }) {
         <select value={months} onChange={(e) => setMonths(Number(e.target.value))} className={`${input} mt-1 pr-8`}>
           {MONTHS.map((m) => <option key={m} value={m}>{m === 0 ? 'None (already given)' : `${m} month${m > 1 ? 's' : ''}`}</option>)}
         </select>
+      </label>
+      <label className="text-xs font-medium text-ec-ink60">
+        Started on (optional)
+        <input type="date" value={startDate} max={todayIST()} disabled={months === 0} onChange={(e) => setStartDate(e.target.value)} title="Leave empty to start today (or add to time left)" className={`${input} mt-1`} />
       </label>
       <label className="text-xs font-medium text-ec-ink60">
         Why (optional)
@@ -77,7 +83,7 @@ function Row({ m, remove }) {
             {m.label && m.name && m.label !== m.name && <span className="ml-1 text-xs font-normal text-ec-ink40">· app name {m.name}</span>}
           </p>
           <p className="mt-0.5 text-xs text-ec-ink60">
-            {m.monthsGranted} month{m.monthsGranted === 1 ? '' : 's'} given · added {date(m.addedAt)}{m.note ? ` · ${m.note}` : ''}
+            {m.monthsGranted} month{m.monthsGranted === 1 ? '' : 's'} given{m.startsOn ? ` from ${date(m.startsOn)}` : ''} · added {date(m.addedAt)}{m.note ? ` · ${m.note}` : ''}
           </p>
         </div>
       </div>

@@ -7,10 +7,10 @@ export async function fetchFreeMembers() {
 }
 
 /** POST /admin/complimentary → { userId, name, phone, validUntil }. */
-export async function addFreeMember({ phone, months, label, note }) {
+export async function addFreeMember({ phone, months, label, note, startDate }) {
   const { data } = await apiFetch('/admin/complimentary', {
     method: 'POST',
-    body: JSON.stringify({ phone, months, ...(label ? { label } : {}), ...(note ? { note } : {}) }),
+    body: JSON.stringify({ phone, months, ...(label ? { label } : {}), ...(note ? { note } : {}), ...(startDate ? { startDate } : {}) }),
   })
   return data
 }

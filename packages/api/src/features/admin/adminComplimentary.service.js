@@ -13,6 +13,11 @@ function extendBy(sub, months, now = new Date()) {
   return new Date(base + months * SUBSCRIPTION_PLAN.PERIOD_DAYS * DAY_MS);
 }
 
+/** Expiry for a backdated plan: `months` periods from 00:00 IST on `startDate` (YYYY-MM-DD). */
+function fromStart(startDate, months) {
+  return new Date(Date.parse(`${startDate}T00:00:00+05:30`) + months * SUBSCRIPTION_PLAN.PERIOD_DAYS * DAY_MS);
+}
+
 /**
  * Free members (barter/help): give plan time without a payment and keep these users out
  * of every analytics number.
@@ -35,6 +40,7 @@ function createAdminComplimentaryService({ repo, r2 }) {
         avatarUrl: await presign(r.user.profilePicUrl),
         note: r.note,
         monthsGranted: r.monthsGranted,
+        startsOn: r.startsOn,
         addedAt: r.createdAt,
         validUntil: isSubscriptionActive(r.user.subscription) ? r.user.subscription.expiresAt : null,
       })));
@@ -42,9 +48,10 @@ function createAdminComplimentaryService({ repo, r2 }) {
 
     /**
      * Mark the user with `phone` as free and add `months` of plan time (0 = only mark).
-     * 404 unknown user, 422 founder or reviewer account.
+     * With `startDate` the plan is SET to run `months` from that day (replaces, not stacks),
+     * e.g. a direct payer added days late. 404 unknown user, 422 founder or reviewer account.
      */
-    async add({ phone, months, label, note }, adminId) {
+    async add({ phone, months, label, note, startDate }, adminId) {
       const internal = [...ADMIN_FOUNDER_PAYMENTS.COLLECTION_PHONES, ...ADMIN_STATISTICS.EXCLUDED_PHONES];
       if (internal.includes(phone)) {
         throw new AppError(ERROR_CODES.VALIDATION_ERROR, 'This is an internal account, it is already left out of stats', 422);
@@ -52,8 +59,12 @@ function createAdminComplimentaryService({ repo, r2 }) {
       const user = await repo.findUserByPhone(phone);
       if (!user) throw AppError.fromCode(ERROR_CODES.NOT_FOUND, 'No user with this number — they must sign in to the app once');
 
-      const expiresAt = months > 0 ? extendBy(user.subscription, months) : null;
-      await repo.grant({ userId: user.id, months, label: label || undefined, note: note || undefined, adminId, expiresAt });
+      let expiresAt = null;
+      if (months > 0) expiresAt = startDate ? fromStart(startDate, months) : extendBy(user.subscription, months);
+      await repo.grant({
+        userId: user.id, months, label: label || undefined, note: note || undefined, adminId, expiresAt,
+        startsOn: startDate && months > 0 ? new Date(`${startDate}T00:00:00Z`) : undefined,
+      });
       if (expiresAt) await repo.invalidateSubCache(user.id);
       return {
         userId: user.id, name: user.name, phone,
@@ -68,4 +79,4 @@ function createAdminComplimentaryService({ repo, r2 }) {
   };
 }
 
-module.exports = { createAdminComplimentaryService, extendBy };
+module.exports = { createAdminComplimentaryService, extendBy, fromStart };

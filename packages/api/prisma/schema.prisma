@@ -764,6 +764,7 @@ model ComplimentaryMember {
   label         String? // admin's own name for them, to spot them in the list
   note          String?
   monthsGranted Int      @default(0) @map("months_granted")
+  startsOn      DateTime? @map("starts_on") @db.Date // set = plan runs from this IST day, not stacked
   grantedById   String?  @map("granted_by_id") @db.Uuid
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)

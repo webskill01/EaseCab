@@ -49,3 +49,12 @@ test('add rejects internal accounts and unknown numbers; remove 404s when not li
   await assert.rejects(svc.remove('nope'), { statusCode: 404 });
   await svc.remove('u1');
 });
+
+test('add with startDate sets the plan from that IST day (replaces, does not stack)', async () => {
+  const repo = fakeRepo({ id: 'u1', name: 'Ashu', subscription: { status: 'active', expiresAt: new Date('2027-01-10T12:18:00Z') } });
+  await createAdminComplimentaryService({ repo }).add({ phone: '+919999955552', months: 1, startDate: '2026-12-05' }, 'a1');
+  const g = repo.calls.grant[0];
+  assert.strictEqual(g.expiresAt.toISOString(), '2027-01-03T18:30:00.000Z'); // 4 Jan 00:00 IST
+  assert.strictEqual(g.startsOn.toISOString(), '2026-12-05T00:00:00.000Z');
+  assert.deepStrictEqual(repo.calls.cache, ['u1']);
+});
