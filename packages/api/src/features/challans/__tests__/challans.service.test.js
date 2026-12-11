@@ -57,10 +57,17 @@ test('apply failure keeps old rows, marks failed, retries itself 30 min / 1 h / 
   }
 });
 
-test('apply failure after 3 retries waits for the driver', async () => {
+test('apply failure after 3 retries keeps retrying in the background every 6 h', async () => {
   const { svc, calls } = setup({ tries: 4 });
   await svc.applyCheck(V, { status: 'blocked' }, NOW);
-  assert.deepStrictEqual(calls.check[0], ['v1', { challanStatus: 'failed', challanNextAt: null }]);
+  assert.deepStrictEqual(calls.check[0], ['v1', { challanStatus: 'failed', challanNextAt: new Date(NOW.getTime() + 6 * 3600e3) }]);
+});
+
+test('opening the screen never re-queues a failed check', async () => {
+  const { svc, calls } = setup({ vehicle: { ...V, challanStatus: 'failed', challanCheckedAt: null } });
+  const [v] = await svc.list('u1', NOW);
+  assert.strictEqual(v.checkStatus, 'failed');
+  assert.deepStrictEqual(calls.queued, []);
 });
 
 test('list re-queues results older than 6 h', async () => {

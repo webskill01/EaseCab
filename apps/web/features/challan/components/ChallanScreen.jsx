@@ -23,7 +23,7 @@ const BOX = 'mt-2.5 flex items-center justify-between gap-2 rounded-xl px-3 py-2
 /** Card body: checking / "2 pending · HP PB  ₹2,000" / green no-pending. */
 function FineBox({ v }) {
   const t = useTranslations('seva.challan')
-  if (isChecking(v)) return <div className={`${BOX} bg-ec-sky text-ec-blueInk`}><span>{t('checkingShort')}</span><Spinner size={18} className="animate-spin" /></div>
+  if (isChecking(v) && !v.checkedAt) return <div className={`${BOX} bg-ec-sky text-ec-blueInk`}><span>{t('checkingShort')}</span><Spinner size={18} className="animate-spin" /></div>
   if (!v.pendingCount) return <div className={`${BOX} bg-ec-successBg text-ec-successTx`}><span>{t('noPending')}</span><Check size={20} /></div>
   return (
     <div className={`${BOX} bg-ec-dangerBg text-ec-dangerTx`}>

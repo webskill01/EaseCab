@@ -21,7 +21,7 @@ function createChallansService({ repo, r2, incr }) {
   const dropPhotos = (keys) => Promise.all(keys.map((key) => r2?.deleteObject({ key })));
 
   async function present(v, now) {
-    const stale = v.challanStatus === CHALLAN_CHECK.NEVER || (v.challanStatus !== CHALLAN_CHECK.QUEUED && (!v.challanCheckedAt || now - v.challanCheckedAt > CHALLAN.CACHE_SEC * 1000));
+    const stale = v.challanStatus === CHALLAN_CHECK.NEVER || (v.challanStatus === CHALLAN_CHECK.OK && (!v.challanCheckedAt || now - v.challanCheckedAt > CHALLAN.CACHE_SEC * 1000));
     if (stale) await repo.queue(v.id, now);
     const pending = v.challans.filter((c) => isPendingChallan(c.status));
     return { id: v.id, regnNo: v.regnNo, checkStatus: stale ? CHALLAN_CHECK.QUEUED : v.challanStatus, checkedAt: v.challanCheckedAt, pendingCount: pending.length, pendingAmount: pending.reduce((s, c) => s + (c.amount || 0), 0), challans: v.challans.map(({ photoKeys, ...c }) => ({ ...c, pending: isPendingChallan(c.status) })) }; // R2 keys never leave the API
@@ -63,13 +63,14 @@ function createChallansService({ repo, r2, incr }) {
 
     /**
      * Store one node result. Failure keeps the last list and re-queues itself up to
-     * CHALLAN.RETRY_MIN.length times (a read, so retrying is free), then waits for the driver.
+     * CHALLAN.RETRY_MIN.length times (a read, so retrying is free), then every CACHE_SEC. Opening the screen never re-queues a
+     * failure, so retries stay with the background pump.
      */
     async applyCheck(vehicle, result, now = new Date()) {
       if (result.status !== LOOKUP_RESULT.OK) {
         const tries = await incr(['challans', 'retry', vehicle.id], CHALLAN.RETRY_WINDOW_SEC);
         const min = CHALLAN.RETRY_MIN[tries - 1];
-        return repo.setCheck(vehicle.id, { challanStatus: CHALLAN_CHECK.FAILED, challanNextAt: min ? new Date(now.getTime() + min * 60000) : null });
+        return repo.setCheck(vehicle.id, { challanStatus: CHALLAN_CHECK.FAILED, challanNextAt: new Date(now.getTime() + (min ? min * 60000 : CHALLAN.CACHE_SEC * 1000)) });
       }
       const incoming = (result.challans || []).filter((c) => c && c.challanNo).map((c) => ({ ...clean(c), photos: c.photos }));
       const old = await repo.listByVehicle(vehicle.id);
