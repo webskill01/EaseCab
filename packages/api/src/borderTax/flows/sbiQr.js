@@ -15,8 +15,8 @@ const QR_WAIT_MS = 25_000;
 const STEP_MS = 30_000; // was networkidle: SBI's 5-min QR timer is already running, every second counts (2026-11-23)
 const QR_POLL_MS = 400;
 const UPI_LINK = 'a[onclick*="paySubmitUPI"]';
-// SBI's GST/customer details form (merchantGSTNDetailsconfirm): every UP payment of one car since 10 Dec (3/3);
-// its "Click here" link CANCELS (a751f6b6, 12 Dec: redirect.htm → parivahan unpaid). upiConv = proceed.
+// SBI's GST/customer details form (merchantGSTNDetailsconfirm): every UP payment since 10 Dec (a modal);
+// its "Click here" link CANCELS (a751f6b6, 12 Dec: redirect.htm → parivahan unpaid); ❌ skips GST and pays.
 const GSTN_GO = '[name=upiConv]';
 const FAILED = /fail|declin|reject|expir|cancel/i;
 const SBI_HOST = /(^|\.)(sbi\.bank\.in|onlinesbi\.sbi)$/; // UP: merchant.sbi.bank.in, PB: merchant.onlinesbi.sbi
@@ -47,20 +47,31 @@ async function waitQr(page) {
   for (let t = 0; t < QR_WAIT_MS && !tag.qr; t += QR_POLL_MS) {
     await page.waitForTimeout(QR_POLL_MS);
     tag = await tagQr(page).catch(() => ({ qr: false })); // page mid-navigation (a751f6b6: was a portal_error)
-    if (!tag.qr && (await page.locator(GSTN_GO).count().catch(() => 0))) return { qr: false, gstn: true };
+    if (!tag.qr && (await page.locator(GSTN_GO).first().isVisible().catch(() => false))) return { qr: false, gstn: true };
   }
   return tag;
 }
 
-/** GST details form: log its fields (type, required, prefilled — never values), tick the declaration, proceed. */
+/**
+ * GST details form: optional. SBI's own alert on Submit (test 344c4322, 12 Dec): "Please enter GSTN details if GSTN
+ * invoice is required ... Else click on ❌ button to proceed with the payment" → press its ❌ (close). Not "Click
+ * here" (cancels, a751f6b6) and not Reset. Logs the element pressed, or every clickable thing when none matched.
+ */
 async function passGstnForm(page, io) {
-  const fields = await page.evaluate(() => [...document.querySelectorAll('input:not([type=hidden]),select,textarea')].map((e) => {
-    const btn = /button|submit|reset/.test(e.type);
-    return `${e.name || e.id}:${e.type}${e.required ? '!' : ''}${btn ? `"${(e.value || '').slice(0, 20)}"` : ''}${!btn && e.type !== 'checkbox' && e.value ? '=set' : ''}`;
-  }).join(',')).catch(() => '');
-  io.log(`SBI GST details form [${fields}] — ticking the declaration, proceeding`);
-  await page.locator('[name=declaration]').first().check({ timeout: 3000 }).catch((e) => io.log(`SBI declaration: ${e.message.split('\n')[0]}`));
-  await page.locator(GSTN_GO).first().click({ timeout: 5000 }).catch((e) => io.log(`SBI proceed: ${e.message.split('\n')[0]}`));
+  const hit = await page.evaluate(() => {
+    const seen = (e) => e.getClientRects().length > 0;
+    const sig = (e) => `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}${typeof e.className === 'string' && e.className ? `.${e.className.trim().replace(/\s+/g, '.')}` : ''}`;
+    const all = [...document.querySelectorAll('button,a,span,i,img,div,input[type=image],input[type=button],svg')].filter(seen);
+    const xs = all.filter((e) => e.name !== 'Cancel' && !/click here/i.test(e.innerText || '')
+      && (/^\s*(×|✕|✖|❌|x)\s*$/i.test(e.innerText || e.value || '')
+        || /close|cross|dismiss/i.test(`${e.className?.baseVal ?? e.className} ${e.id} ${e.getAttribute('aria-label') || ''} ${e.getAttribute('alt') || ''} ${e.getAttribute('src') || ''} ${e.getAttribute('onclick') || ''} ${e.getAttribute('data-dismiss') || ''}`)));
+    const x = xs.find((e) => !xs.some((o) => o !== e && e.contains(o))); // innermost: a modal whose only text is × matched too
+    if (x) { x.setAttribute('data-ec', 'gstx'); return { x: sig(x) }; }
+    return { none: all.filter((e) => e.getAttribute('onclick')).map((e) => `${sig(e)}[${e.getAttribute('onclick').slice(0, 40)}]`).slice(0, 12).join(' ') };
+  }).catch((e) => ({ none: e.message.split('\n')[0] }));
+  if (!hit.x) return void io.log(`SBI GST form: no ❌ found — clickables ${hit.none}`);
+  io.log(`SBI GST form: pressing ❌ ${hit.x} (no GST invoice)`);
+  await page.locator('[data-ec=gstx]').first().click({ timeout: 5000 }).catch((e) => io.log(`SBI ❌: ${e.message.split('\n')[0]}`));
 }
 
 /** @returns {Promise<{ qr: string, upi: ?string, secLeft: ?number }>} @throws NO_QR */
