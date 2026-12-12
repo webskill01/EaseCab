@@ -15,7 +15,9 @@ const QR_WAIT_MS = 25_000;
 const STEP_MS = 30_000; // was networkidle: SBI's 5-min QR timer is already running, every second counts (2026-11-23)
 const QR_POLL_MS = 400;
 const UPI_LINK = 'a[onclick*="paySubmitUPI"]';
-const CLICK_HERE = /^\s*click here\s*$/i;
+// SBI's GST/customer details form (merchantGSTNDetailsconfirm): every UP payment of one car since 10 Dec (3/3);
+// its "Click here" link CANCELS (a751f6b6, 12 Dec: redirect.htm → parivahan unpaid). upiConv = proceed.
+const GSTN_GO = '[name=upiConv]';
 const FAILED = /fail|declin|reject|expir|cancel/i;
 const SBI_HOST = /(^|\.)(sbi\.bank\.in|onlinesbi\.sbi)$/; // UP: merchant.sbi.bank.in, PB: merchant.onlinesbi.sbi
 
@@ -29,7 +31,7 @@ async function secondsLeft(page) {
 
 /**
  * Headings + form field names of a page that beat us, never field values (payer data): UP 3ea0ea86 (10 Dec) got
- * merchantGSTNDetailsconfirm instead of the QR page, 1 in 26, and the link texts alone could not say what it wanted.
+ * merchantGSTNDetailsconfirm instead of the QR page, and the link texts alone could not say what it wanted.
  */
 async function pageShape(page) {
   return page.evaluate(() => {
@@ -44,9 +46,21 @@ async function waitQr(page) {
   let tag = { qr: false };
   for (let t = 0; t < QR_WAIT_MS && !tag.qr; t += QR_POLL_MS) {
     await page.waitForTimeout(QR_POLL_MS);
-    tag = await tagQr(page);
+    tag = await tagQr(page).catch(() => ({ qr: false })); // page mid-navigation (a751f6b6: was a portal_error)
+    if (!tag.qr && (await page.locator(GSTN_GO).count().catch(() => 0))) return { qr: false, gstn: true };
   }
   return tag;
+}
+
+/** GST details form: log its fields (type, required, prefilled — never values), tick the declaration, proceed. */
+async function passGstnForm(page, io) {
+  const fields = await page.evaluate(() => [...document.querySelectorAll('input:not([type=hidden]),select,textarea')].map((e) => {
+    const btn = /button|submit|reset/.test(e.type);
+    return `${e.name || e.id}:${e.type}${e.required ? '!' : ''}${btn ? `"${(e.value || '').slice(0, 20)}"` : ''}${!btn && e.type !== 'checkbox' && e.value ? '=set' : ''}`;
+  }).join(',')).catch(() => '');
+  io.log(`SBI GST details form [${fields}] — ticking the declaration, proceeding`);
+  await page.locator('[name=declaration]').first().check({ timeout: 3000 }).catch((e) => io.log(`SBI declaration: ${e.message.split('\n')[0]}`));
+  await page.locator(GSTN_GO).first().click({ timeout: 5000 }).catch((e) => io.log(`SBI proceed: ${e.message.split('\n')[0]}`));
 }
 
 /** @returns {Promise<{ qr: string, upi: ?string, secLeft: ?number }>} @throws NO_QR */
@@ -59,11 +73,9 @@ async function openSbiQr(page, io) {
   await page.waitForURL((u) => u.href !== from, { waitUntil: 'domcontentloaded', timeout: STEP_MS }).catch(() => {});
   await page.getByRole('button', { name: /confirm/i }).or(page.locator('input[value*="CONFIRM" i]')).first().click();
   let tag = await waitQr(page);
-  if (!tag.qr && (await page.getByText(CLICK_HERE).count())) {
-    // UP 3ea0ea86 + 28ab709a (10 Dec, same car): merchantGSTNDetailsconfirm, a bare "Click here" page, not the QR
-    io.log(`SBI ${new URL(page.url()).pathname} without a QR: ${await pageShape(page)} — tapping "Click here"`);
-    await page.getByText(CLICK_HERE).first().click({ timeout: 5000 }).catch((e) => io.log(`SBI click here: ${e.message.split('\n')[0]}`));
-    tag = await waitQr(page);
+  if (tag.gstn) {
+    await passGstnForm(page, io);
+    tag = await waitQr(page); // form still there (SBI refused it) → gstn again → no_qr below, with its shape
   }
   if (!tag.qr) {
     const shot = await keepMissShot(page);
