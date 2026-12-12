@@ -15,9 +15,11 @@ const QR_WAIT_MS = 25_000;
 const STEP_MS = 30_000; // was networkidle: SBI's 5-min QR timer is already running, every second counts (2026-11-23)
 const QR_POLL_MS = 400;
 const UPI_LINK = 'a[onclick*="paySubmitUPI"]';
-// SBI's GST/customer details form (merchantGSTNDetailsconfirm): every UP payment since 10 Dec (a modal);
-// its "Click here" link CANCELS (a751f6b6, 12 Dec: redirect.htm → parivahan unpaid); ❌ skips GST and pays.
-const GSTN_GO = '[name=upiConv]';
+// SBI's optional GST details form on its UPI page, every UP payment since 10 Dec. Mapped live (PB01E…, 12 Dec):
+// ✖ #cancelButton = hideGSTNFormFunction() (isGSTNActive=false, the ✖ hides), then Submit #upiConv =
+// submitUPICode() → merchantupiqrconfirm.htm, the QR. Submit with the form open demands a GSTIN; "Click here" cancels.
+const GSTN_X = '#cancelButton';
+const GSTN_SUBMIT = '#upiConv';
 const FAILED = /fail|declin|reject|expir|cancel/i;
 const SBI_HOST = /(^|\.)(sbi\.bank\.in|onlinesbi\.sbi)$/; // UP: merchant.sbi.bank.in, PB: merchant.onlinesbi.sbi
 
@@ -47,31 +49,16 @@ async function waitQr(page) {
   for (let t = 0; t < QR_WAIT_MS && !tag.qr; t += QR_POLL_MS) {
     await page.waitForTimeout(QR_POLL_MS);
     tag = await tagQr(page).catch(() => ({ qr: false })); // page mid-navigation (a751f6b6: was a portal_error)
-    if (!tag.qr && (await page.locator(GSTN_GO).first().isVisible().catch(() => false))) return { qr: false, gstn: true };
+    if (!tag.qr && (await page.locator(GSTN_X).first().isVisible().catch(() => false))) return { qr: false, gstn: true };
   }
   return tag;
 }
 
-/**
- * GST details form: optional. SBI's own alert on Submit (test 344c4322, 12 Dec): "Please enter GSTN details if GSTN
- * invoice is required ... Else click on ❌ button to proceed with the payment" → press its ❌ (close). Not "Click
- * here" (cancels, a751f6b6) and not Reset. Logs the element pressed, or every clickable thing when none matched.
- */
+/** GST details form: ✖ (no GST invoice), then Submit → SBI's QR page. */
 async function passGstnForm(page, io) {
-  const hit = await page.evaluate(() => {
-    const seen = (e) => e.getClientRects().length > 0;
-    const sig = (e) => `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}${typeof e.className === 'string' && e.className ? `.${e.className.trim().replace(/\s+/g, '.')}` : ''}`;
-    const all = [...document.querySelectorAll('button,a,span,i,img,div,input[type=image],input[type=button],svg')].filter(seen);
-    const xs = all.filter((e) => e.name !== 'Cancel' && !/click here/i.test(e.innerText || '')
-      && (/^\s*(×|✕|✖|❌|x)\s*$/i.test(e.innerText || e.value || '')
-        || /close|cross|dismiss/i.test(`${e.className?.baseVal ?? e.className} ${e.id} ${e.getAttribute('aria-label') || ''} ${e.getAttribute('alt') || ''} ${e.getAttribute('src') || ''} ${e.getAttribute('onclick') || ''} ${e.getAttribute('data-dismiss') || ''}`)));
-    const x = xs.find((e) => !xs.some((o) => o !== e && e.contains(o))); // innermost: a modal whose only text is × matched too
-    if (x) { x.setAttribute('data-ec', 'gstx'); return { x: sig(x) }; }
-    return { none: all.filter((e) => e.getAttribute('onclick')).map((e) => `${sig(e)}[${e.getAttribute('onclick').slice(0, 40)}]`).slice(0, 12).join(' ') };
-  }).catch((e) => ({ none: e.message.split('\n')[0] }));
-  if (!hit.x) return void io.log(`SBI GST form: no ❌ found — clickables ${hit.none}`);
-  io.log(`SBI GST form: pressing ❌ ${hit.x} (no GST invoice)`);
-  await page.locator('[data-ec=gstx]').first().click({ timeout: 5000 }).catch((e) => io.log(`SBI ❌: ${e.message.split('\n')[0]}`));
+  io.log('SBI GST form: ✖ then Submit (no GST invoice)');
+  await page.locator(GSTN_X).first().click({ timeout: 5000 });
+  await page.locator(GSTN_SUBMIT).first().click({ timeout: 5000 });
 }
 
 /** @returns {Promise<{ qr: string, upi: ?string, secLeft: ?number }>} @throws NO_QR */
@@ -85,8 +72,9 @@ async function openSbiQr(page, io) {
   await page.getByRole('button', { name: /confirm/i }).or(page.locator('input[value*="CONFIRM" i]')).first().click();
   let tag = await waitQr(page);
   if (tag.gstn) {
-    await passGstnForm(page, io);
-    tag = await waitQr(page); // form still there (SBI refused it) → gstn again → no_qr below, with its shape
+    // a failed click still ends in waitQr → no_qr below, with the page's shape
+    await passGstnForm(page, io).catch((e) => io.log(`SBI GST form: ${e.message.split('\n')[0]}`));
+    tag = await waitQr(page);
   }
   if (!tag.qr) {
     const shot = await keepMissShot(page);
