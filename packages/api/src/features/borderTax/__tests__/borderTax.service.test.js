@@ -67,7 +67,7 @@ test('create: a monthly filing stores its mode; the portal sets the end date lat
 test('create: no access and no fee credit → 402 meta.feeRequired, nothing queued', async () => {
   for (const sub of [null, { status: 'active', expiresAt: new Date(Date.now() - 1000) }, { status: 'cancelled', expiresAt: MEMBER.expiresAt }]) {
     const repo = fakeRepo({}, { sub });
-    await assert.rejects(createBorderTaxService({ repo, logger }).create('u1', input()), (e) => e.statusCode === 402 && e.meta.feeRequired === 2500);
+    await assert.rejects(createBorderTaxService({ repo, logger }).create('u1', input()), (e) => e.statusCode === 402 && e.meta.feeRequired === 2000);
     assert.strictEqual(repo.queue.length, 0);
   }
 });

@@ -10,7 +10,7 @@ import { useFilings, useEstimate } from '../hooks/useBorderTax'
 /**
  * "Confirm your pass validity" (CabsWale): start → valid upto, plan, amount; Change date / Continue.
  * Tax = this cab's own last quote for the same days (ownFee), else our usual quote for the combo
- * (useEstimate), else "shown on the govt page". feePaise > 0 adds the ₹25 line + the 2 steps.
+ * (useEstimate), else "shown on the govt page". feePaise > 0 adds the ₹20 line + the 2 steps.
  * @param {{ form: object, feePaise?: number, onChange: () => void, onContinue: () => void }} props
  */
 export function ConfirmValiditySheet({ form, feePaise = 0, onChange, onContinue }) {

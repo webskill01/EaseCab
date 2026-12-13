@@ -20,7 +20,7 @@ const TOTALS = [
   { key: 'payments', label: 'Payments', icon: Receipt, tone: 'amber' },
   { key: 'renewals', label: 'Renewals', icon: RefreshCw, tone: 'blue', hint: 'payments after a driver’s first', href: '/renewals' },
   { key: 'dayPasses', label: '24h passes', icon: Ticket, tone: 'amber', hint: (t) => `₹49 each · ${inr(t.dayPassRevenue)} · not in paid/renewals` },
-  { key: 'btFees', label: 'Border tax fees', icon: Ticket, tone: 'sky', hint: (t) => `₹25 each · ${inr(t.btFeeRevenue)}` },
+  { key: 'btFees', label: 'Border tax fees', icon: Ticket, tone: 'sky', hint: (t) => `₹20 each · ${inr(t.btFeeRevenue)}` },
   { key: 'revenue', label: 'Revenue', icon: IndianRupee, tone: 'violet', fmt: inr, hint: 'memberships + 24h passes + BT fees' },
   { key: 'activeMembers', label: 'Active members', icon: Users, tone: 'blue', hint: 'right now, joined since launch' },
 ]

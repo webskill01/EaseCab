@@ -69,7 +69,7 @@ test('POST /border-tax → 402 meta.feeRequired for a non-member without a fee c
   const t = makeApp();
   const res = await request(t.app).post('/api/v1/border-tax').set('Cookie', cookieFor('u3')).send(body());
   assert.equal(res.status, 402);
-  assert.equal(res.body.meta.feeRequired, 2500);
+  assert.equal(res.body.meta.feeRequired, 2000);
   assert.deepEqual([t.rows.length, Object.values(t.lists).flat().length], [0, 0]);
 });
 
@@ -206,8 +206,8 @@ test('POST /:id/event → first time per type kept; unknown type 422', async () 
   assert.equal((await request(t.app).post(url).set('Cookie', cookieFor('u1')).send({ type: 'hacked' })).status, 422);
 });
 
-test('GET /border-tax/fee → ₹25 for a non-member, 0 for a member', async () => {
+test('GET /border-tax/fee → ₹20 for a non-member, 0 for a member', async () => {
   const t = makeApp();
-  assert.deepEqual((await request(t.app).get('/api/v1/border-tax/fee').set('Cookie', cookieFor('u3'))).body.data, { feePaise: 2500, credit: false });
+  assert.deepEqual((await request(t.app).get('/api/v1/border-tax/fee').set('Cookie', cookieFor('u3'))).body.data, { feePaise: 2000, credit: false });
   assert.deepEqual((await request(t.app).get('/api/v1/border-tax/fee').set('Cookie', cookieFor('u1'))).body.data, { feePaise: 0, credit: false });
 });

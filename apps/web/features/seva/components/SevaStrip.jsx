@@ -18,7 +18,7 @@ const ACTIONS = Object.freeze([
 ])
 // Strip-only labels with a line break (RC / Details), so each word gets the full 1/6 width
 const STRIP_LABEL = Object.freeze({ waGroup: 'waShort', papers: 'papersShort' })
-const BADGE_TONE = Object.freeze({ fee: 'bg-ec-blue text-white', free: 'bg-ec-successBg text-ec-successTx', due: 'bg-ec-danger text-white' })
+const BADGE_TONE = Object.freeze({ fee: 'bg-ec-successBg text-ec-successTx', free: 'bg-ec-successBg text-ec-successTx', due: 'bg-ec-danger text-white' })
 
 /** Launcher-style action: coloured icon tile with an optional corner tag, 2-line label under it (WhatsApp alone bleeds into the 4px gap so it fits at 360px). */
 function Action({ onClick, Icon, label, tone, badge, badgeKey, wide }) {

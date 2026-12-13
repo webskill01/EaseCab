@@ -7,7 +7,7 @@ const { createBorderTaxFeeService } = require('../borderTaxFee.service');
 const MEMBER = { status: 'active', expiresAt: new Date(Date.now() + 86_400_000) };
 
 /** Fee repo + Cashfree fakes; `state` is what Cashfree answers on re-fetch. */
-function setup({ sub = null, credit = null, open = null, session = null, state = { state: 'paid', amountRupees: 25, paymentId: 'p1' } , analytics } = {}) {
+function setup({ sub = null, credit = null, open = null, session = null, state = { state: 'paid', amountRupees: 20, paymentId: 'p1' } , analytics } = {}) {
   const fees = {};
   if (open) fees[open.orderId] = open;
   const made = [];
@@ -32,25 +32,25 @@ function setup({ sub = null, credit = null, open = null, session = null, state =
   return { svc, fees, made };
 }
 
-test('quote: member 0, credit 0 + credit flag, else ₹25', async () => {
+test('quote: member 0, credit 0 + credit flag, else ₹20', async () => {
   assert.deepStrictEqual(await setup({ sub: MEMBER }).svc.quote('u1'), { feePaise: 0, credit: false });
   assert.deepStrictEqual(await setup({ credit: { id: 'f1' } }).svc.quote('u1'), { feePaise: 0, credit: true });
-  assert.deepStrictEqual(await setup().svc.quote('u1'), { feePaise: 2500, credit: false });
+  assert.deepStrictEqual(await setup().svc.quote('u1'), { feePaise: 2000, credit: false });
 });
 
 test('createOrder: member 409, credit → alreadyPaid, live open order reused, else a new btf_ order', async () => {
   await assert.rejects(setup({ sub: MEMBER }).svc.createOrder('u1'), { statusCode: 409 });
   assert.deepStrictEqual(await setup({ credit: { id: 'f1' } }).svc.createOrder('u1'), { alreadyPaid: true });
-  const open = { orderId: 'btf_old', amount: 2500, userId: 'u1', paidAt: null };
+  const open = { orderId: 'btf_old', amount: 2000, userId: 'u1', paidAt: null };
   assert.strictEqual((await setup({ open, session: 's-old' }).svc.createOrder('u1')).paymentSessionId, 's-old');
   const t = setup();
   const r = await t.svc.createOrder('u1');
   assert.match(r.orderId, /^btf_[a-f0-9]{32}$/);
-  assert.deepStrictEqual([r.amount, t.made[0].amountRupees, t.made[0].customerPhone], [2500, 25, '9999999999']);
+  assert.deepStrictEqual([r.amount, t.made[0].amountRupees, t.made[0].customerPhone], [2000, 20, '9999999999']);
 });
 
 test('createOrder: an expired open order that Cashfree says is paid self-heals → alreadyPaid, no new order', async () => {
-  const t = setup({ open: { orderId: 'btf_old', amount: 2500, userId: 'u1', paidAt: null } });
+  const t = setup({ open: { orderId: 'btf_old', amount: 2000, userId: 'u1', paidAt: null } });
   assert.deepStrictEqual(await t.svc.createOrder('u1'), { alreadyPaid: true });
   assert.strictEqual(t.made.length, 0);
 });
@@ -74,11 +74,18 @@ test('takeCredit / useCredit: free with access, credit handed over, none → nul
   assert.strictEqual(await setup().svc.useCredit({}, 'r1'), true);
 });
 
-test('a fresh fee payment sends one payment_completed (bt_fee, ₹25); the duplicate verify sends none', async () => {
+test('a fresh fee payment sends one payment_completed (bt_fee, ₹20); the duplicate verify sends none', async () => {
   const events = [];
   const t = setup({ analytics: { capture: (...a) => events.push(a) } });
   const { orderId } = await t.svc.createOrder('u1');
   await t.svc.verify('u1', orderId);
   await t.svc.verify('u1', orderId);
-  assert.deepStrictEqual(events, [['u1', 'payment_completed', { kind: 'bt_fee', amount_inr: 25 }]]);
+  assert.deepStrictEqual(events, [['u1', 'payment_completed', { kind: 'bt_fee', amount_inr: 20 }]]);
+});
+
+test('createOrder: an open order at the old ₹25 is not reused — a new ₹20 order instead', async () => {
+  const t = setup({ open: { orderId: 'btf_old', amount: 2500, userId: 'u1', paidAt: null }, session: 's-old', state: { state: 'active' } });
+  const r = await t.svc.createOrder('u1');
+  assert.notStrictEqual(r.orderId, 'btf_old');
+  assert.deepStrictEqual([r.amount, t.made[0].amountRupees], [2000, 20]);
 });

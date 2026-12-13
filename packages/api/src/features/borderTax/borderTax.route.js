@@ -14,7 +14,7 @@ const { sendSuccess } = require('../../http/respond');
  *   GET  /api/v1/border-tax              — caller's filings, cursor-paginated
  *   GET  /api/v1/border-tax/states       — { live } states open for new filings (admin can pause one)
  *   GET  /api/v1/border-tax/fee          — { feePaise, credit } what the caller pays to file (0 = free / credit)
- *   POST /api/v1/border-tax/fee          — Cashfree order for the ₹25 fee (or { alreadyPaid })
+ *   POST /api/v1/border-tax/fee          — Cashfree order for the ₹20 fee (or { alreadyPaid })
  *   POST /api/v1/border-tax/fee/verify   — { orderId } settle it after the modal
  *   GET  /api/v1/border-tax/:id          — one filing + live { step, captcha, deadline, handoff }
  *   POST /api/v1/border-tax/:id/captcha  — driver's captcha answer

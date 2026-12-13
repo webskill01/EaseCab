@@ -161,7 +161,7 @@ export default function TermsAndConditions() {
         </li>
         <li>
           Filing is free for members and 24 Hours Pass holders. Everyone else pays a{' '}
-          <strong>service fee of ₹25 per filing</strong> to EaseCab, before the filing starts. This
+          <strong>service fee of ₹20 per filing</strong> to EaseCab, before the filing starts. This
           fee is for filling the form only; it is separate from the tax. If the filing fails, expires
           or is cancelled, the fee carries over to your next filing at no charge.
         </li>

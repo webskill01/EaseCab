@@ -55,7 +55,7 @@ export function SevaScreen() {
           <div className="grid grid-cols-3 gap-3">
             {tiles.map(([key, Icon, href, badge], i) => {
               const hot = key === 'papers' && due > 0 // red "N DUE" replaces the NEW tag
-              const tag = key === 'borderTax' ? seva.borderTaxTag : badge // members: Free; others: Open (₹25 per filing inside)
+              const tag = key === 'borderTax' ? seva.borderTaxTag : badge // members: Free; others: Only ₹20
               return <Tile key={`${key}-${i}`} tour={`seva-${key.toLowerCase()}`} Icon={Icon} label={t(`tiles.${key}`)} badge={hot ? t('tiles.due', { count: due }) : tag ? t(`tiles.${tag}`) : null} danger={hot} onClick={href ? seva[href] : undefined} />
             })}
           </div>

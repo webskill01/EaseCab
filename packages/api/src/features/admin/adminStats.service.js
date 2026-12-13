@@ -78,7 +78,7 @@ function createAdminStatsService({ repo }) {
         renewals: r.payments - r.paidAccounts, // every payment that isn't a member's first
         dayPasses: r.dayPasses, // ₹49 passes: never in paidAccounts/payments/renewals
         dayPassRevenue: r.dayPassPaise / 100,
-        btFees: r.btFees, // ₹25 border-tax fees (border_tax_fees, not payments)
+        btFees: r.btFees, // ₹20 border-tax fees (border_tax_fees, not payments)
         btFeeRevenue: r.btFeePaise / 100,
         revenue: (r.revenuePaise + r.btFeePaise) / 100, // all cash in: memberships + day passes + fees
       }));

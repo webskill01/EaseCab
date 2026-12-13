@@ -57,13 +57,13 @@ export function useEstimate({ stateCd, seats, taxMode, days }) {
   return useQuery({ queryKey: [...LIST_KEY, 'estimate', q], queryFn: () => getEstimate(q), enabled: Boolean(stateCd && seats), staleTime: 3_600_000 })
 }
 
-/** ₹25 fee quote ({ feePaise, credit }); under LIST_KEY so a new filing refreshes it. */
+/** ₹20 fee quote ({ feePaise, credit }); under LIST_KEY so a new filing refreshes it. */
 export function useFee() {
   return useQuery({ queryKey: [...LIST_KEY, 'fee'], queryFn: getFee, staleTime: 30000 })
 }
 
 /**
- * Pays the ₹25 fee: order → Cashfree modal → the API asks Cashfree. Never trusts the modal.
+ * Pays the ₹20 fee: order → Cashfree modal → the API asks Cashfree. Never trusts the modal.
  * @returns {Promise<'paid'|'pending'|'closed'>} closed = modal shut unpaid; throws on anything else
  */
 export async function payFee() {

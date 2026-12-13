@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const { AppError, ERROR_CODES, BORDER_TAX, hasAppAccess, ANALYTICS_EVENT, ANALYTICS_PAYMENT_KIND } = require('@easecab/shared');
 
 /**
- * ₹25 border-tax service fee (Phase 35.7, paid upfront). Members and day-pass holders file free.
+ * ₹20 border-tax service fee (Phase 35.7, paid upfront). Members and day-pass holders file free.
  * Everyone else pays before the filing is created; a filing that ends failed/expired/cancelled
  * hands the fee back as a credit (borderTaxFee.repository findCredit). Same money rule as
  * memberships: only Cashfree's own answer settles a fee, never the browser or the webhook body.
@@ -54,7 +54,7 @@ function createBorderTaxFeeService({ repo, cashfree, config, findSub, findPayer,
     },
 
     /**
-     * Cashfree order for the ₹25 fee. Reuses a still-payable order; an earlier order that turns
+     * Cashfree order for the ₹20 fee. Reuses a still-payable order; an earlier order that turns
      * out paid (or a credit already there) answers { alreadyPaid } and nothing new is charged.
      * @throws {AppError} 409 when the user files free anyway (membership / day pass); RATE_LIMITED
      */
@@ -65,7 +65,8 @@ function createBorderTaxFeeService({ repo, cashfree, config, findSub, findPayer,
       const amount = BORDER_TAX.FEE_PAISE;
       const open = await repo.findOpenOrder(userId);
       if (open) {
-        const session = await cashfree.getActiveSession(open.orderId);
+        // an order from before a fee change (₹25 → ₹20, 2026-12-13) is never reopened: it would charge the old amount
+        const session = open.amount === amount && (await cashfree.getActiveSession(open.orderId));
         if (session) return { orderId: open.orderId, paymentSessionId: session, amount, mode: env };
         if ((await settle(open.orderId, open)).paid) return { alreadyPaid: true };
       }

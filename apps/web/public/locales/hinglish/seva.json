@@ -18,7 +18,7 @@
     "challan": "Challan",
     "waShort": "WhatsApp\nGroups",
     "papersShort": "RC\nDetails",
-    "fee": "Open"
+    "fee": "Sirf ₹20"
   },
   "wa": {
     "title": "Humara WhatsApp Group",
@@ -160,7 +160,7 @@
       "vehicleLocked": "Is gaadi ki pichli payment govt site par abhi khuli hai. {time} par free — hum bata denge.",
       "feePending": "Payment abhi confirm nahi hui. Ek minute baad try karein.",
       "feeFailed": "Payment nahi hui. Dobara try karein.",
-      "feeRequired": "Shuru karne ke liye ₹25 service charge bharein."
+      "feeRequired": "Shuru karne ke liye ₹20 service charge bharein."
     },
     "prep": {
       "title": "Aapka border tax payment taiyaar ho raha hai",
@@ -281,7 +281,7 @@
       "payment": "Payment nahi mila",
       "error": "Filing poori nahi hui"
     },
-    "feeNote": "₹25 service charge",
+    "feeNote": "₹20 service charge",
     "creditNote": "Service charge pehle hi bhara hai — ye filing free hai.",
     "filter": {
       "all": "Sab",

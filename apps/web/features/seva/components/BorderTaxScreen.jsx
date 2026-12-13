@@ -22,7 +22,7 @@ export function BorderTaxScreen() {
   const [picked, setOpenId] = useState(undefined) // undefined = driver hasn't chosen yet
   const [dismissed, setDismissed] = useState(null) // {id, status} the driver closed a running filing at
   const [seed, setSeed] = useState(null)
-  const [paying, setPaying] = useState(false) // ₹25 fee checkout open
+  const [paying, setPaying] = useState(false) // ₹20 fee checkout open
   const [confirm, setConfirm] = useState(false) // validity check before the filing starts
   const [error, setError] = useState(null)
   const [busyUntil, setBusyUntil] = useState(null) // govt portal busy: when to try again
@@ -51,7 +51,7 @@ export function BorderTaxScreen() {
 
   const retry = (f) => { setOpenId(null); setError(null); setForm(formFrom(f)); scroller.current?.scrollTo({ top: 0, behavior: 'smooth' }) }
   const submit = () => setConfirm(true)
-  // non-members pay the ₹25 fee first; a failed/cancelled filing hands it back as a credit (quote 0)
+  // non-members pay the ₹20 fee first; a failed/cancelled filing hands it back as a credit (quote 0)
   const start = async () => {
     setConfirm(false)
     setError(null)
