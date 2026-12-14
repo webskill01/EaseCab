@@ -3,8 +3,9 @@
 /** Failure code → result group (title + icon). Unknown codes fall to 'error'. */
 const GROUP = Object.freeze({
   portal_error: 'siteDown', worker_restart: 'siteDown', bank_down: 'siteDown', portal_down: 'siteDown',
-  treasury_down: 'siteDown', no_qr: 'siteDown', no_handoff: 'siteDown', insurance_unverified: 'siteDown',
+  treasury_down: 'siteDown', no_qr: 'siteDown', no_handoff: 'siteDown',
   road_tax_expired: 'vehicle', pucc_expired: 'vehicle', fitness_expired: 'vehicle', seat_class_mismatch: 'vehicle',
+  insurance_unverified: 'vehicle', // refused on all 3 tries (Vahan's false refusals pass on a retry) = really expired
   vehicle_not_found: 'vehicle', same_state: 'vehicle', no_tax_mode: 'vehicle', aitp_exempt: 'exempt',
   captcha_timeout: 'code', captcha_wrong: 'code',
   vehicle_pending: 'locked',

@@ -34,7 +34,7 @@ const OPEN_TRIES = 3;
 // Vahan's insurance check glitches: PB01E7801 refused twice 2026-11-23 22:34/22:37, loaded clean an hour later
 // (HP 8464fed6 passed 2 min later). Nothing is locked at this step, so the worker retries it itself.
 const INSURANCE_RETRIES = 2;
-const INSURANCE_GAP_MS = 20_000;
+const INSURANCE_GAP_MS = 10_000; // was 20 s: the driver sees a real lapse ~20 s sooner
 const VAHAN_CAPTCHA_LEN = 6; // portal: "Captcha must be six characters"
 const CALC_MS = 30_000;
 const MODES_MS = 15_000;
