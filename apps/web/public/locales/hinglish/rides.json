@@ -230,5 +230,9 @@
     "removeBody": "Iski rides aapki list mein nahi dikhengi. Aap ise kabhi bhi wapas add kar sakte hain.",
     "removeOk": "Hatao",
     "removeCancel": "Rehne do"
+  },
+  "waDown": {
+    "title": "WhatsApp mein dikkat chal rahi hai",
+    "sub": "WhatsApp down hone ki wajah se rides normal se kaafi kam forward ho rahi hain. Hum is par kaam kar rahe hain, 1 din mein theek ho jayega. Kripya sahyog karein 🙏"
   }
 }
