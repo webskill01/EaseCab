@@ -182,7 +182,7 @@ async function showQr(page, bailBlank = false, seen = {}) {
     // first moment the checkout showed anything: the data BLANK_MS is tuned on (healthy vs blank, Dec)
     if (seen.drawnMs === undefined && (found || !(await isBlank(page)))) seen.drawnMs = Date.now() - t0;
     if (found) break;
-    if (bailBlank && Date.now() - t0 >= BLANK_MS && (await isBlank(page))) break;
+    if (bailBlank && Date.now() - t0 >= BLANK_MS && (await isBlank(page))) { seen.bailed = true; break; }
     await page.waitForTimeout(QR_POLL_MS);
   }
   return found;
@@ -198,6 +198,8 @@ async function openQr(page, io) {
   await page.waitForURL(/api\.payu\.in/, { waitUntil: 'commit', timeout: QR_WAIT_MS });
   const seen = {};
   let found = await showQr(page, true, seen);
+  // bailed as blank, then it drew in the same moment (HR e1ad0830, 14 Dec: method list ~9s in, no reload, no UPI tap)
+  if (!found && seen.bailed && !(await isBlank(page))) found = await showQr(page, false, seen);
   // checkout rendered nothing (HR d549dc6c 2026-11-15: no button on the page) → reload; a reload can come up
   // blank again (1 in 3 HR blanks took 20-38s after it, late Nov), so that one bails at BLANK_MS too
   for (let n = 1; !found && n <= RELOADS && (await isBlank(page)); n += 1) {

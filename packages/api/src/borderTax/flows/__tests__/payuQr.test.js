@@ -132,6 +132,35 @@ test('openQr: checkout parked on its method list (UPI / Cards / Net Banking) -> 
   assert.strictEqual(upi, 'upi://pay?pa=test@payu&am=100.00&tr=TEST1&mode=04');
 });
 
+test('openQr: bailed as blank, then the method list drew at once -> keeps looking, taps UPI (HR e1ad0830)', async (t) => {
+  let chromium;
+  try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
+  let browser;
+  try { browser = await chromium.launch(); } catch { return t.skip('chromium not launchable (CI)'); }
+  t.after(() => browser.close());
+  const { openQr } = require('../payuQr');
+  const png = require('fs').readFileSync(require('path').join(__dirname, 'fixtures/upi-qr.png')).toString('base64');
+  const context = await browser.newContext();
+  await context.route('https://api.payu.in/**', (route) => route.fulfill({ contentType: 'text/html', body: `<body><div id="q"></div>
+    <ul id="m" style="display:none"><li onclick="document.getElementById('q').innerHTML='<img width=200 height=200 src=data:image/png;base64,${png}>'">UPI</li>
+    <li>Cards</li><li>Net Banking</li></ul></body>` }));
+  const page = await context.newPage();
+  await page.goto('https://api.payu.in/public/#/x/paymentoptions');
+  // the list draws right after the 2nd blank look past 8 s = the bail check (the race HR e1ad0830 lost)
+  const t0 = Date.now();
+  const orig = page.$$eval.bind(page);
+  let blanks = 0;
+  page.$$eval = async (...a) => {
+    const r = await orig(...a);
+    if (r === '' && Date.now() - t0 >= 8000 && ++blanks === 2) await page.evaluate("document.getElementById('m').style.display = ''");
+    return r;
+  };
+  const logs = [];
+  const { upi } = await openQr(page, { log: (m) => logs.push(m) });
+  assert.strictEqual(upi, 'upi://pay?pa=test@payu&am=100.00&tr=TEST1&mode=04');
+  assert.ok(!logs.some((m) => /reload/.test(m)), 'no reload of a drawn checkout');
+});
+
 test('watchStatus: reads PayU status off the post-back to the treasury only, until stopped', () => {
   const { watchStatus } = require('../payuQr');
   const { EventEmitter } = require('events');
