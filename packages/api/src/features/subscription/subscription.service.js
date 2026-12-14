@@ -185,7 +185,7 @@ function createSubscriptionService({ repo, cashfree, config, onPaid = async () =
       }
       const orderId = body.data && body.data.order && body.data.order.order_id;
       if (typeof orderId !== 'string' || !orderId) return { credited: false, reason: 'malformed' };
-      // ₹20 border-tax fee: its own table and settle (same re-fetch + amount check), never membership
+      // ₹15 border-tax fee: its own table and settle (same re-fetch + amount check), never membership
       if (settleFee && orderId.startsWith(BORDER_TAX.FEE_ORDER_PREFIX)) return { credited: false, ...(await settleFee(orderId)) };
       return settleFromGateway(orderId);
     },

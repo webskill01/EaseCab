@@ -23,7 +23,7 @@ describe('useSevaActions WhatsApp group', () => {
 })
 
 describe('useSevaActions Border Tax', () => {
-  it('opens for a non-member too (₹20 fee on the form), no gate', () => {
+  it('opens for a non-member too (₹15 fee on the form), no gate', () => {
     m.data = { isActive: false, hasAccess: false }
     const { result } = renderHook(() => useSevaActions())
     act(() => result.current.openBorderTax())

@@ -8,13 +8,13 @@ import { ConfirmValiditySheet } from '../ConfirmValiditySheet'
 const form = { stateCd: 'HP', seats: '4+1', taxMode: '1', days: 1, startAt: new Date('2026-12-05T03:00:00Z').toISOString(), vehicleNo: 'PB01E9454' }
 
 describe('ConfirmValiditySheet', () => {
-  it('non-member: tax + ₹20 + big total, two steps, Pay ₹20', () => {
-    renderWithIntl(<ConfirmValiditySheet form={form} feePaise={2000} onChange={() => {}} onContinue={() => {}} />)
+  it('non-member: tax + ₹15 + big total, two steps, Pay ₹15', () => {
+    renderWithIntl(<ConfirmValiditySheet form={form} feePaise={1500} onChange={() => {}} onContinue={() => {}} />)
     expect(screen.getByText('₹230')).toBeInTheDocument()
-    expect(screen.getByText('₹250')).toBeInTheDocument()
-    expect(screen.getByText('Pay ₹20 service charge')).toBeInTheDocument()
+    expect(screen.getByText('₹245')).toBeInTheDocument()
+    expect(screen.getByText('Pay ₹15 service charge')).toBeInTheDocument()
     expect(screen.getByText('Then pay ₹230 border tax on the govt page')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Pay ₹20' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pay ₹15' })).toBeInTheDocument()
   })
 
   it('member: tax only, no steps, Continue', () => {

@@ -253,9 +253,9 @@ const BORDER_TAX = Object.freeze({
   UNLOCK_BANK_PENDING_SEC: 3600, // portal: "pending at the bank side" (treasury down) → ask again after this, counts as a try
   UNLOCK_TTL_SEC: 86_400, // unlock status kept for the app this long
   CREATE_RATE_LIMIT: Object.freeze({ MAX_PER_WINDOW: 5, WINDOW_SEC: 3600 }),
-  // ₹20 service fee for users without app access (no membership / day pass), paid upfront in the app.
+  // ₹15 service fee for users without app access (no membership / day pass), paid upfront in the app.
   // A filing that ends failed/expired/cancelled hands the fee back as a credit for the next one.
-  FEE_PAISE: 2000, // was ₹25 till 2026-12-13
+  FEE_PAISE: 1500, // ₹25 till 2026-12-13, ₹20 till 2026-12-14
   FEE_ORDER_PREFIX: 'btf_', // Cashfree order ids: btf_ + 32 hex (sub_ = memberships)
   FEE_RATE_LIMIT: Object.freeze({ MAX_PER_WINDOW: 10, WINDOW_SEC: 3600 }), // order + verify calls per user
   // Upfront tax estimate from our own past quotes: of the newest SAMPLE, ≥3 and ≥90% agree (Part C rule)

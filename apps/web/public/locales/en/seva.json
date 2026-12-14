@@ -18,7 +18,7 @@
     "challan": "Challan",
     "waShort": "WhatsApp\nGroups",
     "papersShort": "RC\nDetails",
-    "fee": "Only ₹20"
+    "fee": "Only ₹15"
   },
   "wa": {
     "title": "Our WhatsApp Group",
@@ -160,7 +160,7 @@
       "vehicleLocked": "Your last payment for this vehicle is still open on the govt site. Free at {time} — we'll notify you.",
       "feePending": "Payment not confirmed yet. Try again in a minute.",
       "feeFailed": "Payment didn't go through. Try again.",
-      "feeRequired": "Pay the ₹20 service charge to start."
+      "feeRequired": "Pay the ₹15 service charge to start."
     },
     "prep": {
       "title": "Preparing your border tax payment",
@@ -281,7 +281,7 @@
       "payment": "Payment not received",
       "error": "Filing didn't finish"
     },
-    "feeNote": "₹20 service charge",
+    "feeNote": "₹15 service charge",
     "creditNote": "Service charge already paid — this filing is free.",
     "filter": {
       "all": "All",

@@ -33,7 +33,7 @@ const FROM = Object.freeze({
 });
 
 /**
- * Border-tax business rules (CLAUDE.md §4): free with access, else the ₹20 fee (credit), one live filing
+ * Border-tax business rules (CLAUDE.md §4): free with access, else the ₹15 fee (credit), one live filing
  * per vehicle, create rate limit, the status machine, bank hand-off, crash recovery.
  * `fees` (borderTaxFee.service) defaults to members-only: no access = no credit.
  * @param {{ repo: ReturnType<typeof import('./borderTax.repository').createBorderTaxRepository>, logger: import('pino').Logger, r2?: { presignGet: Function }, fees?: { takeCredit: Function, useCredit: Function } }} deps
@@ -101,7 +101,7 @@ function createBorderTaxService({ repo, logger, r2 = null, fees = null }) {
 
     /**
      * New filing from a validated borderTaxCreateSchema body; queued for the worker.
-     * Free with access (membership / day pass); everyone else needs a paid ₹20 fee credit — refused
+     * Free with access (membership / day pass); everyone else needs a paid ₹15 fee credit — refused
      * with 402 meta.feeRequired before anything else, so the app takes the fee first.
      * Govt portal busy (lanes full / lookup gap) → 429 with meta.retryAfter (sec): nothing is queued, so the
      * driver's timer never runs while the bot is not filing.

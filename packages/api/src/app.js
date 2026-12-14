@@ -254,7 +254,7 @@ function buildApp({ prisma, redis, logger, config, identity, smsOtp = null, test
     }
   };
   const subscriptionRepo = createSubscriptionRepository({ prisma, redis });
-  // ₹20 border-tax fee (Phase 35.7): its btf_ orders settle through the same Cashfree webhook
+  // ₹15 border-tax fee (Phase 35.7): its btf_ orders settle through the same Cashfree webhook
   const borderTaxRepo = createBorderTaxRepository({ prisma, redis });
   const borderTaxFees = createBorderTaxFeeService({
     repo: createBorderTaxFeeRepository({ prisma, redis }), cashfree, config,

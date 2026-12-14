@@ -51,7 +51,7 @@ const borderTaxCaptchaSchema = z
 
 const borderTaxFareSchema = z.object({ confirm: z.boolean() }).strict();
 
-/** POST /border-tax/fee/verify — the ₹20 fee order the modal just closed on (btf_ + 32 hex). */
+/** POST /border-tax/fee/verify — the ₹15 fee order the modal just closed on (btf_ + 32 hex). */
 /** GET /border-tax/estimate — the form's state / seats / mode / days. */
 const borderTaxEstimateQuerySchema = z.object({
   stateCd: z.enum(Object.keys(BORDER_TAX_STATES)),

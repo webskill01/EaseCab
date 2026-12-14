@@ -1,6 +1,6 @@
 import { apiFetch } from '@/lib/api/client'
 
-/** Border Tax API (docs/API.md "Border Tax"). Open to all; non-members pay the ₹20 fee first (402 meta.feeRequired otherwise). */
+/** Border Tax API (docs/API.md "Border Tax"). Open to all; non-members pay the ₹15 fee first (402 meta.feeRequired otherwise). */
 
 const json = (body) => ({ method: 'POST', body: JSON.stringify(body ?? {}) })
 
@@ -38,7 +38,7 @@ export async function getReceiptUrl(id) {
 /** Upfront tax guess from our past quotes. @returns {Promise<{taxPaise: ?number}>} */
 export const getEstimate = async ({ stateCd, seats, taxMode, days }) =>
   (await apiFetch(`/border-tax/estimate?${new URLSearchParams({ stateCd, seats, taxMode: taxMode || '1', days: String(days || 1) })}`)).data
-/** ₹20 fee: what this driver pays to file. @returns {Promise<{feePaise: number, credit: boolean}>} */
+/** ₹15 fee: what this driver pays to file. @returns {Promise<{feePaise: number, credit: boolean}>} */
 export const getFee = async () => (await apiFetch('/border-tax/fee')).data
 /** @returns {Promise<{orderId, paymentSessionId, amount, mode} | {alreadyPaid: true}>} */
 export const createFeeOrder = async () => (await apiFetch('/border-tax/fee', json())).data
