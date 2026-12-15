@@ -337,6 +337,18 @@ test('unlock: paid, no receipt, nothing pending → receipt list looked up and a
   assert.deepStrictEqual([u.rows.b1.status, u.rows.b1.receiptNo, u.pushed], ['paid', 'HRR9', ['b1']]);
 });
 
+test('unlock: Check Status opened a blank receipt (HP 65794409) → receipt list searched before giving up', async () => {
+  const blank = { rows: [{ paymentId: 'HPP1', amount: '100', result: 'unknown', note: '/public/reports/CustomerReceipt' }], retryAt: null };
+  const u = unlockSetup(PAID_NO_RECEIPT, blank, async () => ({ receiptNo: 'HPR9', pdf: Buffer.from('%PDF') }));
+  await u.unlock();
+  assert.deepStrictEqual([u.rows.b1.receiptNo, u.unlocks.b1.status, u.puts.length, u.pushed], ['HPR9', 'paid', 1, ['b1']]);
+  assert.doesNotMatch(u.alerts.join(), /unexpected portal answer/);
+  const none = unlockSetup(PAID_NO_RECEIPT, blank); // not on the list either → still failed + both alerts, never re-tapped
+  await none.unlock();
+  assert.deepStrictEqual([none.unlocks.b1.status, none.due.b1, none.pushed], ['failed', undefined, []]);
+  assert.match(none.alerts.join(), /unexpected portal answer.*PAID but no receipt/);
+});
+
 test('unlock: paid, no receipt anywhere → operator alerted to find it by hand, no "free" push', async () => {
   const u = unlockSetup(PAID_NO_RECEIPT, { rows: [], retryAt: null });
   await u.unlock();
