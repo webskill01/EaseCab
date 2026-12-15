@@ -230,9 +230,5 @@
     "removeBody": "Its rides will no longer show in your list. You can add it back anytime.",
     "removeOk": "Remove",
     "removeCancel": "Cancel"
-  },
-  "waDown": {
-    "title": "WhatsApp is having problems",
-    "sub": "Because WhatsApp is down, far fewer rides than normal are coming in. We're on it and it should be fixed within a day. Thanks for your patience 🙏"
   }
 }

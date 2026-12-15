@@ -13,7 +13,6 @@ import { membershipView, hasAppAccess, MEMBERSHIP_STATE } from '@/features/subsc
 import { SubTabs } from './SubTabs'
 import { CityFilter } from './CityFilter'
 import { FeedBanner } from './FeedBanner'
-import { WaDownBanner } from './WaDownBanner'
 import { LatePaidPopup } from '@/features/seva/components/LatePaidPopup'
 import { NotificationsButton } from './NotificationsButton'
 import { SevaStrip } from '@/features/seva/components/SevaStrip'
@@ -85,7 +84,7 @@ export function FeedScreen() {
   if (!gm.ready) return <div className="flex-1 bg-white" />
   return (
     <ModeView key={gm.on ? 'groups' : 'feed'} mode={gm.on ? 'groups' : 'feed'}>
-      {gm.on ? <><WaDownBanner /><GroupListScreen /></> : <ClassicFeed />}
+      {gm.on ? <GroupListScreen /> : <ClassicFeed />}
     </ModeView>
   )
 }
@@ -163,7 +162,6 @@ function ClassicFeed() {
       </div>
       <SevaStrip />
       <SubTabs sub={sub} onChange={setSub} dutiesCount={dutiesCountQuery.data ?? 0} />
-      <WaDownBanner />
       <FeedBanner membership={membership} onUpgrade={goMembership} />
     </div>
   )
