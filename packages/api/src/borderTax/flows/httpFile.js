@@ -75,6 +75,7 @@ async function fileHttp(page, job, io, probed) {
   [1, 2, 3].forEach((n) => io.progress?.(n));
   io.log(`http quote ₹${quote.taxPaise / 100} ${istInput(quote.from)} → ${istInput(quote.upto)}`);
   await io.confirmFare?.(quote);
+  await probed; // treasury unreachable → bank_down before a payment id locks the car (HR 9d05073a/2a1e2b84, 15 Dec)
   try {
     // from here the portal holds a payment id → any failure must clear the pending row (atBank)
     const pgi = await httpPay(quote);

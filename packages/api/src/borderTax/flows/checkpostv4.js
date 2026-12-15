@@ -274,11 +274,11 @@ async function fileCheckpost(page, job, io) {
   if (host && !(await treasuryUp(host))) throw portalError(BORDER_TAX_FAILURE.BANK_DOWN, `${host} unreachable`);
   if (!(await checkpostUp())) throw portalError(BORDER_TAX_FAILURE.PORTAL_DOWN, 'checkpost app bundle not cached and not downloading in time');
   // HR: find a proxy session that reaches eGRAS now, while Vahan runs, not after the declaration (~10 s saved,
-  // 2026-11-23). Awaited in bankHandoff, before Submit → a dead proxy still fails with no lock (bank_down).
+  // 2026-11-23). Awaited before Pay Online → a dead proxy still fails with no lock (bank_down).
   const cfg = TREASURY[job.stateCd];
   const halt = {};
   const probed = cfg?.probe && page.context().respawn ? pickSession(page.context(), cfg, page.context().respawn, io, halt) : null;
-  probed?.catch(() => {}); // its error surfaces when bankHandoff awaits it
+  probed?.catch(() => {}); // its error surfaces when the filing awaits it
   // filing ended before the bank (already_paid, captcha timeout…): stop probing (161c90ff kept going, 3 Dec)
   return fileWithProbe(page, job, io, probed).catch((e) => { stopProbe(halt); throw e; });
 }
@@ -297,6 +297,7 @@ async function fileWithProbe(page, job, io, probed) {
   // driver OKs the real amount before Pay Online, which locks the vehicle ~30 min (user, 2026-11-21: 1 in 3
   // filings timed out unpaid at the QR, each leaving a lock; replaces the 2026-11-06 "no stop here")
   await io.confirmFare?.(quote);
+  await probed; // same as httpFile: no Pay Online while the treasury is unreachable
   const pay = { clicked: false };
   await disclaimerStep(page, io, pay).catch((e) => { throw pay.clicked ? Object.assign(e, { atBank: true }) : e; });
   // past Pay Online: any failure must clear the pending row (HR ed9c8959 had no clear, no push)
