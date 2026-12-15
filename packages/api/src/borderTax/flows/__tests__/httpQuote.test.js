@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { pickSlabs, calcBody } = require('../httpQuote');
+const { formCategory, pickSlabs, calcBody } = require('../httpQuote');
 
 // Slab rows shaped like taxSlab/getStateWise (HP class-71 set, read live 30 Nov); codes as the portal has them
 const PUR = { 99: { code: 99, descr: 'Service/User Charge', slNo: 7 }, 60: { code: 60, descr: 'Cess', slNo: 11 }, 105: { code: 105, descr: 'Special Road Tax', slNo: 40 } };
@@ -34,6 +34,20 @@ test('pickSlabs HR: no driver deduction, fuel ignored when the screen has no fue
   const hr = [slab(1, 105, { permit: 0, fuel: null }), slab(6196, 105, { permit: 0, fuel: null, lo: 4, hi: 12 })];
   const got = pickSlabs(hr, CAR, { ...FORM, fuel: false }, { ...HP_JOB, stateCd: 'HR', permitType: '0' });
   assert.deepStrictEqual(got.map((s) => s.slabCode), [6196]);
+});
+
+test('formCategory: Vahan LPV on a class the state lists only as MPV → MPV, and its slab is found', () => {
+  const mpv = { ...slab(6201, 105, { permit: 0, cls: 70, lo: 7, hi: 17 }), vehicleCategory: { code: 'MPV' } };
+  const van = { ...CAR, vhClass: 70, seatCap: 13 };
+  const form = { ...FORM, fuel: false };
+  const job = { ...HP_JOB, stateCd: 'HR', permitType: '0' };
+  const vchCatg = formCategory([mpv, ...HP_SLABS], van, form);
+  assert.strictEqual(vchCatg, 'MPV');
+  assert.deepStrictEqual(pickSlabs([mpv], { ...van, vchCatg }, form, job).map((s) => s.slabCode), [6201]);
+  // no guessing: two other categories offered, or no category field on the screen → Vahan's stays
+  assert.strictEqual(formCategory([mpv, { ...mpv, vehicleCategory: { code: 'HPV' } }], van, form), 'LPV');
+  assert.strictEqual(formCategory([mpv], van, { ...form, vehicleCategory: false }), 'LPV');
+  assert.strictEqual(formCategory(HP_SLABS, CAR, FORM), 'LPV');
 });
 
 test('calcBody: rows in purCdSlNo order (portal sorts), IST dates, vehicle numbers from Vahan', () => {

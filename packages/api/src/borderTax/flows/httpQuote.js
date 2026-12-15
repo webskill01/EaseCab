@@ -50,6 +50,17 @@ let directLockedUntil = 0; // ponytail: per process (the worker is one); share v
 const code = (x) => String(x && typeof x === 'object' ? x.code : x);
 
 /**
+ * The vehicle category the form would hold. Vahan's own, unless the state has no slab for it and offers exactly one
+ * other for this class: the browser picks that (checkpostv4 fillCategory). HR 270d00cd 15 Dec: class 70 LPV, MPV only.
+ */
+function formCategory(slabs, v, form) {
+  if (!form.vehicleCategory) return v.vchCatg;
+  const offered = new Set(slabs.filter((s) => code(s.vehicleClass) === code(v.vhClass) && code(s.vehicleType) === code(v.classType))
+    .map((s) => code(s.vehicleCategory)));
+  return offered.size === 1 ? [...offered][0] : v.vchCatg;
+}
+
+/**
  * The slabs the portal would send to CalculationForPayment.
  * @param {object[]} slabs taxSlab/getStateWise
  * @param {{ vhClass: number, classType: number, vchCatg: string, fuel: number, seatCap: number, sleeperCap: number, standCap: number }} v VahanDtls
@@ -244,6 +255,7 @@ async function quoteVia(job, { readCaptcha, log = () => {} }, fetch) {
   const paid = await call(API.REPORT, 'report/checkAlreadyPaidTax', { regnNo: j.vehicleNo, stateCd: j.stateCd, purCd: 58,
     checkpostModule: MODULE, taxFrom: paidArg(from, dateOnly), taxUpto: paidArg(upto, dateOnly) });
   if (paid !== 'fail') throw portalError(BORDER_TAX_FAILURE.ALREADY_PAID, 'Tax already paid for this periods.');
+  v = { ...v, vchCatg: formCategory(setup.slabs, v, setup.form) }; // also what payBody sends
   const slabs = pickSlabs(setup.slabs, v, setup.form, j);
   if (!slabs.length) throw portalError(BORDER_TAX_FAILURE.NO_TAX_MODE, `http quote: no slab for class ${v.vhClass} seats ${v.seatCap}`);
   const calc = await call(API.TAX, 'tax/fee/CalculationForPayment',
@@ -271,4 +283,4 @@ async function httpPay({ from, upto, pay: { call, job, v, setup, district, calc 
   return { pgiUrl: setup.pgiUrl, response: String(res.response), paymentId: String(res.paymentId), amount: String(res.amount) };
 }
 
-module.exports = { httpQuote, httpPay, pickSlabs, calcBody, fromTaxTo, pickDistrict, lapsedValidity, clearSetupCache: () => setupCache.clear() };
+module.exports = { httpQuote, httpPay, formCategory, pickSlabs, calcBody, fromTaxTo, pickDistrict, lapsedValidity, clearSetupCache: () => setupCache.clear() };
