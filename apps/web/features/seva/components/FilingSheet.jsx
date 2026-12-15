@@ -74,7 +74,7 @@ function FilingLine({ f }) {
   )
 }
 
-/** Pending-lock clear: status line + "Clear lock" (vehicle_pending only). */
+/** Pending-lock clear: status line + "Clear lock" (vehicle_pending only). It is the main button and Try again waits for it: a driver refiled 5x in 10 min into the same lock (15 Dec). */
 function UnlockBox({ f }) {
   const t = useTranslations('seva')
   const { unlock } = useBorderTaxActions()
@@ -85,7 +85,7 @@ function UnlockBox({ f }) {
     <>
       {u && <p className="rounded-xl bg-ec-bg px-3 py-2 text-center text-[13px] font-semibold text-ec-ink60" role="status">{t(`bt.unlock.${u.status}`, { time: at.time, no: u.receiptNo || '' })}</p>}
       {canUnlock(f) && (
-        <Button type="button" size="lg" variant="outline" className="w-full" disabled={unlock.isPending} onClick={() => unlock.mutate(f.id)}>
+        <Button type="button" size="lg" className="w-full" disabled={unlock.isPending} onClick={() => unlock.mutate(f.id)}>
           {unlock.isPending ? t('bt.unlock.sending') : t('bt.unlock.button')}
         </Button>
       )}
@@ -125,7 +125,7 @@ function ResultSheet({ f, onClose, onRetry }) {
         {(failed || f.status === S.HANDED_OFF) && <UnlockBox f={f} />}
         {(failed || (paid && !fetching && !gone && (!f.receiptNo || receipt.isError))) && (
           <>
-            {failed && !BT_FAIL_NO_RETRY.includes(f.failureCode) && (!f.unlock || f.unlock.status === BT_UNLOCK.CLEARED) && (
+            {failed && !BT_FAIL_NO_RETRY.includes(f.failureCode) && (f.unlock ? f.unlock.status === BT_UNLOCK.CLEARED : !canUnlock(f)) && (
               <Button type="button" size="lg" className="w-full" onClick={() => onRetry(f)}>{t(alreadyPaid ? 'bt.live.changeDate' : 'bt.live.retry')}</Button>
             )}
             <a href={supportHref()} onClick={guardSupport} target="_blank" rel="noopener noreferrer" className={`${buttonVariants({ variant: 'outline', size: 'lg' })} w-full gap-2`}>
