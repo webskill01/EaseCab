@@ -37,6 +37,7 @@ const INSURANCE_RETRIES = 2;
 const INSURANCE_GAP_MS = 10_000; // was 20 s: the driver sees a real lapse ~20 s sooner
 const VAHAN_CAPTCHA_LEN = 6; // portal: "Captcha must be six characters"
 const CALC_MS = 30_000;
+const CALC_FIRST_MS = 10_000; // Calculate answers within 3 s or never (25 browser filings, Dec 2026)
 const MODES_MS = 15_000;
 // UP AITP+AC filed straight after the selects quoted ₹0 ("Road Tax amount is zero", 2026-11-12); the same
 // form with a 1s pause (recon) quoted ₹150 — let the portal register the permit/service first
@@ -216,8 +217,23 @@ async function setWindow(page, job, start, dateOnly) {
   return { from, upto: fromPortal(await page.inputValue('#uptpDate')) };
 }
 
+/**
+ * Calculate, once more when nothing comes back: the portal's already-paid check hung, no error shown (HR 270d00cd 15 Dec,
+ * 4829af18 16 Dec). Safe to repeat: no Vahan lookup, no payment yet, and a late first answer replaces the same table.
+ */
+async function pressCalculate(page, io) {
+  // a tax row or a portal alert
+  const answered = (timeout) => page.waitForFunction(() => [...document.querySelectorAll('table tr')].filter((r) => r.offsetParent).length > 1
+    || document.querySelector('.modal.show, .swal2-popup'), null, { timeout }).then(() => true, () => false);
+  await visibleBtn(page, 'Calculate').click();
+  if (await answered(CALC_FIRST_MS)) return;
+  io.log?.('no tax amount yet — Calculate once more');
+  await visibleBtn(page, 'Calculate').dispatchEvent('click'); // DOM click: the portal's loader may cover the button
+  await answered(CALC_MS);
+}
+
 /** Calculates tax. "Already paid" stops the filing — the driver picks new dates (no silent shift). */
-async function taxStep(page, job) {
+async function taxStep(page, job, io) {
   const mode = job.taxMode || TAX_MODE.DAYS;
   // some vehicles get no tax mode at all (RJ, PB01G9377) — fail clearly instead of hanging
   const hasModes = await page.waitForFunction((m) => [...(document.querySelector('#floatingtaxmode')?.options || [])]
@@ -227,10 +243,7 @@ async function taxStep(page, job) {
   await page.selectOption('#floatingtaxmode', mode);
   const dateOnly = (await page.getAttribute('#floatingTaxfrom', 'type')) === 'date';
   const { from, upto } = await setWindow(page, job, new Date(job.startAt), dateOnly);
-  await visibleBtn(page, 'Calculate').click();
-  // HP can take well over 4s: wait for a tax row or a portal alert
-  await page.waitForFunction(() => [...document.querySelectorAll('table tr')].filter((r) => r.offsetParent).length > 1
-    || document.querySelector('.modal.show, .swal2-popup'), null, { timeout: CALC_MS }).catch(() => {});
+  await pressCalculate(page, io);
   const alert = await alertText(page);
   if (ALREADY_PAID.test(alert)) throw portalError(BORDER_TAX_FAILURE.ALREADY_PAID, alert);
   if (alert) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, alert);
@@ -291,7 +304,7 @@ async function fileWithProbe(page, job, io, probed) {
   watchApi(page, io, job); // payload shapes for the HTTP filing (30 Nov) — masked, no values
   await vahanLookup(page, job, io);
   io.progress?.(2); // vehicle details + checkpost accepted
-  const quote = await taxStep(page, job);
+  const quote = await taxStep(page, job, io);
   io.progress?.(3); // tax quoted; now the bank / payment page
   io.log(`quote ₹${quote.taxPaise / 100} ${istInput(quote.from)} → ${istInput(quote.upto)}`);
   // driver OKs the real amount before Pay Online, which locks the vehicle ~30 min (user, 2026-11-21: 1 in 3
@@ -307,4 +320,4 @@ async function fileWithProbe(page, job, io, probed) {
   throw portalError(BORDER_TAX_FAILURE.NO_QR, `no in-app QR page (bank ${new URL(handoff.action).hostname})`);
 }
 
-module.exports = { fileCheckpost, vahanLookup, istInput, portalWindow, fromPortal, vahanRefusal, entryUrl };
+module.exports = { fileCheckpost, vahanLookup, pressCalculate, istInput, portalWindow, fromPortal, vahanRefusal, entryUrl };
