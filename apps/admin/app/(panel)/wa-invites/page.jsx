@@ -2,6 +2,7 @@
 
 import { Link2, Search, ExternalLink, Ban, Undo2, Users, Smartphone, Clock } from 'lucide-react'
 import { useWaInvites } from '@/features/wa-invites/hooks/useWaInvites'
+import { AutoJoinBar } from '@/features/wa-invites/components/AutoJoinBar'
 import { PageHeader } from '@/features/shell/components/PageHeader'
 import { Segmented } from '@/features/shell/components/Segmented'
 import { QueryState } from '@/features/shell/components/QueryState'
@@ -86,6 +87,8 @@ export default function WaInvitesPage() {
         description="WhatsApp group links shared in any group the bot's sessions are in, each listed once however often it is shared. Join opens WhatsApp and moves the link to Request sent; once any session is in the group it moves to Joined by itself. Later parks a link to keep New fresh. Avoid hides it for good."
         actions={<span className={pill({ tone: 'blue' })}>{Object.values(g.counts).reduce((a, n) => a + n, 0)} links fetched</span>}
       />
+
+      <AutoJoinBar />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative sm:w-72">

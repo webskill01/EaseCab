@@ -11,7 +11,7 @@ const { DisconnectReason } = require('@whiskeysockets/baileys');
 const {
   createCityResolver, createAlerter, createTelegramNotifier, BOT_FILTERS_CHANGED_CHANNEL, BOT_GROUPS_CHANGED_CHANNEL,
   BOT_HEALTH, BOT_LOST_MSGS_KEY, BOT_SESSIONS_CHANGED_CHANNEL, BOT_PAIR_CMD_CHANNEL, botSlotStatsKey, botSlotGroupsKey,
-  botSlotRidesKey, botSlotLagKey, WA_SESSIONS, WA_INVITES,
+  botSlotRidesKey, botSlotLagKey, WA_SESSIONS, WA_INVITES, WA_INVITE_JOIN,
 } = require('@easecab/shared');
 const { createRideRepository } = require('./features/ingest/rideRepository');
 const { createProcessMessage } = require('./features/ingest/processMessage');
@@ -22,6 +22,7 @@ const { createNumberPool } = require('./features/whatsapp/numberPool');
 const { createFilterStore } = require('./features/filters/filterStore');
 const { createGroupStore } = require('./features/groups/groupStore');
 const { createInviteCatcher } = require('./features/invites/inviteCatcher');
+const { createInviteJoiner } = require('./features/invites/inviteJoiner');
 const { createSessionStore } = require('./features/sessions/sessionStore');
 const { createPairingManager, moveAside } = require('./features/sessions/pairingManager');
 
@@ -166,6 +167,8 @@ async function main() {
     invites,
   });
   pool.start();
+  const joiner = createInviteJoiner({ prisma, redis, logger, notify, slots: sessionStore.enabledSlots, sockFor: pool.sockFor });
+  const joinTick = setInterval(() => joiner.tick(), WA_INVITE_JOIN.TICK_MS);
   const pairing = createPairingManager({
     redis, logger, registry, pool, busy, sessions: sessionStore, connectionFactory: createConnection,
   });
@@ -207,6 +210,7 @@ async function main() {
     logger.info({ signal }, 'shutting down');
     clearInterval(refresh);
     clearInterval(recheck);
+    clearInterval(joinTick);
     clearInterval(lostLog);
     try {
       pool.stop();

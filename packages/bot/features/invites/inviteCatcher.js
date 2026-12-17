@@ -10,6 +10,9 @@ const PREVIEW_STATUSES = new Set(OPEN);
 const AUTO_AVOID = [WA_INVITE_STATUS.NEW, WA_INVITE_STATUS.LATER];
 const GONE_CODES = new Set([400, 401, 404, 406, 410]); // 400 bad-request = reset link (seen live 2026-11-19)
 
+/** WhatsApp's code for a failed invite call: Baileys puts it in err.data; Boom's output.statusCode is then a default 500. */
+const inviteErrorCode = (err) => Number(err?.data ?? err?.output?.statusCode) || null;
+
 /**
  * Group-link catcher (Phase 29). Every group message on every session goes through
  * `see`; chat.whatsapp.com invite codes are upserted once into wa_invite_links (a
@@ -52,8 +55,7 @@ function createInviteCatcher({ prisma, logger, isKnownGroup }) {
         await prisma.waInviteLink.updateMany({ where: { code, status: { in: AUTO_AVOID } }, data: { status: WA_INVITE_STATUS.AVOIDED } });
       }
     } catch (err) {
-      // Baileys puts WhatsApp's IQ error code in err.data; Boom's output.statusCode is then a default 500.
-      const errCode = Number(err?.data ?? err?.output?.statusCode); // not `code`: that is the invite code below
+      const errCode = inviteErrorCode(err); // not `code`: that is the invite code below
       if (!GONE_CODES.has(errCode)) {
         logger.warn({ err: err.message, errCode }, 'invite preview failed; left unresolved');
         // a recheck that fails (436 growth-locked, dropped socket) waits a full day, not every sweep; first previews stay null → retried on next sighting
@@ -163,4 +165,4 @@ function createInviteCatcher({ prisma, logger, isKnownGroup }) {
   };
 }
 
-module.exports = { createInviteCatcher };
+module.exports = { createInviteCatcher, GONE_CODES, inviteErrorCode };

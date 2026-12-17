@@ -46,7 +46,7 @@ const RUN = Object.freeze({
  * @param {Set<string>} [deps.busy] - slots a pairing run owns right now (never supervised meanwhile)
  * @param {(slot: string, phone: string) => void} [deps.onPhone] - linked number seen on open
  * @param {(slot: string, jids: string[]) => void} [deps.onGroups] - groups seen on connect
- * @returns {{ start: Function, stop: Function, rescan: Function, release: Function }}
+ * @returns {{ start: Function, stop: Function, rescan: Function, release: Function, sockFor: (slot: string) => ?object }} sockFor = the open socket, else null
  */
 function createNumberPool({
   groups, onMessage, logger, redis, alerter, registry, connectionFactory, loggedOutCode,
@@ -232,7 +232,7 @@ function createNumberPool({
     }
 
     const live = () => run === RUN.OPEN || run === RUN.CONNECTING;
-    return { connect, checkStall, stop, run: () => run, lastMsgAt: () => lastMsgAt, silence: () => ({ live: live(), lastMsgAt, startedAt }) };
+    return { connect, checkStall, stop, run: () => run, sock: () => (run === RUN.OPEN ? sock : null), lastMsgAt: () => lastMsgAt, silence: () => ({ live: live(), lastMsgAt, startedAt }) };
   }
 
   /**
@@ -294,7 +294,7 @@ function createNumberPool({
     sups.forEach((s) => s.stop());
   }
 
-  return { start, stop, rescan, release };
+  return { start, stop, rescan, release, sockFor: (slot) => sups.get(slot)?.sock() || null };
 }
 
 module.exports = { createNumberPool };

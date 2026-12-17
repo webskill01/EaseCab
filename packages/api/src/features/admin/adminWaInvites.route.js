@@ -1,7 +1,7 @@
 'use strict';
 
 const express = require('express');
-const { adminWaInvitesQuerySchema, adminWaInvitePatchSchema, adminWaGroupIdParamSchema } = require('@easecab/shared');
+const { adminWaInvitesQuerySchema, adminWaInvitePatchSchema, adminWaInviteAutoJoinSchema, adminWaGroupIdParamSchema } = require('@easecab/shared');
 const { validate } = require('../../middleware/validate');
 const { sendSuccess } = require('../../http/respond');
 
@@ -19,6 +19,13 @@ function createAdminWaInvitesRouter({ service, requireAdmin }) {
   router.get('/', validate(adminWaInvitesQuerySchema, 'query'), async (req, res) => {
     const { items, page, limit, total, counts } = await service.list(req.valid.query);
     sendSuccess(res, { data: { links: items, counts }, meta: { page, limit, total } });
+  });
+
+  router.get('/auto-join', async (_req, res) => {
+    sendSuccess(res, { data: await service.autoJoin() });
+  });
+  router.patch('/auto-join', validate(adminWaInviteAutoJoinSchema), async (req, res) => {
+    sendSuccess(res, { data: await service.setAutoJoin(req.valid.body) });
   });
 
   router.patch('/:id', validate(adminWaGroupIdParamSchema, 'params'), validate(adminWaInvitePatchSchema), async (req, res) => {

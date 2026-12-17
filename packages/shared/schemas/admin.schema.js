@@ -184,6 +184,9 @@ const adminWaInvitePatchSchema = z
   .object({ status: z.enum([WA_INVITE_STATUS.NEW, WA_INVITE_STATUS.REQUESTED, WA_INVITE_STATUS.LATER, WA_INVITE_STATUS.AVOIDED]) })
   .strict();
 
+/** Switch one session's auto-join of caught links on or off. */
+const adminWaInviteAutoJoinSchema = z.object({ slot: z.string().trim().min(1).max(40), on: z.boolean() }).strict();
+
 /** Founder payments list (offset, admin §8). */
 const adminFounderPaymentsQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
@@ -238,6 +241,7 @@ module.exports = {
   adminWaGroupIdParamSchema,
   adminWaInvitesQuerySchema,
   adminWaInvitePatchSchema,
+  adminWaInviteAutoJoinSchema,
   adminLoginSchema,
   adminVerificationsQuerySchema,
   adminReviewActionSchema,

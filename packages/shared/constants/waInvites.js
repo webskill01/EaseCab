@@ -1,5 +1,7 @@
 'use strict';
 
+const { redisKey } = require('./redis');
+
 /**
  * WhatsApp group-link catcher (Phase 29). easecab-bot pulls chat.whatsapp.com invite
  * links out of every group message on every session; one row per invite code, however
@@ -36,6 +38,25 @@ const WA_INVITES = Object.freeze({
   MAX_PAGE_SIZE: 200,
 });
 
+/**
+ * Auto-join (2026-12-17): each number switched on joins NEW links, biggest group first, ~2 an
+ * hour over 14 daytime hours, with its own count and cooldown. ~100 joins in one sitting earned a 2-3 day WhatsApp cooldown by hand.
+ */
+const WA_INVITE_JOIN = Object.freeze({
+  TICK_MS: 60 * 1000,
+  START_HOUR_IST: 8,
+  END_HOUR_IST: 22,
+  GAP_MIN_MS: 22 * 60 * 1000,
+  GAP_MAX_MS: 38 * 60 * 1000,
+  DAILY_MAX: 28,
+  COOLDOWN_MS: 3 * 24 * 60 * 60 * 1000,
+  MAX_FAILS: 3, // refusals in a row that count as a cooldown
+  RATE_LIMIT_CODE: 429,
+  ALREADY_IN_CODE: 409,
+});
+/** Per-session hash: on ('1'/'0', admin writes) + nextAt, day, count, fails, pausedUntil (bot writes). @param {string} slot */
+const botInviteJoinKey = (slot) => redisKey('bot', 'invite_join', slot);
+
 /** Every distinct invite code in a message, in order. @param {string} text @returns {string[]} */
 function extractInviteCodes(text) {
   const out = new Set();
@@ -48,4 +69,4 @@ function isSpamGroupName(name) {
   return Boolean(name) && WA_INVITES.SPAM_NAME_RE.test(name.normalize('NFKC'));
 }
 
-module.exports = { WA_INVITE_STATUS, WA_INVITES, extractInviteCodes, isSpamGroupName };
+module.exports = { WA_INVITE_STATUS, WA_INVITES, WA_INVITE_JOIN, botInviteJoinKey, extractInviteCodes, isSpamGroupName };

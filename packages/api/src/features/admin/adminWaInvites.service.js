@@ -1,6 +1,6 @@
 'use strict';
 
-const { AppError, ERROR_CODES, WA_INVITES } = require('@easecab/shared');
+const { AppError, ERROR_CODES, WA_INVITES, WA_INVITE_JOIN, botInviteJoinKey } = require('@easecab/shared');
 const { createGroupMembership } = require('./waGroupMembership');
 
 /**
@@ -13,7 +13,35 @@ const { createGroupMembership } = require('./waGroupMembership');
  * @param {import('ioredis').Redis} deps.redis
  */
 function createAdminWaInvitesService({ repo, groupsRepo, redis }) {
+  /** Every session's auto-join switch, today's count and cooldown. */
+  async function autoJoin() {
+    const sessions = await groupsRepo.sessions();
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    const states = await Promise.all(sessions.map(({ slot }) => redis.hgetall(botInviteJoinKey(slot))));
+    return {
+      dailyMax: WA_INVITE_JOIN.DAILY_MAX,
+      sessions: sessions.map(({ slot, name }, i) => {
+        const s = states[i];
+        const pausedUntil = Number(s.pausedUntil || 0);
+        return {
+          slot, name, on: s.on === '1',
+          today: s.day === today ? Number(s.count || 0) : 0,
+          pausedUntil: pausedUntil > Date.now() ? pausedUntil : null,
+        };
+      }),
+    };
+  }
+
   return {
+    autoJoin,
+
+    /** Switch one session on / off; its count and cooldown are kept. NOT_FOUND for an unknown slot. */
+    async setAutoJoin({ slot, on }) {
+      if (!(await groupsRepo.sessions()).some((x) => x.slot === slot)) throw AppError.fromCode(ERROR_CODES.NOT_FOUND);
+      await redis.hset(botInviteJoinKey(slot), { on: on ? 1 : 0 });
+      return autoJoin();
+    },
+
     async list({ page, limit, q, status }) {
       const { rows, total, counts } = await repo.list({ page, limit, q, status });
       const sources = [...new Set(rows.map((r) => r.sourceGroupJid).filter(Boolean))];
