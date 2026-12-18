@@ -10,8 +10,11 @@ const PREVIEW_STATUSES = new Set(OPEN);
 const AUTO_AVOID = [WA_INVITE_STATUS.NEW, WA_INVITE_STATUS.LATER];
 const GONE_CODES = new Set([400, 401, 404, 406, 410]); // 400 bad-request = reset link (seen live 2026-11-19)
 
-/** WhatsApp's code for a failed invite call: Baileys puts it in err.data; Boom's output.statusCode is then a default 500. */
-const inviteErrorCode = (err) => Number(err?.data ?? err?.output?.statusCode) || null;
+/**
+ * WhatsApp's own code for a failed invite call (Baileys puts it in err.data), else null. Boom's
+ * output.statusCode is Baileys' own (428 connection closed, 408 timeout) and says nothing about the link.
+ */
+const inviteErrorCode = (err) => Number(err?.data) || null;
 
 /**
  * Group-link catcher (Phase 29). Every group message on every session goes through

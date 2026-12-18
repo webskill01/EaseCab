@@ -39,7 +39,7 @@ const WA_INVITES = Object.freeze({
 });
 
 /**
- * Auto-join (2026-12-17): each number switched on joins NEW links, biggest group first, ~2 an
+ * Auto-join (2026-12-17): each number switched on joins NEW links, northern names first, then biggest, ~2 an
  * hour over 14 daytime hours, with its own count and cooldown. ~100 joins in one sitting earned a 2-3 day WhatsApp cooldown by hand.
  */
 const WA_INVITE_JOIN = Object.freeze({
@@ -49,13 +49,50 @@ const WA_INVITE_JOIN = Object.freeze({
   GAP_MIN_MS: 22 * 60 * 1000,
   GAP_MAX_MS: 38 * 60 * 1000,
   DAILY_MAX: 28,
+  // Backup joining (and asking for links) is built but on hold: the user says when (2026-12-18).
+  BACKUPS_ON: false,
+  MAX_GROUPS: 700, // a number stops joining here, so the groups stay split between the spares
+  // A number that is switched off asks WhatsApp for links of groups it is in (a read, mostly refused to non-admins).
+  ASK_GAP_MIN_MS: 25 * 60 * 1000,
+  ASK_GAP_MAX_MS: 40 * 60 * 1000,
+  LOCKED_RETRY_MS: 3 * 24 * 60 * 60 * 1000, // backup group closed to link joins for now (436)
   COOLDOWN_MS: 3 * 24 * 60 * 60 * 1000,
   MAX_FAILS: 3, // refusals in a row that count as a cooldown
   RATE_LIMIT_CODE: 429,
   ALREADY_IN_CODE: 409,
+  ALREADY_ASKED_CODE: 304, // "already-exists" (seen live 2026-12-18): taken as our join request still waiting
 });
-/** Per-session hash: on ('1'/'0', admin writes) + nextAt, day, count, fails, pausedUntil (bot writes). @param {string} slot */
+/** Per-session hash: on ('1'/'0', admin writes) + nextAt, nextAskAt, day, startDay, count, fails, pausedUntil (bot writes). @param {string} slot */
 const botInviteJoinKey = (slot) => redisKey('bot', 'invite_join', slot);
+
+/** Backup joins, one hash: group jid / invite code / ask:<slot>:<jid> -> 0 (never again) or epoch ms to retry at. */
+const botInviteTriedKey = () => redisKey('bot', 'invite_tried');
+
+// Places in a group's name. North = where our rides are (Punjab, Haryana, Delhi NCR, hills).
+// Rajasthan and UP are in neither list on purpose: near enough to join after the north.
+const NORTH_RE = /punjab|panjab|\b(?:pb|hr)\s?\d{2}\b|\bpb\b|haryana|(?<!\d\s?)\bhr\b|delhi|\bncr\b|chandigarh|\bchd\b|mohali|panchkula|zirr?a?kpur|zirkapur|kangra|dharamsh?ala|sirsa|tri\s?city|ludhiana|amritsar|jalandhar|patiala|bathinda|pathankot|ambala|karnal|kurukshetra|panipat|gurgaon|gurugram|noida|faridabad|ghaziabad|himachal|shimla|manali|\bhp\b|jammu|kashmir|srinagar|katra\b|uttarakhand|dehradun|haridwar|rishikesh|hisar|rohtak|sonipat|north(?!\s*-?\s*east)|पंजाब|दिल्ली|हरियाणा|चंडीगढ़|हिमाचल|ਪੰਜਾਬ|ਚੰਡੀਗੜ੍ਹ/i;
+const OUTSIDE_RE = /mumbai|\bpune\b|pimpri|mahara(?:sh|s)h?tra|chinchwad|\bpcmc\b|bombay|nashik|nagpur|thane\b|\bgoa\b|gujr?a?rat|ahmedabad|\bsurat\b|\bvapi\b|vadodara|baroda|rajkot|bangalore|bengaluru|karnataka|mysore|mysuru|chennai|tamil|\btn\b|coimbatore|madurai|kerala|kochi|cochin|hyderabad|telangana|andhra|vizag|vijayawada|tirupati|kolkata|bengal|siliguri|bihar|patna|muzaffarpur|siwan\b|andaman|jharkhand|ranchi|odisha|orissa|bhubaneswar|assam|guwahati|north\s*-?\s*east|indore|bhopal|ujjain|madhya|\bm\.?p\b|raipur|\bcg\b|chh?attisgarh|\bsouth\b|shirdi|पुणे|नाशिक|ट्रॅव्हल|पिंपरी|मुंबई|महाराष्ट्र|गुजरात|बिहार|दरभंगा|पटना|रायपुर|इंदौर|भोपाल/i;
+
+/** Auto-join order by the group's name: 0 = northern, 1 = all-India / unclear, 2 = clearly elsewhere (kept, not joined). @param {?string} name */
+function inviteRegion(name) {
+  const s = String(name || '').normalize('NFKC').replace(/_/g, ' ');
+  if (NORTH_RE.test(s)) return 0;
+  return OUTSIDE_RE.test(s) ? 2 : 1;
+}
+
+/**
+ * Groups our other numbers are in that no spare is in. One spare per group is enough, which
+ * keeps the groups divided between the spares.
+ * @param {Map<string, Set<string>>} members - slot -> group jids
+ * @param {string[]} spares - slots that do the backup joining
+ * @returns {Map<string, number>} jid -> how many of our numbers are in it
+ */
+function backupNeeds(members, spares) {
+  const needs = new Map();
+  for (const jid of [...members.values()].flatMap((jids) => [...jids])) needs.set(jid, (needs.get(jid) || 0) + 1);
+  for (const slot of spares) for (const jid of members.get(slot)) needs.delete(jid);
+  return needs;
+}
 
 /** Every distinct invite code in a message, in order. @param {string} text @returns {string[]} */
 function extractInviteCodes(text) {
@@ -69,4 +106,4 @@ function isSpamGroupName(name) {
   return Boolean(name) && WA_INVITES.SPAM_NAME_RE.test(name.normalize('NFKC'));
 }
 
-module.exports = { WA_INVITE_STATUS, WA_INVITES, WA_INVITE_JOIN, botInviteJoinKey, extractInviteCodes, isSpamGroupName };
+module.exports = { WA_INVITE_STATUS, WA_INVITES, WA_INVITE_JOIN, botInviteJoinKey, botInviteTriedKey, inviteRegion, backupNeeds, extractInviteCodes, isSpamGroupName };

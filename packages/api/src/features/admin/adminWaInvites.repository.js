@@ -27,6 +27,16 @@ function createAdminWaInvitesRepository({ prisma }) {
       return { rows, total, counts };
     },
 
+    /** How many of these groups have a link that isn't dead or avoided. @param {string[]} jids @returns {Promise<number>} */
+    async countGroupsWithLink(jids) {
+      if (!jids.length) return 0;
+      const rows = await prisma.waInviteLink.findMany({
+        where: { groupJid: { in: jids }, status: { notIn: [WA_INVITE_STATUS.INVALID, WA_INVITE_STATUS.AVOIDED] } },
+        distinct: ['groupJid'], select: { groupJid: true },
+      });
+      return rows.length;
+    },
+
     /** @returns {Promise<object|null>} the updated link, or null if the id doesn't exist. */
     async setStatus(id, status) {
       const { count } = await prisma.waInviteLink.updateMany({ where: { id }, data: { status } });

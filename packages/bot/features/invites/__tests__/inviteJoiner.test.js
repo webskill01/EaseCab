@@ -9,7 +9,9 @@ const NOON = Date.UTC(2026, 11, 18, 6, 30); // 12:00 IST
 const HOUR = 60 * 60 * 1000;
 const fail = (data) => Object.assign(new Error('refused'), { data });
 
-function setup({ state = {}, info = async () => ({}), accept = async () => 'g1@g.us', sock } = {}) {
+const noBackups = { pick: async () => null, skip: async () => {}, ask: async () => ({ rateLimited: false }) };
+
+function setup({ state = {}, groups = 0, backups = noBackups, fresh = [{ id: 'l1', code: 'CODE', groupJid: 'g1@g.us', size: 900 }], info = async () => ({}), accept = async () => 'g1@g.us', sock } = {}) {
   const hash = { on: '1', ...state };
   const marks = [];
   const notes = [];
@@ -17,11 +19,12 @@ function setup({ state = {}, info = async () => ({}), accept = async () => 'g1@g
   const live = sock === null ? null : { groupGetInviteInfo: info, groupAcceptInvite: async (c) => { calls.join += 1; return accept(c); } };
   const joiner = createInviteJoiner({
     prisma: { waSession: { findUnique: async () => ({ name: 'Pardhan 2' }) }, waInviteLink: {
-      findFirst: async (q) => { calls.query = q; return { id: 'l1', code: 'CODE', groupJid: 'g1@g.us', size: 900 }; },
+      findMany: async (q) => { calls.query = q; return fresh; },
       updateMany: async (a) => { marks.push(a.data.status); },
     } },
-    redis: { hgetall: async () => ({ ...hash }), hset: async (_k, f) => { for (const [k, v] of Object.entries(f)) hash[k] = String(v); } },
+    redis: { scard: async () => groups, hgetall: async () => ({ ...hash }), hset: async (_k, f) => { for (const [k, v] of Object.entries(f)) hash[k] = String(v); } },
     logger: { info() {}, warn() {} },
+    backups,
     slots: () => ['wa-1'],
     sockFor: (slot) => (slot === 'wa-1' ? live : null),
     notify: async (t) => { notes.push(t); },
@@ -43,7 +46,7 @@ test('joins the biggest new group, then waits out the gap', async () => {
   assert.strictEqual(s.calls.join, 2);
 });
 
-test('does nothing when off, at night, at the daily max, paused, or disconnected', async () => {
+test('does nothing when off, at night, at the daily max, paused, disconnected, or full', async () => {
   const cases = [
     [setup({ state: { on: '0' } }), NOON],
     [setup(), NOON + 10 * HOUR], // 22:00 IST
@@ -51,6 +54,7 @@ test('does nothing when off, at night, at the daily max, paused, or disconnected
     [setup({ state: { day: '2026-12-18', count: String(WA_INVITE_JOIN.DAILY_MAX) } }), NOON],
     [setup({ state: { pausedUntil: String(NOON + 1) } }), NOON],
     [setup({ sock: null }), NOON],
+    [setup({ groups: WA_INVITE_JOIN.MAX_GROUPS }), NOON],
   ];
   for (const [s, at] of cases) {
     await s.joiner.tick(at);
@@ -107,9 +111,10 @@ test('two numbers run side by side: own counts, different links, one paused or f
   const links = [{ id: 'l1', code: 'A', groupJid: 'g1', size: 900 }, { id: 'l2', code: 'B', groupJid: 'g2', size: 800 }];
   const joined = [];
   const joiner = createInviteJoiner({
-    prisma: { waInviteLink: { findFirst: async () => links[0], updateMany: async () => { links.shift(); } } },
+    prisma: { waInviteLink: { findMany: async () => [...links], updateMany: async () => { links.shift(); } } },
     redis: {
       hgetall: async (k) => { if (k.endsWith(':x')) throw new Error('redis blip'); return { ...of(k) }; },
+      scard: async () => 0,
       hset: async (k, f) => { Object.assign(of(k), f); },
     },
     logger: { info() {}, warn() {} },
@@ -119,4 +124,55 @@ test('two numbers run side by side: own counts, different links, one paused or f
   await joiner.tick(NOON);
   assert.deepStrictEqual(joined, ['a:A', 'b:B']);
   assert.deepStrictEqual([keys.a.count, keys.b.count, keys.c.count], [1, 1, undefined]);
+});
+
+test('northern names first, then unclear ones, biggest first; groups clearly elsewhere are kept but not joined', async () => {
+  const row = (name, size) => ({ id: name, code: name, groupJid: name, size, name });
+  const left = [row('Pune cabs', 990), row('All India Taxi', 900), row('Punjab small', 50), row('Delhi big', 80)].sort((a, b) => b.size - a.size);
+  const joined = [];
+  const rows = { fresh: left, accept: async (c) => { joined.push(c); left.splice(left.findIndex((r) => r.code === c), 1); return c; } };
+  const s = setup(rows);
+  for (let i = 0; i < 5; i += 1) await s.joiner.tick(NOON + i * HOUR);
+  assert.deepStrictEqual([joined, left.map((r) => r.name), s.marks.length], [['Delhi big', 'Punjab small', 'All India Taxi'], ['Pune cabs'], 3]);
+});
+
+test('our own dropped connection is not a refusal; "already-exists" means the request is waiting', async () => {
+  const closed = Object.assign(new Error('Connection Closed'), { output: { statusCode: 428 } });
+  const drop = setup({ accept: async () => { throw closed; } });
+  await drop.joiner.tick(NOON);
+  assert.deepStrictEqual([drop.marks, drop.hash.fails], [[], undefined]);
+  const preview = setup({ info: async () => { throw closed; } });
+  await preview.joiner.tick(NOON);
+  assert.deepStrictEqual(preview.marks, []);
+  const asked = setup({ accept: async () => { throw fail(304); } });
+  await asked.joiner.tick(NOON);
+  assert.deepStrictEqual([asked.marks, asked.hash.fails], [['requested'], undefined]);
+});
+
+test('backups only once no new link is left; a backup never changes the link status', async () => {
+  const skips = [];
+  const link = { id: 'b', code: 'BK', groupJid: 'gb@g.us', size: 50, backup: true };
+  const backups = { ...noBackups, pick: async () => link, skip: async (...a) => { skips.push(a); } };
+  const newFirst = setup({ backups });
+  await newFirst.joiner.tick(NOON);
+  assert.deepStrictEqual([newFirst.marks, skips], [['joined'], []]);
+  const ok = setup({ backups, fresh: [] });
+  await ok.joiner.tick(NOON);
+  assert.deepStrictEqual([ok.calls.join, ok.marks, skips], [1, [], [['gb@g.us']]]);
+  const dead = setup({ backups, fresh: [], info: async () => { throw fail(410); } });
+  await dead.joiner.tick(NOON);
+  assert.deepStrictEqual([dead.marks, dead.calls.join, skips[1][0]], [[], 0, 'BK']);
+});
+
+test('only a switched-off number asks for links, and it never joins; a rate limit pauses it', async () => {
+  let asks = 0;
+  const backups = { ...noBackups, ask: async () => { asks += 1; return { rateLimited: true }; } };
+  await setup({ backups }).joiner.tick(NOON);
+  assert.strictEqual(asks, 0);
+  const s = setup({ state: { on: '0' }, backups });
+  await s.joiner.tick(NOON);
+  await s.joiner.tick(NOON + HOUR);
+  assert.deepStrictEqual([asks, s.calls.join], [1, 0]);
+  assert.ok(s.hash.pausedUntil);
+  assert.strictEqual(s.notes.length, 1);
 });

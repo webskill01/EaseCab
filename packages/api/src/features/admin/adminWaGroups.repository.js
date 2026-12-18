@@ -51,7 +51,12 @@ function createAdminWaGroupsRepository({ prisma }) {
 
     /** Bot sessions (slot label + admin name), for "which sessions are in this group". */
     sessions() {
-      return prisma.waSession.findMany({ select: { slot: true, name: true }, orderBy: { createdAt: 'asc' } });
+      return prisma.waSession.findMany({ select: { slot: true, name: true, enabled: true }, orderBy: { createdAt: 'asc' } });
+    },
+
+    /** @returns {Promise<string[]>} groups the bot doesn't read rides from */
+    async disabledJids() {
+      return (await prisma.waGroup.findMany({ where: { enabled: false }, select: { jid: true } })).map((g) => g.jid);
     },
 
     /** @returns {Promise<{ jid: string, name: string|null }[]>} */

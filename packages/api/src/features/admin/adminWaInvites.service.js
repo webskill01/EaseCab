@@ -1,6 +1,6 @@
 'use strict';
 
-const { AppError, ERROR_CODES, WA_INVITES, WA_INVITE_JOIN, botInviteJoinKey } = require('@easecab/shared');
+const { AppError, ERROR_CODES, WA_INVITES, WA_INVITE_JOIN, botInviteJoinKey, botSlotGroupsKey, backupNeeds } = require('@easecab/shared');
 const { createGroupMembership } = require('./waGroupMembership');
 
 /**
@@ -13,18 +13,34 @@ const { createGroupMembership } = require('./waGroupMembership');
  * @param {import('ioredis').Redis} deps.redis
  */
 function createAdminWaInvitesService({ repo, groupsRepo, redis }) {
-  /** Every session's auto-join switch, today's count and cooldown. */
+  /** How many groups we read have a spare in them (null while no spare is switched on). */
+  async function coverage(sessions, states) {
+    const running = sessions.filter((s) => s.enabled);
+    const spares = sessions.filter((s, i) => s.enabled && states[i].on === '1').map((s) => s.slot);
+    if (!spares.length) return null;
+    const off = new Set(await groupsRepo.disabledJids());
+    const sets = await Promise.all(running.map(({ slot }) => redis.smembers(botSlotGroupsKey(slot))));
+    const members = new Map(running.map(({ slot }, i) => [slot, new Set(sets[i].filter((jid) => !off.has(jid)))]));
+    const total = new Set([...members.values()].flatMap((set) => [...set])).size;
+    const needs = [...backupNeeds(members, spares).keys()];
+    const waiting = await repo.countGroupsWithLink(needs);
+    return { total, safe: total - needs.length, waiting, noLink: needs.length - waiting };
+  }
+
+  /** Every session's auto-join switch, today's count and cooldown, plus backup coverage. */
   async function autoJoin() {
     const sessions = await groupsRepo.sessions();
     const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
     const states = await Promise.all(sessions.map(({ slot }) => redis.hgetall(botInviteJoinKey(slot))));
+    const groups = await Promise.all(sessions.map(({ slot }) => redis.scard(botSlotGroupsKey(slot))));
     return {
-      dailyMax: WA_INVITE_JOIN.DAILY_MAX,
+      dailyMax: WA_INVITE_JOIN.DAILY_MAX, maxGroups: WA_INVITE_JOIN.MAX_GROUPS,
+      coverage: await coverage(sessions, states),
       sessions: sessions.map(({ slot, name }, i) => {
         const s = states[i];
         const pausedUntil = Number(s.pausedUntil || 0);
         return {
-          slot, name, on: s.on === '1',
+          slot, name, on: s.on === '1', groups: groups[i],
           today: s.day === today ? Number(s.count || 0) : 0,
           pausedUntil: pausedUntil > Date.now() ? pausedUntil : null,
         };

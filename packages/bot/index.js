@@ -23,6 +23,7 @@ const { createFilterStore } = require('./features/filters/filterStore');
 const { createGroupStore } = require('./features/groups/groupStore');
 const { createInviteCatcher } = require('./features/invites/inviteCatcher');
 const { createInviteJoiner } = require('./features/invites/inviteJoiner');
+const { createInviteBackups } = require('./features/invites/inviteBackups');
 const { createSessionStore } = require('./features/sessions/sessionStore');
 const { createPairingManager, moveAside } = require('./features/sessions/pairingManager');
 
@@ -167,7 +168,10 @@ async function main() {
     invites,
   });
   pool.start();
-  const joiner = createInviteJoiner({ prisma, redis, logger, notify, slots: sessionStore.enabledSlots, sockFor: pool.sockFor });
+  const backups = WA_INVITE_JOIN.BACKUPS_ON
+    ? createInviteBackups({ prisma, redis, logger, slots: sessionStore.enabledSlots, shouldIngest: groupStore.shouldIngest })
+    : null;
+  const joiner = createInviteJoiner({ prisma, redis, logger, notify, backups, slots: sessionStore.enabledSlots, sockFor: pool.sockFor });
   const joinTick = setInterval(() => joiner.tick(), WA_INVITE_JOIN.TICK_MS);
   const pairing = createPairingManager({
     redis, logger, registry, pool, busy, sessions: sessionStore, connectionFactory: createConnection,
