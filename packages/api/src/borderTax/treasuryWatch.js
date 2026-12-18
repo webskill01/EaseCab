@@ -34,7 +34,11 @@ function createTreasuryWatch({ alert, load, save, onUp = async () => {}, check =
     for (const [i, w] of watched.entries()) {
       const s = (state[w.st] ??= { up: true, streak: 0 });
       const up = readings[i];
-      if (up === s.up) { s.streak = 0; continue; }
+      if (up === s.up) {
+        s.streak = 0;
+        if (up) await onUp(w.st); // a drop too short to be marked DOWN still left drivers waiting (PB01G2453, HP 16 Dec)
+        continue;
+      }
       s.streak += 1;
       if (s.streak < CONFIRM[up ? 'up' : 'down']) continue;
       Object.assign(s, { up, streak: 0 });

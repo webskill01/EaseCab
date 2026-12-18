@@ -146,6 +146,11 @@ function createBorderTaxRepository({ prisma, redis }) {
       await redis.multi().sadd(K.waitUp(site), userId).expire(K.waitUp(site), BORDER_TAX.WAIT_UP_TTL_SEC).exec();
     },
 
+    /** Driver reached the bank by themselves: no "site is back" push for this state or the portal any more. */
+    async stopWaitingUp(stateCd, userId) {
+      await redis.multi().srem(K.waitUp(stateCd), userId).srem(K.waitUp(BORDER_TAX.PORTAL_KEY), userId).exec();
+    },
+
     /** Drivers waiting for `site`, taken off the list. @returns {Promise<string[]>} */
     async takeWaitingUp(site) {
       const [[, users]] = await redis.multi().smembers(K.waitUp(site)).del(K.waitUp(site)).exec();

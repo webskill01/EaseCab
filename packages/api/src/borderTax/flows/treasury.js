@@ -29,10 +29,16 @@ const TREASURY = Object.freeze({
   PB: Object.freeze({ host: 'ifms.punjab.gov.in', ping: 'ifms.punjab.gov.in', bank: /^\s*SBI BANK/i, qr: /(^|\.)onlinesbi\.sbi$/, sbi: true }),
 });
 const TRIES = 3; // fill + submit rounds (a wrong code brings a new captcha); then the filing fails no_qr
-const VERDICT_MS = 20_000; // treasury submit → bank page
+const VERDICT_MS = 20_000; // treasury submit → bank page (GRN_MS once a GRN is given)
 // HR eGRAS never loaded within 30s on 2 live filings (2026-11-12): the bot's tab stayed on Vahan.
 // 90s: an in-flight post is waited out, not re-posted — 238a9491's 1st post hung 52s, the 2nd bounced back to Vahan (2026-11-23)
 const FIND_MS = 90_000;
+// eGRAS alert after Go: the challan exists, PayU comes next. 42 chars sit between GRN and the number, so bank.js's
+// {0,40} never matches it (ref.grn stays null; receipts are found by Tax From + fee, which works).
+const GRN = /GRN\D{0,80}\d{6,}/i;
+// GRN given → PayU: ~7s, slowest 39s of 298 (Nov–Dec). 2 filings gave up at 50–56s still on the GRN page (7e466c36,
+// 12701a5d 18 Dec). No 2nd Go meanwhile: it would ask for a 2nd challan.
+const GRN_MS = 90_000;
 const UP_MS = 10_000; // treasury TCP check before filing
 // ~3-5% of proxy sessions can't reach eGRAS; the same session fails again, a new one works (VPS test 2026-11-23, both providers).
 // ProxyEmpire mobile (2 Dec): ~half its sessions time Chromium out at ~8s while Node's request on the same IP works,
@@ -139,13 +145,24 @@ async function attempt(page, cfg, captured, io) {
   if (read) await page.fill('[data-ec=cap]', read);
   let onDialog;
   let onNav;
-  const wrong = new Promise((r) => { onDialog = (d) => WRONG_CODE.test(d.message()) && r('wrong'); });
+  let onFail;
+  let issued = false;
+  const wrong = new Promise((r) => { onDialog = (d) => { issued ||= GRN.test(d.message()); if (WRONG_CODE.test(d.message())) r('wrong'); }; });
+  const lost = new Promise((r) => { onFail = (q) => issued && q.isNavigationRequest() && q.frame() === page.mainFrame() && new URL(q.url()).hostname === cfg.host && !/ERR_ABORTED/.test(q.failure()?.errorText || '') && r('lost'); });
   const bounced = new Promise((r) => { onNav = (f) => f === page.mainFrame() && BOUNCED.test(new URL(f.url()).pathname) && r('bounced'); });
   page.on('dialog', onDialog);
   page.on('framenavigated', onNav);
+  page.on('requestfailed', onFail);
+  const verdict = (ms) => Promise.race([captured, wrong, bounced, lost, page.waitForTimeout(ms).then(() => null)]);
   try {
     await clickGo(page, io);
-    const out = await Promise.race([captured, wrong, bounced, page.waitForTimeout(VERDICT_MS).then(() => null)]);
+    let out = await verdict(VERDICT_MS);
+    if (!out && issued) {
+      io.log?.('treasury: GRN given, bank page slow — waiting on');
+      out = await verdict((cfg.grnMs || GRN_MS) - VERDICT_MS);
+      if (!out) throw portalError(BORDER_TAX_FAILURE.TREASURY_DOWN, `${cfg.host} gave a GRN but no bank page in ${(cfg.grnMs || GRN_MS) / 1000}s — ${await describe(page)}`);
+    }
+    if (out === 'lost') throw portalError(BORDER_TAX_FAILURE.TREASURY_DOWN, `${cfg.host} connection lost after the GRN`);
     if (out === 'bounced') throw portalError(BORDER_TAX_FAILURE.TREASURY_DOWN, `${cfg.host} dropped the challan → ${new URL(page.url()).pathname}`);
     if (out !== 'wrong') {
       if (out && typed) keepMiss(image, `label${read}`); // the portal took the driver's answer: a labelled sample
@@ -158,6 +175,7 @@ async function attempt(page, cfg, captured, io) {
   } finally {
     page.off('dialog', onDialog);
     page.off('framenavigated', onNav);
+    page.off('requestfailed', onFail);
   }
 }
 

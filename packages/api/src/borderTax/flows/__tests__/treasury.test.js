@@ -345,3 +345,51 @@ test('slow treasury load is waited out, not re-posted (238a9491: the 2nd post bo
   assert.match(bank, /grn=1/);
   assert.ok(!logs.some((m) => /posting the challan request again/.test(m)), logs.join('\n'));
 });
+
+/** eGRAS Go: the GRN alert, then its own page (still with a Continue button on it) at /grnview, posts counted. */
+async function grnSetup(chromium, grnView) {
+  const html = `<form method="post" action="https://${HOST}/grnview"><input type="submit" value="Continue"
+    onclick="alert('Please note down GRN/TransactionID for your future reference: 163934497')"></form>`;
+  const ok = await setup(chromium, html);
+  ok.posts = 0;
+  await ok.context.route(`https://${HOST}/grnview*`, (route) => { ok.posts += 1; return grnView(route); });
+  return ok;
+}
+
+test('GRN given but PayU only after 45s → waited for, Go not pressed again (12701a5d, 7e466c36)', async (t) => {
+  let chromium;
+  try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
+  let ok;
+  try {
+    ok = await grnSetup(chromium, (route) => route.fulfill({ contentType: 'text/html', body: `<form method="post" action="https://${HOST}/grnview"><input type="submit" value="Continue"></form>
+      <form id="g" method="post" action="${BANK}"><input type="hidden" name="grn" value="11"></form>
+      <script>setTimeout(() => document.getElementById('g').submit(), 45000)</script>` }));
+  } catch { return t.skip('chromium not launchable (CI)'); }
+  t.after(() => ok.browser.close());
+  assert.match(await passTreasury(ok.context, { host: HOST }, ok.captured, { log: () => {} }), /grn=11/);
+  assert.strictEqual(ok.posts, 1);
+});
+
+test('GRN given, PayU never comes → treasury_down with the lock cleared, Go pressed once', async (t) => {
+  let chromium;
+  try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
+  let ok;
+  try {
+    ok = await grnSetup(chromium, (route) => route.fulfill({ contentType: 'text/html', body: `<form method="post" action="https://${HOST}/grnview"><input type="submit" value="Continue"></form>` }));
+  } catch { return t.skip('chromium not launchable (CI)'); }
+  t.after(() => ok.browser.close());
+  await assert.rejects(passTreasury(ok.context, { host: HOST, grnMs: 22_000 }, ok.captured, { log: () => {} }),
+    (e) => e.failureCode === 'treasury_down' && e.atBank === true);
+  assert.strictEqual(ok.posts, 1);
+});
+
+test('connection lost after the GRN → treasury_down at once, not after the long wait', async (t) => {
+  let chromium;
+  try { ({ chromium } = require('playwright')); } catch { return t.skip('playwright not installed'); }
+  let ok;
+  try { ok = await grnSetup(chromium, (route) => route.abort('connectionclosed')); } catch { return t.skip('chromium not launchable (CI)'); }
+  t.after(() => ok.browser.close());
+  const t0 = Date.now();
+  await assert.rejects(passTreasury(ok.context, { host: HOST }, ok.captured, { log: () => {} }), (e) => e.failureCode === 'treasury_down' && e.atBank === true);
+  assert.ok(Date.now() - t0 < 10_000, `took ${Date.now() - t0}ms`);
+});

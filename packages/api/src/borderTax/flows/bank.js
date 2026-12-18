@@ -136,14 +136,15 @@ async function bankHandoff(page, stateCd, io, probed = null) {
     io?.log?.(`bank nav ${req.method()} ${host}${new URL(req.url()).pathname}`); // path only — queries can carry the vehicle no.
     if (treasury && host === treasury.host) {
       if (viaTreasury === undefined) { viaTreasury = toHandoff(req); reachedTreasury(true); }
-      if (moved && viaTreasury && frame.page().context() !== moved) {
+      // only the Vahan tab's own post is moved: a later fresh session's re-post went back to the dead `moved` one (399c02d7, 18 Dec)
+      if (moved && viaTreasury && frame.page().context() === page.context()) {
         io?.log?.('treasury: posting the challan on the probed proxy session');
         repost(moved, viaTreasury, io);
         return route.abort();
       }
       return route.continue();
     }
-    if (treasury?.qr?.test(host)) { staying = true; found({ live: frame.page(), ref, pay: treasury }); return route.continue(); }
+    if (treasury?.qr?.test(host)) { staying = true; ref.post = toHandoff(req); found({ live: frame.page(), ref, pay: treasury }); return route.continue(); }
     found(toHandoff(req));
     return route.abort();
   };

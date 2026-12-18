@@ -18,6 +18,7 @@ test('treasury watch: one DOWN after 3 bad readings, one UP after 2 good', async
   const tick = createTreasuryWatch({ alert: (m) => alerts.push(m), ...store, onUp: async (st) => { ups.push(st); }, check: async (h) => (h.includes('himkosh') ? hpUp : true), portal: async () => true });
   await ticks(tick, 2);
   assert.deepStrictEqual(alerts, []);
+  ups.length = 0;
   hpUp = false;
   await ticks(tick, 2); // not believed yet
   assert.deepStrictEqual(alerts, []);
@@ -30,7 +31,20 @@ test('treasury watch: one DOWN after 3 bad readings, one UP after 2 good', async
   assert.strictEqual(alerts.length, 2);
   assert.match(alerts[1], /^HP .*back UP/);
   assert.strictEqual(store.data.HP, true);
-  assert.deepStrictEqual(ups, ['HP'], 'waiting drivers pushed once, on UP only');
+  assert.deepStrictEqual(ups.filter((s) => s === 'HP'), ['HP'], 'waiting drivers pushed once, on UP only');
+});
+
+test('a drop too short to be marked DOWN: waiting drivers are pushed on the next good reading, no alert (HP 16 Dec)', async () => {
+  const alerts = [];
+  const ups = [];
+  let hpUp = false;
+  const tick = createTreasuryWatch({ alert: (m) => alerts.push(m), ...memStore({ HP: true }), onUp: async (st) => { ups.push(st); }, check: async (h) => (h.includes('himkosh') ? hpUp : true), portal: async () => true });
+  await tick();
+  assert.ok(!ups.includes('HP'), 'not while it is down');
+  hpUp = true;
+  await tick();
+  assert.ok(ups.includes('HP'));
+  assert.deepStrictEqual(alerts, []);
 });
 
 test('treasury watch: a restart while down does not repeat DOWN, still sends UP', async () => {

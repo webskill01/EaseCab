@@ -3,6 +3,7 @@
 /* global document -- page.evaluate callbacks run in the browser */
 const { BORDER_TAX, BORDER_TAX_FAILURE: F } = require('@easecab/shared');
 const { portalError } = require('./portal');
+const { repost } = require('./treasury');
 const { tagQr, decodeQr, describe, keepMissShot, receiptOn, receiptPdf } = require('./payuQr');
 
 /**
@@ -61,10 +62,22 @@ async function passGstnForm(page, io) {
   await page.locator(GSTN_SUBMIT).first().click({ timeout: 5000 });
 }
 
-/** @returns {Promise<{ qr: string, upi: ?string, secLeft: ?number }>} @throws NO_QR */
-async function openSbiQr(page, io) {
-  await page.locator(UPI_LINK).first().waitFor({ state: 'attached', timeout: STEP_MS }).catch(() => {});
-  if (!(await page.locator(UPI_LINK).count())) throw portalError(F.NO_QR, `no UPI on SBIePay — [${await describe(page)}]`);
+/** SBI's options page has its UPI link. */
+const hasUpi = (page) => page.locator(UPI_LINK).first().waitFor({ state: 'attached', timeout: STEP_MS }).then(() => true, () => false);
+
+/**
+ * @param {?object} [post] Vahan's request to SBI (toHandoff): sent once more when SBI's page stays blank — 26d9641d,
+ * 17 Dec: nothing drawn in 30s, the other 56 filings had the whole QR in 4–12s. Nothing is payable before the UPI step.
+ * @returns {Promise<{ qr: string, upi: ?string, secLeft: ?number }>} @throws NO_QR
+ */
+async function openSbiQr(page, io, post = null) {
+  let ready = await hasUpi(page);
+  if (!ready && post && !(await describe(page))) {
+    io.log('SBI page blank — sending the same request again');
+    await repost(page.context(), post, io);
+    ready = await hasUpi(page);
+  }
+  if (!ready) throw portalError(F.NO_QR, `no UPI on SBIePay ${new URL(page.url()).pathname} — [${await describe(page)}] ${await pageShape(page)}`);
   const from = page.url();
   await page.evaluate("paySubmitUPI('UPI')"); // the arrow is covered by a stretched-link twin: call SBI's own handler
   // on the next page before looking for CONFIRM (the click below then auto-waits for the button)

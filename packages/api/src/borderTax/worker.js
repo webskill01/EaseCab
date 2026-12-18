@@ -119,6 +119,7 @@ async function main() {
   const onUp = async (site, also = []) => {
     if ((await repo.pausedStates()).includes(site)) return; // still switched off in the panel: its waiters keep waiting
     const users = [...new Set([...(await repo.takeWaitingUp(site)), ...also])];
+    if (!users.length) return; // called on every watcher round that finds the site up
     const name = site === BORDER_TAX.PORTAL_KEY ? UP_PUSH.PORTAL : UP_PUSH.STATE.replace('{state}', BORDER_TAX_STATES[site]?.name || site);
     for (const u of users) await pushTo(u, UP_PUSH, UP_PUSH.BODY.replace('{site}', name)).catch((err) => logger.warn({ site, err: err.message }, 'site-up push failed'));
     logger.info({ site, users: users.length }, 'site back up: waiting drivers pushed');

@@ -284,7 +284,8 @@ async function disclaimerStep(page, io, pay) {
 async function fileCheckpost(page, job, io) {
   // treasury/bank down → stop before Pay Online, which would leave a bank-side PENDING lock (HP, 2026-11-14)
   const host = TREASURY[job.stateCd]?.ping;
-  if (host && !(await treasuryUp(host))) throw portalError(BORDER_TAX_FAILURE.BANK_DOWN, `${host} unreachable`);
+  // asked twice: himkosh dropped for a minute or two and was back (PB01G2453, 16 Dec)
+  if (host && !(await treasuryUp(host)) && !(await treasuryUp(host))) throw portalError(BORDER_TAX_FAILURE.BANK_DOWN, `${host} unreachable`);
   if (!(await checkpostUp())) throw portalError(BORDER_TAX_FAILURE.PORTAL_DOWN, 'checkpost app bundle not cached and not downloading in time');
   // HR: find a proxy session that reaches eGRAS now, while Vahan runs, not after the declaration (~10 s saved,
   // 2026-11-23). Awaited before Pay Online → a dead proxy still fails with no lock (bank_down).

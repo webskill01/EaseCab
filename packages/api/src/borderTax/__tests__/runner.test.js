@@ -51,6 +51,21 @@ const flowWithCaptcha = async (_page, _job, io) => {
   return { taxPaise: 10000, from: FROM, upto: new Date(FROM.getTime() + 86_340_000), handoff: HANDOFF };
 };
 
+test('filing reaches the bank → driver leaves the "site is back" waiting list; a site failure before it joins', async () => {
+  for (const [flow, want] of [
+    [async () => ({ ...(await flowWithCaptcha(null, null, { captcha: async () => 'x7k2' })), payPage: {} }), [['off', 'HR', 'u1']]],
+    [async () => { throw Object.assign(new Error('down'), { failureCode: 'bank_down' }); }, [['on', 'HR', 'u1']]],
+  ]) {
+    const t = setup();
+    t.rows.b1.userId = 'u1';
+    const calls = [];
+    t.repo.stopWaitingUp = async (st, u) => { calls.push(['off', st, u]); };
+    t.repo.waitForUp = async (st, u) => { calls.push(['on', st, u]); };
+    await createRunner({ service: t.service, repo: t.repo, newPage: t.newPage, logger, flows: { HR: flow } }).run('b1', {});
+    assert.deepStrictEqual(calls, want);
+  }
+});
+
 test('toJob turns the stored window back into whole days', () => {
   assert.strictEqual(toJob({ taxFrom: FROM, taxUpto: new Date(FROM.getTime() + 2 * 86_400_000 - 60_000) }).days, 2);
 });

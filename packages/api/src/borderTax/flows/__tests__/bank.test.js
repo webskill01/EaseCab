@@ -3,7 +3,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
-const { carryStorage, resendReturn } = require('../bank');
+const { bankHandoff, carryStorage, resendReturn } = require('../bank');
 const { receiptOn } = require('../payuQr');
 
 const CHECKPOST = 'https://services.parivahan.gov.in/checkpostv4/';
@@ -66,4 +66,40 @@ test('receiptOn looks through every context it is given (the re-sent session too
   const found = await receiptOn([ctx([fake('PayU', 0)]), ctx([fake('Receipt No : HR261202000123 ...', 1)])]);
   assert.ok(found);
   assert.strictEqual(await receiptOn(ctx([fake('PayU', 0)])), null);
+});
+
+/** A context whose requests never reach the network: serve(route) answers what bank.js continues or falls back. */
+async function offline(browser, serve) {
+  const context = await browser.newContext();
+  const real = context.route.bind(context);
+  context.route = (pattern, handler) => real(pattern, (route) => handler({
+    request: () => route.request(), abort: (why) => route.abort(why), continue: () => serve(route), fallback: () => serve(route),
+  }));
+  await real('**/*', serve); // probe tabs of a context not wired yet
+  return context;
+}
+
+test('eGRAS drops the connection on the probed session → the challan goes to the NEXT fresh session, once (399c02d7)', async (t) => {
+  const browser = await launch();
+  if (!browser) return t.skip('no Chromium here (CI installs no browsers)');
+  t.after(() => browser.close());
+  const got = [];
+  const html = (route, body) => route.fulfill({ contentType: 'text/html', body });
+  const serveFor = (name, { probe, challan }) => (route) => {
+    const u = new URL(route.request().url());
+    if (u.hostname === 'egrashry.nic.in' && u.pathname === '/') return probe ? html(route, 'up') : route.abort('timedout');
+    if (u.pathname === '/challan') { got.push(name); return challan ? html(route, '<form method="post" action="https://secure.payu.in/_payment"><input type="submit" value="Continue"></form>') : route.abort('connectionclosed'); }
+    if (u.hostname === 'secure.payu.in') return html(route, 'PayU');
+    return html(route, `<select id="dropOperator"><option value="EGRAS-PNBA">EGRAS-PNBA</option></select><input type="checkbox" id="checkme">
+      <form method="post" action="https://egrashry.nic.in/challan"><input type="hidden" name="c" value="1"><button id="sendSubmit">Submit</button></form>`);
+  };
+  const first = await offline(browser, serveFor('vahan tab', { probe: false }));
+  const next = [serveFor('dropped', { probe: true, challan: false }), serveFor('fresh', { probe: true, challan: true })];
+  const spawned = [];
+  first.respawn = async () => { const c = await offline(browser, next.shift()); spawned.push(c); return c; };
+  const p = await first.newPage();
+  await p.goto('https://vahan.parivahan.gov.in/eTransPgi/');
+  const { live } = await bankHandoff(p, 'HR', { log: () => {} });
+  assert.strictEqual(live.context(), spawned[1]);
+  assert.deepStrictEqual(got, ['dropped', 'fresh']);
 });

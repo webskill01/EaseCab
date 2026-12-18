@@ -105,7 +105,7 @@ function createRunner({ service, repo, newPage, logger, r2, alert = () => {}, on
 
   /** In-app QR: show the bank's QR (HR/HP PayU, UP SBIePay), wait for the driver's payment, fetch the receipt. */
   async function collect(id, req, { payPage, ref, pay, ...quote }, io) {
-    const { qr, upi, secLeft } = pay.sbi ? await openSbiQr(payPage, io) : await openQr(payPage, io);
+    const { qr, upi, secLeft } = pay.sbi ? await openSbiQr(payPage, io, ref?.post) : await openQr(payPage, io);
     if (!(await service.awaitPayment(id, { ...quote, qr, upi, deadline: until(secLeft ?? BORDER_TAX.PAY_WAIT_SEC) }))) return false;
     nudge(req, 'pay', 'QR');
     // bank said paid → off the 'pay' step, so the QR reminder can't fire during the receipt fetch (ffb540b3 6 Dec: pushed 7s after the receipt)
@@ -173,6 +173,7 @@ function createRunner({ service, repo, newPage, logger, r2, alert = () => {}, on
       // in-app QR only: a bank-page hand-off let drivers pay outside the app → pending/mismatch locks
       if (!result.payPage) throw portalError(F.NO_QR, 'no in-app QR page (bank hand-off is off)');
       atBank = true;
+      await repo.stopWaitingUp(req.stateCd, req.userId).catch((e) => logger.warn({ id, err: e.message }, 'stop waiting failed'));
       paid = await collect(id, req, result, io);
     } catch (err) {
       // shutdown closed the browser under this filing (deploy restart): the boot sweep fails it as worker_restart (clear retry message, not portal_error)
