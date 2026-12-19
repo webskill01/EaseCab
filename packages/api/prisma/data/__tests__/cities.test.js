@@ -41,3 +41,10 @@ test('bare names resolve to the corridor city, not the far namesake', () => {
   assert.deepStrictEqual(find('kotakpur').map((c) => c.canonicalName), ['Kotkapura']);
   assert.deepStrictEqual(find('gurgaon').map((c) => c.canonicalName), ['Gurugram']);
 });
+
+test('bare first words never hijack a longer place name', () => {
+  const all = new Set(CITIES.flatMap((c) => c.aliases.map((a) => a.toLowerCase())));
+  // The bot matches one word before two: 'raipur' would eat 'raipur rani', 'anand' → 'anand vihar'.
+  assert.ok(!all.has('raipur'));
+  assert.ok(!all.has('anand'));
+});
