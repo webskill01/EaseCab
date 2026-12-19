@@ -44,7 +44,8 @@ function createAdminStatsRepository({ prisma }) {
      * One row per IST day from launch to today (gap days filled with zeros).
      * Signups = new users; paidAccounts = members whose first captured payment fell that day;
      * payments/revenuePaise = captured payment rows, credited to on_behalf_of_user_id when a
-     * founder paid for a member. Excluded phones and free members never count.
+     * founder paid for a member. Excluded phones never count. Free members do: they
+     * signed up, and a granted month has no payment row, so only money they really paid is in.
      * @returns {Promise<{ day: Date, signups: number, paidAccounts: number, payments: number, revenuePaise: number }[]>}
      */
     async growthDaily() {
@@ -53,7 +54,7 @@ function createAdminStatsRepository({ prisma }) {
       // ponytail: three GROUP BYs over full tables, fine at thousands of rows; add
       // created_at range predicates if users/payments grow past ~1M.
       return prisma.$queryRaw`
-        WITH u AS (SELECT id, created_at FROM users WHERE phone <> ALL(${phones}) AND NOT EXISTS (SELECT 1 FROM complimentary_members cm WHERE cm.user_id = users.id)),
+        WITH u AS (SELECT id, created_at FROM users WHERE phone <> ALL(${phones})),
         s AS (SELECT (created_at AT TIME ZONE ${TIMEZONE})::date AS d, count(*) AS n FROM u GROUP BY 1),
         -- First captured payment per member, not paid_started_at: referral rewards and
         -- grants set that too without any money changing hands.
