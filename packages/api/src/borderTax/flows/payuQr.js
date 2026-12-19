@@ -322,7 +322,14 @@ async function awaitPaid(page, io, back, also = () => null) {
   if (status !== 'success') throw portalError(F.PAYMENT_FAILED, `PayU status ${status || 'none'}${reason ? ` (${reason})` : ''}`);
   await io.paid?.();
   const found = early || (await receiptPage(contexts));
-  if (!found) return { receiptNo: null, pdf: null };
+  if (!found) {
+    // where the bank return stopped: HP himkosh's success page never went on to Vahan (65794409 15 Dec, b4ff26ee 19 Dec)
+    for (const p of contexts().flatMap((c) => c.pages())) {
+      const u = new URL(p.url());
+      io.log(`paid, return stuck at ${u.hostname}${u.pathname} [${await describe(p)}]`);
+    }
+    return { receiptNo: null, pdf: null };
+  }
   io.log(`receipt ${found.receiptNo}`);
   return { receiptNo: found.receiptNo, pdf: await receiptPdf(found.page, io.log) };
 }

@@ -272,6 +272,25 @@ test('unlock: unexpected portal answer → failed (never re-tapped) + alert', as
   assert.strictEqual(u.alerts.length, 1);
 });
 
+test('unlock: "Problem in saving data" (HR f2d95a07) → receipt list searched, then asked again later; 3rd time gives up', async () => {
+  const saveFailed = { rows: [{ paymentId: 'HRP1', amount: '100', result: 'save_failed' }], retryAt: null };
+  const timedOut = { status: 'expired', failureCode: 'payment_timeout', taxPaise: 10000 };
+  let looked = 0;
+  const u = unlockSetup(timedOut, saveFailed, async () => { looked += 1; return null; });
+  await u.unlock();
+  assert.deepStrictEqual([u.unlocks.b1.status, u.alerts.length, u.freed, looked], ['waiting', 0, [], 1]);
+  await u.unlock();
+  await u.unlock();
+  assert.deepStrictEqual([u.unlocks.b1.status, u.alerts.length, looked], ['failed', 1, 3]);
+  const late = unlockSetup(timedOut, saveFailed, async () => ({ receiptNo: 'HRR9', pdf: Buffer.from('%PDF') }));
+  await late.unlock(); // it had been paid: the receipt list has it
+  assert.deepStrictEqual([late.rows.b1.status, late.rows.b1.receiptNo, late.unlocks.b1.status], ['paid', 'HRR9', 'paid']);
+  const paid = unlockSetup(PAID_NO_RECEIPT, saveFailed); // a paid filing is never re-tapped: a person looks
+  await paid.unlock();
+  assert.deepStrictEqual([paid.unlocks.b1.status, paid.due.b1], ['failed', undefined]);
+  assert.match(paid.alerts.join(), /PAID but no receipt/);
+});
+
 test('unlock: errors retry, then give up with an alert', async () => {
   const u = unlockSetup({}, new Error('check pending: captcha not accepted'));
   await u.unlock();

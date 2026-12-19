@@ -17,5 +17,7 @@ test('verdictOf reads the Check Status page', () => {
   assert.deepStrictEqual(verdictOf('pay the fee/tax, amount will not be refunded or adjusted. Payment process Transaction confirmation pending at the bank side.(PENDING) Back'), { result: 'bank_pending' });
   assert.deepStrictEqual(verdictOf('Your transaction is fail. Please initiate transaction again.'), { result: 'cleared' });
   assert.deepStrictEqual(verdictOf('Please try after 12 Minutes 30 Seconds'), { result: 'wait', waitSec: 750 });
+  // HR f2d95a07, 18 Dec: Vahan could not save the bank's answer and asks for another check
+  assert.deepStrictEqual(verdictOf('amount will not be refunded or adjusted. Payment process Problem in saving data. Please check transaction again. Back'), { result: 'save_failed' });
   assert.strictEqual(verdictOf('Loading...'), null);
 });

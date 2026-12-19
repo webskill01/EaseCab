@@ -299,7 +299,7 @@ const BORDER_TAX_FAILURE = Object.freeze({
   VEHICLE_PENDING: 'vehicle_pending', // portal: an earlier unpaid attempt locks the registration
   ALREADY_PAID: 'already_paid', // portal: tax already paid for the requested window — driver picks new dates
   PUCC_EXPIRED: 'pucc_expired', // portal: the vehicle's pollution certificate (PUC) has lapsed — driver renews first
-  INSURANCE_UNVERIFIED: 'insurance_unverified', // portal: "No valid insurance" — HP 8464fed6 2026-11-21 passed on a retry 2 min later (likely Vahan's insurance check glitching), so retryable
+  INSURANCE_UNVERIFIED: 'insurance_unverified', // portal: "No valid insurance" — HP 8464fed6 2026-11-21 passed on a retry 2 min later, so the worker retries; refused 3 times = really expired (vehicle issue)
   FITNESS_EXPIRED: 'fitness_expired', // portal: the vehicle's fitness certificate has lapsed — driver renews first
   SEAT_CLASS_MISMATCH: 'seat_class_mismatch', // portal: RC class vs seats (MAXI CAB needs 7–17; PB01B1302 = MAXI CAB, 5 seats) — RC fix
   ROAD_TAX_EXPIRED: 'road_tax_expired', // portal: the vehicle's home road tax has lapsed — driver renews first
@@ -328,7 +328,7 @@ const BORDER_TAX_OUTCOME = Object.freeze({
 });
 const F_ = BORDER_TAX_FAILURE;
 const BORDER_TAX_DRIVER_CODES = Object.freeze([F_.FARE_DECLINED, F_.CAPTCHA_TIMEOUT, F_.CAPTCHA_WRONG, F_.PAYMENT_TIMEOUT, F_.PAYMENT_FAILED]);
-const BORDER_TAX_VEHICLE_CODES = Object.freeze([F_.VEHICLE_PENDING, F_.ALREADY_PAID, F_.PUCC_EXPIRED, F_.FITNESS_EXPIRED,
+const BORDER_TAX_VEHICLE_CODES = Object.freeze([F_.VEHICLE_PENDING, F_.ALREADY_PAID, F_.PUCC_EXPIRED, F_.INSURANCE_UNVERIFIED, F_.FITNESS_EXPIRED,
   F_.SEAT_CLASS_MISMATCH, F_.ROAD_TAX_EXPIRED, F_.VEHICLE_NOT_FOUND, F_.SAME_STATE, F_.NO_TAX_MODE, F_.AITP_EXEMPT]);
 
 /** @param {{ status: string, failureCode?: ?string }} f @returns {string} BORDER_TAX_OUTCOME */

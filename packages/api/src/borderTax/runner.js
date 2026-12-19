@@ -257,7 +257,9 @@ function createRunner({ service, repo, newPage, logger, r2, alert = () => {}, on
       const log = (m) => logger.info({ id }, m);
       const { rows, retryAt } = await clearLocks(page.context(), req, log);
       const paidRow = rows.find((r) => r.result === 'paid');
-      const unknown = rows.find((r) => r.result === 'unknown');
+      // save_failed on a PAID filing = unknown: never re-tapped, a person looks
+      const unknown = rows.find((r) => r.result === 'unknown' || (r.result === 'save_failed' && req.status === S.PAID));
+      const askAgain = rows.find((r) => r.result === 'bank_pending' || r.result === 'save_failed');
       // paid in-app, receipt never came (collect scheduled this): the pending row or the receipt list has it
       const needReceipt = req.status === S.PAID && !req.receiptNo;
       if (paidRow) {
@@ -273,20 +275,21 @@ function createRunner({ service, repo, newPage, logger, r2, alert = () => {}, on
       // nothing pending after a QR timeout = the attempt went through: find its receipt (same Tax From + amount).
       // Same when Check Status opened a blank receipt page: the list had it a minute later (HP 65794409, 15 Dec)
       const lookFor = (MAYBE_PAID.has(req.failureCode) && req.status !== S.PAID) || needReceipt;
-      if ((!rows.length || (unknown && !paidRow)) && !retryAt && lookFor && req.taxPaise) {
+      if ((!rows.length || ((unknown || askAgain?.result === 'save_failed') && !paidRow)) && !retryAt && lookFor && req.taxPaise) {
         const late = await lookup(page.context(), { stateCd: req.stateCd, vehicleNo: req.vehicleNo, taxFrom: req.taxFrom, amountPaise: req.taxPaise }, log, sleep);
         if (late && (await recordReceipt(id, req, late))) {
           log(`late payment found by receipt lookup → paid (${late.receiptNo})`);
           await onLatePaid(req).catch((err) => logger.warn({ id, err: err.message }, 'late-paid push failed'));
-          alert(`${req.stateCd} unlock ${id.slice(0, 8)}: ${unknown ? 'blank receipt page' : 'no pending row'}, receipt ${late.receiptNo} found → marked paid`);
+          alert(`${req.stateCd} unlock ${id.slice(0, 8)}: ${rows.length ? `portal answered ${rows[0].result}` : 'no pending row'}, receipt ${late.receiptNo} found → marked paid`);
           await service.unlockDone(id, { receiptNo: late.receiptNo });
           return void (await wakeFollowers(req).catch((err) => logger.warn({ id, err: err.message }, 'wake followers failed')));
         }
       }
-      if (unknown) alert(`${req.stateCd} unlock ${id.slice(0, 8)}: unexpected portal answer (${unknown.note})`);
-      // bank PENDING: treasury never answered Vahan → ask again later; UNLOCK_TRIES of these → FAILED + alert
-      if (!unknown && !paidRow && rows.some((r) => r.result === 'bank_pending')) {
-        if (!(await service.unlockFailed(id, BORDER_TAX.UNLOCK_BANK_PENDING_SEC))) alert(`${req.stateCd} unlock ${id.slice(0, 8)} gave up: bank still PENDING`);
+      if (unknown) alert(`${req.stateCd} unlock ${id.slice(0, 8)}: unexpected portal answer (${unknown.note || unknown.result})`);
+      // bank PENDING: treasury never answered Vahan; save_failed: Vahan could not store the answer and no receipt is on
+      // the list → ask again later; UNLOCK_TRIES of these → FAILED + alert
+      if (!unknown && !paidRow && askAgain) {
+        if (!(await service.unlockFailed(id, BORDER_TAX.UNLOCK_BANK_PENDING_SEC))) alert(`${req.stateCd} unlock ${id.slice(0, 8)} gave up: portal still says ${askAgain.result}`);
         return;
       }
       // paid driver still without a slip after the pending check + lookup: a person has to find it (GRN in the log)

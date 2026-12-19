@@ -21,6 +21,8 @@ const WAIT_RE = /try after\s*(\d+)\s*Minutes?(?:\s*(\d+)\s*Seconds?)?/i;
 const FAIL_RE = /transaction is fail|initiate transaction again/i;
 // treasury never answered Vahan (himkosh down, 2026-11-14): no verdict yet → retry later, not FAILED
 const BANK_PENDING_RE = /pending at the bank side|\(PENDING\)/i;
+// Vahan got the bank's answer but could not store it (HR f2d95a07, 18 Dec): the page itself asks for another check
+const SAVE_FAILED_RE = /problem in saving data/i;
 const MISMATCH_RE = /captcha|mismatch|does not match|invalid/i;
 const MONTHS = Object.freeze({ jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 });
 
@@ -63,6 +65,7 @@ function verdictOf(text) {
   if (wait) return { result: 'wait', waitSec: Number(wait[1]) * 60 + Number(wait[2] || 0) };
   if (FAIL_RE.test(text)) return { result: 'cleared' }; // "Your transaction is fail. Please initiate transaction again."
   if (BANK_PENDING_RE.test(text)) return { result: 'bank_pending' };
+  if (SAVE_FAILED_RE.test(text)) return { result: 'save_failed' };
   return null;
 }
 

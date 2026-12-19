@@ -16,3 +16,8 @@ test('site-up / vehicle-free pushes open the border tax screen', () => {
   for (const p of [BORDER_TAX_FREE_PUSH, BORDER_TAX_UP_PUSH]) assert.equal(p.CLICK_PATH, '/seva/border-tax');
   assert.ok(BORDER_TAX_UP_PUSH.BODY.includes('{site}') && BORDER_TAX_FREE_PUSH.BODY.includes('{vehicle}'));
 });
+
+test('insurance refused by the portal is a vehicle issue in the admin, not our failure (UP 6f0ca8c8, 19 Dec)', () => {
+  const { borderTaxOutcome, BORDER_TAX_OUTCOME } = require('../borderTax');
+  assert.strictEqual(borderTaxOutcome({ status: 'failed', failureCode: 'insurance_unverified' }), BORDER_TAX_OUTCOME.VEHICLE);
+});
