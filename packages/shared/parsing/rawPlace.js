@@ -3,7 +3,7 @@
 /**
  * Raw place text for a route side that matched no vocabulary city (misspellings
  * like "chandighar", unlisted towns like "ajitwal"). Returned as pickup/drop raw so
- * CityResolver queues it as an UnresolvedCityString and the Gemini backfill sweep
+ * CityResolver queues it as an UnresolvedCityString and the manual city backfill
  * can map it later. Never fuzzes — that is the resolver's job.
  */
 

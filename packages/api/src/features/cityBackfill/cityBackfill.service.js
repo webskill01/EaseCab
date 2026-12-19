@@ -1,19 +1,17 @@
 'use strict';
 
-const { CITY_LLM, CITY_RESOLVER, RESOLVE_STATUS } = require('@easecab/shared');
+const { CITY_BACKFILL, CITY_RESOLVER, RESOLVE_STATUS } = require('@easecab/shared');
 
 /** Defense-in-depth PII scrub (the queue is already phone-clean by construction). */
 const PHONE_RUN = new RegExp(`\\d{${CITY_RESOLVER.PHONE_DIGIT_RUN},}`);
 
 /**
- * City-backfill service (Phase-14 #14-6). One `sweep()` is a full LLM cycle:
- * pending strings → one batched Gemini call → write `ai` aliases + mark the
+ * City-backfill service, run by hand via scripts/city-backfill-manual.js. One
+ * `sweep()`: pending strings → reviewed answers → write `ai` aliases + mark the
  * strings reviewed → re-resolve the live null-FK rides (now the alias exists,
  * layer-2 hits) so the feed reflects the resolution on its next fetch.
  *
- * NEVER throws: runs on the cron interval inside the long-lived worker, so a
- * transient failure is logged and swallowed (the next sweep retries; every op is
- * idempotent). Off the ingest hot path — zero feed/post latency (DECISIONS log).
+ * Logs and returns null on failure; every op is idempotent, so just run it again.
  *
  * @param {object} deps
  * @param {ReturnType<import('./cityBackfill.repository').createCityBackfillRepository>} deps.repo
@@ -32,7 +30,7 @@ function createCityBackfillService({ repo, llm, resolver, logger }) {
    * AppError on a junk fragment); a throw on one ride must not abort the sweep.
    */
   async function backfillRides() {
-    const rides = await repo.listUnresolvedRides({ limit: CITY_LLM.RIDE_BACKFILL_MAX });
+    const rides = await repo.listUnresolvedRides({ limit: CITY_BACKFILL.RIDE_BACKFILL_MAX });
     let filled = 0;
     for (const ride of rides) {
       filled += await tryFill(ride, 'pickupCityId', ride.pickupRaw);
@@ -59,11 +57,8 @@ function createCityBackfillService({ repo, llm, resolver, logger }) {
   return {
     async sweep() {
       try {
-        const pending = await repo.listPending({
-          minOccurrence: CITY_LLM.MIN_OCCURRENCE,
-          limit: CITY_LLM.BATCH_MAX,
-        });
-        // Re-scrub (defense in depth — §10) before anything leaves the process.
+        const pending = await repo.listPending();
+        // Re-scrub (defense in depth — §10) so no phone fragment becomes an alias.
         const safe = pending.filter((p) => p.rawText && !PHONE_RUN.test(p.rawText));
 
         let aliased = 0;
@@ -82,10 +77,10 @@ function createCityBackfillService({ repo, llm, resolver, logger }) {
         const ridesBackfilled = await backfillRides();
 
         const summary = { swept: safe.length, aliased, ridesBackfilled };
-        log.info?.(summary, 'city LLM backfill sweep complete');
+        log.info?.(summary, 'city backfill sweep complete');
         return summary;
       } catch (err) {
-        log.error?.({ err: err.message }, 'city backfill sweep failed; will retry next sweep');
+        log.error?.({ err: err.message }, 'city backfill sweep failed; run it again');
         return null;
       }
     },

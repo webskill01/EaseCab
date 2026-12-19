@@ -1,11 +1,9 @@
 'use strict';
 
 /**
- * Manual stand-in for the Gemini city backfill (while the Gemini key returns 402).
- * Claude reviews the queue and supplies fragment -> city answers; `apply` runs the
- * REAL backfill service with those answers in place of Gemini, so the writes are
- * identical to a Gemini sweep: `ai` aliases + strings marked reviewed + live
- * null-FK rides re-resolved. Nothing else is touched.
+ * Manual city backfill. Claude reviews the queue and supplies fragment -> city
+ * answers; `apply` writes them as `ai` aliases, marks the strings reviewed and
+ * re-resolves live null-FK rides. Nothing else is touched.
  *
  * Run from packages/api with the app env:
  *   node --env-file=.env scripts/city-backfill-manual.js export
@@ -32,7 +30,7 @@ async function readStdin() {
 }
 
 async function exportQueue(repo) {
-  const pending = await repo.listPending({ minOccurrence: 1, limit: EXPORT_LIMIT });
+  const pending = await repo.listPending({ limit: EXPORT_LIMIT });
   const cities = (await repo.listActiveCities()).map((c) => c.canonicalName).sort();
   const unresolvedRides = (await repo.listUnresolvedRides({ limit: 1000 })).length;
   console.log(JSON.stringify({ pending: pending.map((p) => p.rawText), unresolvedRides, cities }));

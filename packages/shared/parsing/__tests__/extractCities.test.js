@@ -36,7 +36,7 @@ test('normalizeText folds markup + lowercases', () => {
 });
 
 // Unknown place text (misspellings, unlisted towns) on a matched route side is kept
-// as cleaned raw text so CityResolver → UnresolvedCityString → Gemini sweep can map it.
+// as cleaned raw text so CityResolver → UnresolvedCityString → manual backfill can map it.
 const RAW_VOCAB = [...VOCAB, 'Kasauli'];
 
 test('misspelled pickup is kept raw, known drop resolves as before', () => {

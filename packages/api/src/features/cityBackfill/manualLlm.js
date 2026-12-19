@@ -1,10 +1,7 @@
 'use strict';
 
 /**
- * Drop-in for cityLlm when the answers come from a reviewed JSON file instead of
- * Gemini (used by scripts/city-backfill-manual.js while the Gemini key is unpaid).
- * Same contract as cityLlm.resolveBatch, so the backfill service writes the same
- * `ai` aliases and backfills rides exactly as a Gemini sweep would.
+ * Looks up city answers from a reviewed JSON file (scripts/city-backfill-manual.js).
  *
  * @param {Record<string, ?string>} answers - raw fragment -> canonical city name (null = not a city)
  * @returns {{ resolveBatch: (strings: string[], catalog: {id:string,name:string}[]) => Promise<Map<string,string>>, unknownNames: () => string[] }}

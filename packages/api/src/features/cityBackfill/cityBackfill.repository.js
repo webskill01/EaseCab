@@ -15,17 +15,17 @@ const VISIBLE_STATUSES = Object.freeze([RIDE_STATUS.FRESH, RIDE_STATUS.BOOKED]);
  */
 function createCityBackfillRepository({ prisma }) {
   return {
-    /** Pending (not-yet-reviewed) strings seen >= minOccurrence, busiest first. */
-    async listPending({ minOccurrence, limit }) {
+    /** Pending (not-yet-reviewed) strings busiest first. */
+    async listPending({ limit }) {
       return prisma.unresolvedCityString.findMany({
-        where: { reviewedAt: null, occurrenceCount: { gte: minOccurrence } },
+        where: { reviewedAt: null },
         orderBy: { occurrenceCount: 'desc' },
         take: limit,
         select: { rawText: true, suggestedCityId: true },
       });
     },
 
-    /** The resolvable city catalog (public names only) for LLM grounding. */
+    /** The resolvable city catalog (public names only). */
     async listActiveCities() {
       return prisma.city.findMany({
         where: { isActive: true },
@@ -34,7 +34,7 @@ function createCityBackfillRepository({ prisma }) {
     },
 
     /**
-     * Write the AI-resolved alias so layer-2 exact-match resolves this string
+     * Write the reviewed alias so layer-2 exact-match resolves this string
      * instantly forever after. Idempotent on the @@unique([aliasText, cityId]).
      */
     async upsertAlias(cityId, aliasText) {
