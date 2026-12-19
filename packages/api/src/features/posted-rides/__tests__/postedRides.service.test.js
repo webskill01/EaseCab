@@ -166,7 +166,7 @@ test('contactPost: reveals phone without recording when subscribed and under cap
 
 test('logContactPost records a posted-source snapshot on the Call/WhatsApp tap', async () => {
   const recorded = [];
-  const repo = baseRepo({});
+  const repo = baseRepo({ sub: ACTIVE_SUB });
   repo.findContactTarget = async () => ({
     id: 'p1', phone: '+919811111111', postedBy: 'owner', vehicleType: 'Innova',
     fromCityRaw: null, toCityRaw: 'manali',
@@ -182,6 +182,18 @@ test('logContactPost records a posted-source snapshot on the Call/WhatsApp tap',
     vehicleType: 'Innova', revealedPhone: '+919811111111',
     posterId: 'owner', posterName: 'Harman',
   });
+});
+
+test('logContactPost is gated and throttled like the reveal (the saved row exposes the phone)', async () => {
+  const target = { id: 'p1', phone: '+91x', postedBy: 'u9' };
+  const log = (over) => {
+    const repo = baseRepo({ target, ...over });
+    repo.recordContact = async () => assert.fail('must not record');
+    return createPostedRidesService({ repo }).logContactPost({ userId: 'u1', postedRideId: 'p1' });
+  };
+  await assert.rejects(() => log({ sub: ACTIVE_SUB, flags: { ...L1_OK, profilePicUrl: null } }), code('VERIFICATION_REQUIRED'));
+  await assert.rejects(() => log({ sub: null }), code('SUBSCRIPTION_EXPIRED'));
+  await assert.rejects(() => log({ sub: ACTIVE_SUB, count: 9999 }), code('RATE_LIMITED'));
 });
 
 test('logContactPost: own post records nothing (you do not contact yourself)', async () => {

@@ -66,6 +66,25 @@ function createPostedRidesService({ repo, logger, uploads, requireKyc = false })
   // Phase 19: one gate, both call sites. KYC off → a complete profile is all it takes.
   const canPost = (flags) => (requireKyc ? hasSubmittedKyc(flags) : isProfileComplete(flags));
 
+  /**
+   * Gates + throttle for both contact calls: same eligibility as posting, then access.
+   * @param {string} userId
+   */
+  async function assertCanContact(userId) {
+    const flags = await repo.getUserKycFlags(userId);
+    if (!canPost(flags)) {
+      throw AppError.fromCode(ERROR_CODES.VERIFICATION_REQUIRED);
+    }
+    const sub = await repo.findSubscriptionByUserId(userId);
+    if (!hasAppAccess(sub)) {
+      throw AppError.fromCode(ERROR_CODES.SUBSCRIPTION_EXPIRED);
+    }
+    const count = await repo.incrementContactCount(userId, CONTACT_RATE_LIMIT.WINDOW_SEC);
+    if (count > CONTACT_RATE_LIMIT.MAX_PER_WINDOW) {
+      throw AppError.fromCode(ERROR_CODES.RATE_LIMITED);
+    }
+  }
+
   return {
     /** Create a 24h post behind the posting soft gate, validating any picked cityIds. */
     async createPost(userId, input) {
@@ -131,26 +150,14 @@ function createPostedRidesService({ repo, logger, uploads, requireKyc = false })
       if (post.postedBy === userId) {
         return { phoneNumber: post.phone };
       }
-      // Contacting a driver-posted duty needs the same eligibility as posting one.
-      const flags = await repo.getUserKycFlags(userId);
-      if (!canPost(flags)) {
-        throw AppError.fromCode(ERROR_CODES.VERIFICATION_REQUIRED);
-      }
-      const sub = await repo.findSubscriptionByUserId(userId);
-      if (!hasAppAccess(sub)) {
-        throw AppError.fromCode(ERROR_CODES.SUBSCRIPTION_EXPIRED);
-      }
-      const count = await repo.incrementContactCount(userId, CONTACT_RATE_LIMIT.WINDOW_SEC);
-      if (count > CONTACT_RATE_LIMIT.MAX_PER_WINDOW) {
-        throw AppError.fromCode(ERROR_CODES.RATE_LIMITED);
-      }
+      await assertCanContact(userId);
       return { phoneNumber: post.phone };
     },
 
     /**
      * Record an actual contact (user tapped Call/WhatsApp) on a verified post into
-     * the Contacted tab. No re-gate / no rate-limit burn (the reveal already did),
-     * leaks no phone. Own-post taps record nothing — you don't "contact" yourself.
+     * the Contacted tab. Same gates + throttle as the reveal: the saved row carries the
+     * phone and GET /me/contacted returns it. Own-post taps record nothing — you don't "contact" yourself.
      * 404s if the post closed between peek and tap. Idempotent via the upsert.
      *
      * @param {{ userId: string, postedRideId: string }} args
@@ -164,6 +171,7 @@ function createPostedRidesService({ repo, logger, uploads, requireKyc = false })
       if (post.postedBy === userId) {
         return { contactedAt: null };
       }
+      await assertCanContact(userId);
       const snapshot = {
         source: CONTACT_SOURCE.POSTED,
         fromCityName: post.fromCity?.canonicalName ?? post.fromCityRaw ?? null,

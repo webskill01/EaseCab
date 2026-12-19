@@ -51,6 +51,22 @@ function toPublicRide(r) {
  * @param {{ verifyUpload: Function }} [deps.uploads] - R2 verify gate (report screenshots)
  */
 function createRidesService({ repo, uploads }) {
+  /**
+   * Gate + throttle for both contact calls. The throttle stops a subscribed account
+   * from enumerating every ride's phone (security-review H1); gated calls don't burn it.
+   * @param {string} userId
+   */
+  async function assertCanContact(userId) {
+    const sub = await repo.findSubscriptionByUserId(userId);
+    if (!hasAppAccess(sub)) {
+      throw AppError.fromCode(ERROR_CODES.SUBSCRIPTION_EXPIRED);
+    }
+    const count = await repo.incrementContactCount(userId, CONTACT_RATE_LIMIT.WINDOW_SEC);
+    if (count > CONTACT_RATE_LIMIT.MAX_PER_WINDOW) {
+      throw AppError.fromCode(ERROR_CODES.RATE_LIMITED);
+    }
+  }
+
   return {
     /**
      * One page of the live feed, newest first. Decodes the opaque cursor (a bad one
@@ -85,25 +101,14 @@ function createRidesService({ repo, uploads }) {
       if (!ride) {
         throw AppError.fromCode(ERROR_CODES.NOT_FOUND);
       }
-      const sub = await repo.findSubscriptionByUserId(userId);
-      if (!hasAppAccess(sub)) {
-        throw AppError.fromCode(ERROR_CODES.SUBSCRIPTION_EXPIRED);
-      }
-      // Throttle reveals so a subscribed account can't enumerate every ride's phone
-      // (security-review H1). Counted on the reveal path only — gated/404 calls leak
-      // no phone, so they don't burn the budget. The log call below doesn't count.
-      const count = await repo.incrementContactCount(userId, CONTACT_RATE_LIMIT.WINDOW_SEC);
-      if (count > CONTACT_RATE_LIMIT.MAX_PER_WINDOW) {
-        throw AppError.fromCode(ERROR_CODES.RATE_LIMITED);
-      }
+      await assertCanContact(userId);
       return { phoneNumber: ride.phoneNumber };
     },
 
     /**
      * Record an actual contact (user tapped Call/WhatsApp) into the Contacted tab.
-     * No subscription re-gate and no rate-limit burn: those guarded the reveal that
-     * had to precede this, and this writes nothing the user couldn't already see —
-     * it leaks no phone. Re-fetches the ride to snapshot server-authoritative fields
+     * Same gate + throttle as the reveal: the saved row carries the phone and
+     * GET /me/contacted returns it, so an ungated log is a free reveal. Re-fetches the ride to snapshot server-authoritative fields
      * (never trust the client) and 404s if it was hard-deleted between peek and tap.
      * Idempotent via the repo upsert, so Call-then-WhatsApp keeps the first timestamp.
      *
@@ -115,6 +120,7 @@ function createRidesService({ repo, uploads }) {
       if (!ride) {
         throw AppError.fromCode(ERROR_CODES.NOT_FOUND);
       }
+      await assertCanContact(userId);
       const snapshot = {
         source: CONTACT_SOURCE.BOT,
         fromCityName: ride.pickupCity?.canonicalName ?? ride.pickupRaw ?? null,

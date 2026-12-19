@@ -179,7 +179,7 @@ test('POST /posted-rides → 201 for an unverified user when verification is off
 
 
 test('POST /:id/contact/log → 200 records the contact on the Call/WhatsApp tap', async () => {
-  const app = makeApp({ posts: [{ id: UUID(2), postedBy: 'u9', status: 'active', expiresAt: FUTURE, createdAt: new Date(), phone: '+919876500000' }], subs: { u1: ACTIVE_SUB } });
+  const app = makeApp({ users: { u1: VERIFIED }, posts: [{ id: UUID(2), postedBy: 'u9', status: 'active', expiresAt: FUTURE, createdAt: new Date(), phone: '+919876500000' }], subs: { u1: ACTIVE_SUB } });
   const res = await request(app).post(`/api/v1/posted-rides/${UUID(2)}/contact/log`).set('Cookie', cookieFor('u1'));
   assert.equal(res.status, 200);
   assert.ok(res.body.data.contactedAt);
@@ -188,6 +188,13 @@ test('POST /:id/contact/log → 200 records the contact on the Call/WhatsApp tap
 test('POST /:id/contact → 403 SUBSCRIPTION_EXPIRED without a subscription', async () => {
   const app = makeApp({ users: { u1: VERIFIED }, posts: [{ id: UUID(3), postedBy: 'u9', status: 'active', expiresAt: FUTURE, createdAt: new Date(), phone: '+91x' }] });
   const res = await request(app).post(`/api/v1/posted-rides/${UUID(3)}/contact`).set('Cookie', cookieFor('u1'));
+  assert.equal(res.status, 403);
+  assert.equal(res.body.error.code, 'SUBSCRIPTION_EXPIRED');
+});
+
+test('POST /:id/contact/log → 403 SUBSCRIPTION_EXPIRED without a subscription', async () => {
+  const app = makeApp({ users: { u1: VERIFIED }, posts: [{ id: UUID(3), postedBy: 'u9', status: 'active', expiresAt: FUTURE, createdAt: new Date(), phone: '+91x' }] });
+  const res = await request(app).post(`/api/v1/posted-rides/${UUID(3)}/contact/log`).set('Cookie', cookieFor('u1'));
   assert.equal(res.status, 403);
   assert.equal(res.body.error.code, 'SUBSCRIPTION_EXPIRED');
 });

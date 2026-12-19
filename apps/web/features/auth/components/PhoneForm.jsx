@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { ChevR } from '@/components/ui/icons'
+import { toPhoneDigits } from '../lib/phoneDigits'
 
 /**
  * Onboarding step 1 — phone (docs/design/SCREENS.md §1, prototype login.jsx PhoneStep).
@@ -65,7 +66,7 @@ export function PhoneForm({ onSubmit, loading, error }) {
               autoComplete="tel-national"
               aria-label={t('phone.label')}
               value={digits}
-              onChange={(e) => setDigits(e.target.value.replace(/\D/g, '').slice(0, 10))}
+              onChange={(e) => setDigits(toPhoneDigits(e.target.value))}
               className="h-full min-w-0 flex-1 bg-transparent px-3.5 text-[17px] font-bold tracking-wide text-ec-ink outline-none"
             />
           </div>

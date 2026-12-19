@@ -193,6 +193,14 @@ test('POST /:id/contact with an expired subscription → 403 SUBSCRIPTION_EXPIRE
   assert.strictEqual(res.body.error.code, 'SUBSCRIPTION_EXPIRED');
 });
 
+test('POST /:id/contact/log with an expired subscription → 403 SUBSCRIPTION_EXPIRED', async () => {
+  const seed = { rides: [makeRide(R0)], subs: { [USER_ID]: { status: 'expired', expiresAt: PAST } } };
+  const { app } = makeApp(seed);
+  const res = await request(app).post(`/api/v1/rides/${R0}/contact/log`).set('Cookie', authCookie).send();
+  assert.strictEqual(res.status, 403);
+  assert.strictEqual(res.body.error.code, 'SUBSCRIPTION_EXPIRED');
+});
+
 test('POST /:id/contact with a legacy trial row → 403 SUBSCRIPTION_EXPIRED (no trial since 2026-10-13)', async () => {
   const seed = { rides: [makeRide(R0)], subs: { [USER_ID]: { status: 'trial', expiresAt: null } } };
   const { app } = makeApp(seed);

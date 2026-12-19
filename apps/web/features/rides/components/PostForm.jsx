@@ -6,6 +6,7 @@ import { Swap } from '@/components/ui/icons'
 import { CityPicker } from './CityPicker'
 import { VehicleChips } from './VehicleChips'
 import { FormIssues } from '@/components/ui/FormIssues'
+import { toPhoneDigits } from '@/features/auth/lib/phoneDigits'
 import { postIssues, isFutureDateTime, todayStr } from '../lib/postForm'
 
 const SECTION = 'rounded-ec-card border border-ec-line bg-white p-3.5'
@@ -32,7 +33,7 @@ export function PostForm({ form, onChange, onSubmit, submitting, gated = false }
   // Button stays tappable: an incomplete form lists what's missing instead of greying out.
   const post = () => { if (!gated && postIssues(form).length) setTried(true); else onSubmit() }
   const pastSlot = Boolean(form.date && form.time && !isFutureDateTime(form.date, form.time))
-  const onPhone = (e) => onChange({ phone: e.target.value.replace(/\D/g, '').slice(0, 10) })
+  const onPhone = (e) => onChange({ phone: toPhoneDigits(e.target.value) })
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

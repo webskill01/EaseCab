@@ -171,6 +171,8 @@ test('contactRide throws RATE_LIMITED past the per-user reveal cap (no record/re
 test('logContactRide records a bot-source snapshot (route, vehicle, revealed phone)', async () => {
   const recorded = [];
   const repo = {
+    findSubscriptionByUserId: async () => ({ status: 'active', expiresAt: FUTURE }),
+    incrementContactCount: async () => 1,
     findRideContactTarget: async () => ({
       id: 'r1', phoneNumber: '+919876500000', vehicleType: 'Sedan',
       pickupRaw: 'ldh', dropRaw: null,
@@ -192,6 +194,22 @@ test('logContactRide throws NOT_FOUND when the ride was deleted between peek and
     recordContact: async () => assert.fail('must not record a gone ride'),
   };
   await assert.rejects(createRidesService({ repo }).logContactRide({ userId: 'u1', rideId: 'gone' }), (e) => e.code === ERROR_CODES.NOT_FOUND);
+});
+
+test('logContactRide is gated and throttled like the reveal (the saved row exposes the phone)', async () => {
+  const { CONTACT_RATE_LIMIT } = require('@easecab/shared');
+  const svc = (sub, count) => createRidesService({ repo: {
+    findRideContactTarget: async (id) => ({ id, phoneNumber: '+919876543210' }),
+    findSubscriptionByUserId: async () => sub,
+    incrementContactCount: async () => count,
+    recordContact: async () => assert.fail('must not record'),
+  } });
+  const args = { userId: 'u1', rideId: 'r1' };
+  await assert.rejects(svc(null, 1).logContactRide(args), (e) => e.code === ERROR_CODES.SUBSCRIPTION_EXPIRED);
+  await assert.rejects(
+    svc({ status: 'active', expiresAt: FUTURE }, CONTACT_RATE_LIMIT.MAX_PER_WINDOW + 1).logContactRide(args),
+    (e) => e.code === ERROR_CODES.RATE_LIMITED,
+  );
 });
 
 test('reportRide writes a report when the ride exists', async () => {
