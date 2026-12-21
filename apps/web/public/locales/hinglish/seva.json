@@ -193,6 +193,12 @@
       "timeLeft": "OK karne ke liye {time} bache"
     },
     "qr": {
+      "wrong": "Details galat hain? Filing cancel karein",
+      "cancelT": "Ye filing cancel karein?",
+      "cancelS": "Tabhi karein jab ye QR pay nahi kiya ho. Aapke ₹15 agli filing mein lag jayenge. Ye gaadi is state mein govt site par lagbhag 30 minute lock rahegi; doosri gaadi ki filing abhi ho sakti hai.",
+      "cancelYes": "Filing cancel karein",
+      "cancelNo": "Rehne dein",
+      "cancelError": "Cancel nahi hui. Pay kar diya hai to receipt ka yahin wait karein.",
       "title": "Border Tax bharein",
       "upiCta": "Pay {amount}",
       "alt": "UPI payment QR",
@@ -244,6 +250,9 @@
       "declare": "Confirm wale box pe tick karein"
     },
     "confirm": {
+      "runningT": "{vehicle} ke liye ₹15 pehle hi bhare hain",
+      "runningS": "Wo filing abhi khuli hai. Details galat thi? Use kholkar cancel karein, ₹15 is filing mein lag jayenge. Doosri gaadi ki filing hai? Neeche ₹15 pay karein.",
+      "runningOpen": "{vehicle} kholein",
       "title": "Tax validity confirm karein",
       "sub": "Is start date se tax sirf neeche wali date tak valid rahega.",
       "start": "Shuru hone ki date",

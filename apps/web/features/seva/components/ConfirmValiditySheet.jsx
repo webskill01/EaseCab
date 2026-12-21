@@ -4,22 +4,24 @@ import { useTranslations } from 'next-intl'
 import { BottomSheet } from '@/components/ui/BottomSheet'
 import { Button } from '@/components/ui/button'
 import { CalendarCheck, ArrowR } from '@/components/ui/icons'
-import { BT_STATES, isDaysMode, validUpto, fmtWhen, ownFee, rupees } from '../lib/borderTax'
+import { BT_STATES, isFinal, isDaysMode, validUpto, fmtWhen, ownFee, rupees } from '../lib/borderTax'
 import { useFilings, useEstimate } from '../hooks/useBorderTax'
 
 /**
  * "Confirm your pass validity" (CabsWale): start → valid upto, plan, amount; Change date / Continue.
  * Tax = this cab's own last quote for the same days (ownFee), else our usual quote for the combo
  * (useEstimate), else "shown on the govt page". feePaise > 0 adds the ₹15 line + the 2 steps.
- * @param {{ form: object, feePaise?: number, onChange: () => void, onContinue: () => void }} props
+ * A fee due while another filing still runs: its ₹15 is already paid, so say how to move it (59deec paid twice, 2026-12-21).
+ * @param {{ form: object, feePaise?: number, onChange: () => void, onContinue: () => void, onOpenFiling: (id: string) => void }} props
  */
-export function ConfirmValiditySheet({ form, feePaise = 0, onChange, onContinue }) {
+export function ConfirmValiditySheet({ form, feePaise = 0, onChange, onContinue, onOpenFiling }) {
   const t = useTranslations('seva')
   const tc = useTranslations('common')
   const daysMode = isDaysMode(form)
   const from = fmtWhen(new Date(form.startAt))
   const upto = fmtWhen(validUpto(form.startAt, form.days, BT_STATES[form.stateCd]?.calendarDays))
   const filings = useFilings().data
+  const running = feePaise > 0 ? filings?.find((f) => !isFinal(f.status)) : null
   const estimate = useEstimate(form).data?.taxPaise ?? null
   const tax = (daysMode ? ownFee(filings, form) : null) ?? estimate
   const total = tax ? tax + feePaise : feePaise || null
@@ -75,6 +77,13 @@ export function ConfirmValiditySheet({ form, feePaise = 0, onChange, onContinue 
               </li>
             ))}
           </ol>
+        )}
+        {running && (
+          <div className="w-full rounded-2xl border border-amber-200 bg-ec-warnBg px-4 py-3 text-left">
+            <p className="text-[14px] font-extrabold text-ec-ink">{t('bt.confirm.runningT', { vehicle: running.vehicleNo })}</p>
+            <p className="mt-1 text-[13px] font-medium leading-snug text-ec-ink60">{t('bt.confirm.runningS')}</p>
+            <button type="button" onClick={() => onOpenFiling(running.id)} className="min-h-11 text-[14px] font-extrabold text-ec-blueInk underline underline-offset-4">{t('bt.confirm.runningOpen', { vehicle: running.vehicleNo })}</button>
+          </div>
         )}
         <div className="flex w-full gap-3">
           <Button type="button" size="lg" variant="outline" className="flex-1" onClick={onChange}>{t('bt.confirm.change')}</Button>

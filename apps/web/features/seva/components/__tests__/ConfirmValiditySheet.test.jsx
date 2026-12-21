@@ -1,8 +1,9 @@
 import { describe, it, expect, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, fireEvent } from '@testing-library/react'
 import { renderWithIntl } from '@/test/intl'
 
-vi.mock('../../hooks/useBorderTax', () => ({ useFilings: () => ({ data: [] }), useEstimate: () => ({ data: { taxPaise: 23000 } }) }))
+let filings = []
+vi.mock('../../hooks/useBorderTax', () => ({ useFilings: () => ({ data: filings }), useEstimate: () => ({ data: { taxPaise: 23000 } }) }))
 import { ConfirmValiditySheet } from '../ConfirmValiditySheet'
 
 const form = { stateCd: 'HP', seats: '4+1', taxMode: '1', days: 1, startAt: new Date('2026-12-05T03:00:00Z').toISOString(), vehicleNo: 'PB01E9454' }
@@ -15,6 +16,15 @@ describe('ConfirmValiditySheet', () => {
     expect(screen.getByText('Pay ₹15 service charge')).toBeInTheDocument()
     expect(screen.getByText('Then pay ₹230 border tax on the govt page')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Pay ₹15' })).toBeInTheDocument()
+  })
+
+  it('₹15 due while another filing is at its QR: says it is already paid there and opens it', () => {
+    filings = [{ id: 'f0', status: 'awaiting_payment', vehicleNo: 'PB01G7307', stateCd: 'HR' }]
+    const onOpen = vi.fn()
+    renderWithIntl(<ConfirmValiditySheet form={form} feePaise={1500} onChange={() => {}} onContinue={() => {}} onOpenFiling={onOpen} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Open PB01G7307' }))
+    expect(onOpen).toHaveBeenCalledWith('f0')
+    filings = []
   })
 
   it('member: tax only, no steps, Continue', () => {

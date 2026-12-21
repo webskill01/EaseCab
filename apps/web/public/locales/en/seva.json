@@ -193,6 +193,12 @@
       "timeLeft": "{time} left to confirm"
     },
     "qr": {
+      "wrong": "Wrong details? Cancel this filing",
+      "cancelT": "Cancel this filing?",
+      "cancelS": "Only if you haven't paid this QR. Your ₹15 moves to your next filing. This vehicle stays locked on the govt site for about 30 minutes in this state; other vehicles can be filed now.",
+      "cancelYes": "Cancel filing",
+      "cancelNo": "Keep it",
+      "cancelError": "Couldn't cancel. If you've paid, wait here for the receipt.",
       "title": "Pay Border Tax",
       "upiCta": "Pay {amount}",
       "alt": "UPI payment QR",
@@ -244,6 +250,9 @@
       "declare": "Tick the confirmation box"
     },
     "confirm": {
+      "runningT": "₹15 is already paid for {vehicle}",
+      "runningS": "That filing is still open. Wrong details? Open it and cancel, and the ₹15 moves to this one. Filing for a second vehicle? Pay ₹15 below.",
+      "runningOpen": "Open {vehicle}",
       "title": "Confirm your tax validity",
       "sub": "With this start date, the tax is valid only until the date below.",
       "start": "Starting date",

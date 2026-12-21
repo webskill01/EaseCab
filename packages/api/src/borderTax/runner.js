@@ -241,7 +241,7 @@ function createRunner({ service, repo, newPage, logger, r2, alert = () => {}, on
    */
   async function unlock(id) {
     const req = await repo.findById(id);
-    if (!req) return;
+    if (!req || (req.status === S.PAID && req.receiptKey)) return; // cancelled at the QR, then paid: nothing to clear or push
     if (await freedBySibling(id, req)) {
       await service.unlockDone(id, {});
       return void (await onFreed(req).catch((err) => logger.warn({ id, err: err.message }, 'freed push failed')));

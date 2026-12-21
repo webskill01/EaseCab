@@ -222,6 +222,12 @@ test('unlock: a filing is queued or the slot is busy → put off, no portal visi
   assert.deepStrictEqual([u.closed(), u.unlocks.b1], [0, undefined]);
 });
 
+test('unlock: cancelled at the QR but paid with its receipt → no portal visit, no "vehicle free" push', async () => {
+  const u = unlockSetup({ status: 'paid', failureCode: null, receiptNo: 'HRR1', receiptKey: 'k' }, { rows: [], retryAt: null });
+  await u.unlock();
+  assert.deepStrictEqual([u.closed(), u.freed, u.unlocks.b1], [0, [], undefined]);
+});
+
 test('unlock: rows cleared → cleared, context closed', async () => {
   const u = unlockSetup({}, { rows: [{ paymentId: 'HRP1', amount: '100', result: 'cleared' }], retryAt: null });
   await u.unlock();

@@ -160,7 +160,7 @@ test('fare: driver answer reaches the worker only while an amount waits; events 
   assert.deepStrictEqual(events, ['pay_tapped']);
 });
 
-test('in-app QR: FILLING → AWAITING_PAYMENT (QR live, not cancellable) → PAID; receipt link presigned', async () => {
+test('in-app QR: FILLING → AWAITING_PAYMENT (QR live) → PAID; receipt link presigned', async () => {
   const job = {};
   const repo = { ...fakeRepo({ b1: { id: 'b1', userId: 'u1', status: 'filling' } }),
     async setJob(id, f) { Object.assign(job, f); }, async getJob() { return job; }, async getHandoff() { return null; },
@@ -168,12 +168,27 @@ test('in-app QR: FILLING → AWAITING_PAYMENT (QR live, not cancellable) → PAI
   const svc = createBorderTaxService({ repo, logger, r2: { async presignGet({ key, download }) { return `signed:${key}:${download}`; } } });
   assert.ok(await svc.awaitPayment('b1', { taxPaise: 10000, from: new Date(), upto: new Date(), qr: 'data:x', upi: 'upi://pay?x', deadline: '1' }));
   assert.strictEqual((await svc.get('u1', 'b1')).live.upi, 'upi://pay?x');
-  await assert.rejects(svc.cancel('u1', 'b1'), (e) => e.statusCode === 409);
   await assert.rejects(svc.receipt('u1', 'b1'), (e) => e.code === 'NOT_FOUND');
   assert.ok(await svc.paid('b1', { receiptNo: 'HRR1', receiptKey: 'border-tax/receipts/b1.pdf', paidAt: new Date() }));
   assert.strictEqual((await svc.get('u1', 'b1')).live.qr, null);
   assert.deepStrictEqual(await svc.receipt('u1', 'b1'), { url: 'signed:border-tax/receipts/b1.pdf:border-tax-HRR1.pdf' });
   await assert.rejects(svc.receipt('u2', 'b1'), (e) => e.code === 'NOT_FOUND');
+});
+
+test('cancel at the QR: EXPIRED (= ₹15 credit back) + lock clear booked; a payment already under way still ends PAID; bank said paid → 409', async () => {
+  const job = { step: 'pay' };
+  const repo = { ...fakeRepo({ b1: { id: 'b1', userId: 'u1', status: 'awaiting_payment' } }), async setJob(id, f) { Object.assign(job, f); }, async getJob() { return job; } };
+  const svc = createBorderTaxService({ repo, logger });
+  await assert.rejects(svc.cancel('u2', 'b1'), (e) => e.code === 'NOT_FOUND');
+  job.step = 'verifying';
+  await assert.rejects(svc.cancel('u1', 'b1'), (e) => e.statusCode === 409);
+  job.step = 'pay';
+  await svc.cancel('u1', 'b1');
+  assert.deepStrictEqual([repo.rows.b1.status, repo.rows.b1.failureCode, job.step, repo.unlocks.b1.status], ['expired', 'payment_timeout', 'ended', 'waiting']);
+  assert.ok(repo.due.b1 > Date.now());
+  await assert.rejects(svc.cancel('u1', 'b1'), (e) => e.statusCode === 409);
+  assert.ok(await svc.paid('b1', { receiptNo: 'HRR1', receiptKey: 'k', paidAt: new Date() }));
+  assert.deepStrictEqual([repo.rows.b1.status, repo.rows.b1.failureCode, repo.unlocks.b1.status], ['paid', null, '']);
 });
 
 test('in-app QR: an unpaid QR expires; a restart mid-payment is payment_unknown', async () => {

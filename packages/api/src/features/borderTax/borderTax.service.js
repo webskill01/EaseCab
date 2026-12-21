@@ -9,7 +9,7 @@ const { encodeCursor, decodeCursor } = require('../../lib/cursor');
 
 const IN_FLIGHT = Object.freeze([S.QUEUED, S.FILLING, S.AWAITING_CAPTCHA]);
 const TIMEOUTS = Object.freeze([F.CAPTCHA_TIMEOUT, F.PAYMENT_TIMEOUT]);
-// In-app QR (HR): the bot's browser holds the driver's payment — not cancellable, but it can fail or expire.
+// In-app QR: the bot's browser holds the driver's payment. Cancelling there = EXPIRED (cancel), never CANCELLED.
 const RUNNING = Object.freeze([...IN_FLIGHT, S.AWAITING_PAYMENT]);
 // An unpaid attempt on the portal can still turn out paid (driver paid as the bot lost the page): the unlock finds its receipt.
 const LATE_PAID_FROM = Object.freeze([S.FAILED, S.EXPIRED]);
@@ -26,7 +26,7 @@ const FROM = Object.freeze({
   [S.AWAITING_CAPTCHA]: [S.FILLING],
   [S.HANDED_OFF]: [S.FILLING],
   [S.AWAITING_PAYMENT]: [S.FILLING],
-  [S.PAID]: [S.AWAITING_PAYMENT],
+  [S.PAID]: [S.AWAITING_PAYMENT, S.EXPIRED], // EXPIRED: cancelled at the QR with the payment already on its way
   [S.FAILED]: RUNNING,
   [S.EXPIRED]: RUNNING,
   [S.CANCELLED]: IN_FLIGHT,
@@ -200,14 +200,23 @@ function createBorderTaxService({ repo, logger, r2 = null, fees = null }) {
     },
 
     /**
-     * Driver cancels while the bot is still filling. After the hand-off there is nothing to cancel.
+     * Driver cancels. While filling → CANCELLED. At the QR → EXPIRED like a QR nobody paid: the ₹15 comes back as a
+     * credit now (59deec 2026-12-21 left a wrong vehicle's QR and was charged a second ₹15), the vehicle's govt lock
+     * clear is booked now, and the worker listens on, so a payment already under way still ends PAID.
+     * ponytail: its lane stays busy till the QR ends, and a saved QR can still be paid on a reused ₹15
      * ponytail: a worker blocked on a captcha notices at its next status move (≤ CAPTCHA_TIMEOUT_SEC)
-     * @throws {AppError} NOT_FOUND; 409 once handed off / finished
+     * @throws {AppError} NOT_FOUND; 409 once handed off / finished / the bank said paid
      */
     async cancel(userId, id) {
       if (!(await repo.findForUser(id, userId))) throw AppError.fromCode(ERROR_CODES.NOT_FOUND);
-      if (!(await move(id, S.CANCELLED))) throw new AppError(ERROR_CODES.VALIDATION_ERROR, 'This filing can no longer be cancelled', 409);
-      await repo.pushAnswer(id, 'no'); // wakes a worker waiting on the fare/captcha now, not after its timeout
+      if (await move(id, S.CANCELLED)) return void (await repo.pushAnswer(id, 'no')); // wakes a worker waiting on the fare/captcha now, not after its timeout
+      const atQr = (await repo.getJob(id)).step === 'pay'; // 'verifying' = the bank said paid / the receipt is being looked up
+      if (!atQr || !(await repo.transition(id, [S.AWAITING_PAYMENT], S.EXPIRED, { failureCode: F.PAYMENT_TIMEOUT }))) {
+        throw new AppError(ERROR_CODES.VALIDATION_ERROR, 'This filing can no longer be cancelled', 409);
+      }
+      logger.info({ id }, 'border tax cancelled by the driver at the QR');
+      await repo.setJob(id, { step: 'ended', qr: '', upi: '', deadline: '' }); // stops the QR reminder push
+      await this.scheduleUnlock(id);
     },
 
     /**
@@ -237,7 +246,8 @@ function createBorderTaxService({ repo, logger, r2 = null, fees = null }) {
      */
     async paid(id, { receiptNo, receiptKey, paidAt, fetching = false }) {
       await repo.setJob(id, { step: fetching ? 'receipt' : 'paid', qr: '', upi: '', deadline: '' });
-      return move(id, S.PAID, { receiptNo, receiptKey, paidAt });
+      if ((await repo.getUnlock(id)).status) await repo.setUnlock(id, { status: '' }); // cancelled at the QR, then paid: no lock left
+      return move(id, S.PAID, { receiptNo, receiptKey, paidAt, failureCode: null });
     },
 
     /** Late receipt lookup finished (found or not): store what came back, end the 'receipt' step. */

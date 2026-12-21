@@ -1,23 +1,43 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { BottomSheet } from '@/components/ui/BottomSheet'
-import { buttonVariants } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
 import { Spinner, Timer, Warning } from '@/components/ui/icons'
 import { useSecondsLeft } from '../hooks/useBorderTax'
 import { sendPayEvent } from '../services/borderTaxApi'
 import { BT_STATES, fmtClock, fmtWhen, rupees, isDaysMode, daysOf } from '../lib/borderTax'
+
+/** Wrong vehicle / details: two steps, so a stray tap can't drop a QR the driver is paying. */
+function CancelBox({ cancel }) {
+  const t = useTranslations('seva')
+  const [asking, setAsking] = useState(false)
+  if (!asking) {
+    return <button type="button" onClick={() => setAsking(true)} className="min-h-11 w-full text-center text-[13.5px] font-bold text-ec-ink60">{t('bt.qr.wrong')}</button>
+  }
+  return (
+    <div className="rounded-ec-card border border-ec-line bg-white p-4 text-left">
+      <p className="text-[14.5px] font-extrabold text-ec-ink">{t('bt.qr.cancelT')}</p>
+      <p className="mt-1 text-[13px] font-medium leading-snug text-ec-ink60">{t('bt.qr.cancelS')}</p>
+      {cancel.isError && <p className="mt-2 text-[12.5px] font-semibold text-ec-danger" role="alert">{t('bt.qr.cancelError')}</p>}
+      <div className="mt-3 flex gap-3">
+        <Button type="button" variant="outline" className="flex-1 text-ec-danger" disabled={cancel.isPending} onClick={cancel.run}>{t('bt.qr.cancelYes')}</Button>
+        <Button type="button" className="flex-1" disabled={cancel.isPending} onClick={() => setAsking(false)}>{t('bt.qr.cancelNo')}</Button>
+      </div>
+    </div>
+  )
+}
 
 /**
  * In-app UPI QR (CabsWale layout): QR card + Pay button → "Complete your payment" → timer → summary →
  * pay-before-timer warning. The bot's browser sits on the govt payment page; the driver pays from a UPI
  * app and the bot fetches the receipt once the bank confirms. Once the timer runs out the QR is hidden:
  * the bot still listens a little longer (a scan at 4:59 still reports back), then the filing turns into its result.
- * @param {{ f: object, onClose: () => void }} props
+ * @param {{ f: object, onClose: () => void, cancel: { run: () => void, isPending: boolean, isError: boolean } }} props
  */
-export function PayQrSheet({ f, onClose }) {
+export function PayQrSheet({ f, onClose, cancel }) {
   const t = useTranslations('seva')
   const tc = useTranslations('common')
   const left = useSecondsLeft(f.live?.deadline)
@@ -82,6 +102,7 @@ export function PayQrSheet({ f, onClose }) {
           </div>
         )}
         <p className="rounded-xl bg-ec-sky px-4 py-3 text-[12.5px] font-semibold leading-snug text-ec-blueInk">{t('bt.qr.wait')}</p>
+        {!expired && f.live?.step !== 'verifying' && <CancelBox cancel={cancel} />}
       </div>
     </BottomSheet>
   )

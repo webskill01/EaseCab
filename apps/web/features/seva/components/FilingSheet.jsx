@@ -146,10 +146,13 @@ function ResultSheet({ f, onClose, onRetry }) {
  */
 export function FilingSheet({ id, seed, onClose, onRetry }) {
   const { data } = useFiling(id)
+  const { cancel } = useBorderTaxActions()
   const f = data ?? (seed?.id === id ? seed : null) // just created: show the preparing screen before the first poll
   if (!f) return null
   // Back on a running filing: the screen reopens it only once it reaches a status the driver hasn't closed
-  if (f.status === S.AWAITING_PAYMENT) return <PayQrSheet f={f} onClose={() => onClose(f)} />
+  // cancelled at the QR → straight back to the form with the details filled in (the ₹15 is a credit by then), not the "no payment" result
+  const cancelQr = { run: () => cancel.mutate(f.id, { onSuccess: () => onRetry(f) }), isPending: cancel.isPending, isError: cancel.isError }
+  if (f.status === S.AWAITING_PAYMENT || (cancel.isPending && f.live?.step === 'ended')) return <PayQrSheet f={f} onClose={() => onClose(f)} cancel={cancelQr} />
   if (!isFinal(f.status)) return <PreparingScreen f={f} onBack={() => onClose(f)} />
   if (f.status === S.HANDED_OFF && f.live?.handoff) return <PaymentSheet f={f} onClose={onClose} />
   if (gettingReceipt(f)) return <ReceiptPending f={f} onClose={onClose} />

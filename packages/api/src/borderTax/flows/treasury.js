@@ -1,7 +1,7 @@
 'use strict';
 
 /* global document, location -- page.evaluate callbacks run in the browser */
-const net = require('node:net');
+const tls = require('node:tls');
 const { readCaptcha, keepMiss } = require('../ocr');
 const { BORDER_TAX_FAILURE } = require('@easecab/shared');
 const { captchaImage, portalError } = require('./portal');
@@ -39,7 +39,7 @@ const GRN = /GRN\D{0,80}\d{6,}/i;
 // GRN given → PayU: ~7s, slowest 39s of 298 (Nov–Dec). 2 filings gave up at 50–56s still on the GRN page (7e466c36,
 // 12701a5d 18 Dec). No 2nd Go meanwhile: it would ask for a 2nd challan.
 const GRN_MS = 90_000;
-const UP_MS = 10_000; // treasury TCP check before filing
+const UP_MS = 10_000; // treasury TLS check before filing
 // ~3-5% of proxy sessions can't reach eGRAS; the same session fails again, a new one works (VPS test 2026-11-23, both providers).
 // ProxyEmpire mobile (2 Dec): ~half its sessions time Chromium out at ~8s while Node's request on the same IP works,
 // so the probe is a real page load; a good session can take ~12s
@@ -333,19 +333,21 @@ async function pickSession(context, cfg, respawn, io, halt) {
 }
 
 /**
- * TCP check that the treasury host answers. HP himkosh was unreachable for hours on 2026-11-14 and a
+ * TLS check that the treasury host answers. HP himkosh was unreachable for hours on 2026-11-14 and a
  * filing that reaches Vahan's Pay Online then locks the vehicle with a bank-side PENDING row.
- * ponytail: TCP only, not HTTPS — NIC cert chains can trip Node's TLS while Chromium is fine.
+ * Not TCP alone: on 2026-12-20 himkosh failed 10 of 10 browser loads at 30 s and no check stopped them, so six
+ * drivers were locked. rejectUnauthorized off and a TLS-level refusal counts as up: this only asks "does the server
+ * talk" (NIC cert chains can trip Node while Chromium is fine); nothing is sent over the socket.
  * @param {string} host @param {number} [port] @param {number} [ms]
  * @returns {Promise<boolean>}
  */
 function treasuryUp(host, port = 443, ms = UP_MS) {
   return new Promise((resolve) => {
-    const sock = net.connect({ host, port });
+    const sock = tls.connect({ host, port, servername: host, rejectUnauthorized: false });
     const done = (up) => { sock.destroy(); resolve(up); };
     sock.setTimeout(ms, () => done(false));
-    sock.once('connect', () => done(true));
-    sock.once('error', () => done(false));
+    sock.once('secureConnect', () => done(true));
+    sock.once('error', (err) => done(/^ERR_SSL/.test(err.code)));
   });
 }
 

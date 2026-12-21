@@ -205,16 +205,19 @@ test('HP PayU result: status is read off PayU\'s own post, not the himkosh encda
   assert.ok(!TREASURY.HP.back.test('https://securepayments.payu.in/Himkosh/request'));
 });
 
-test('treasuryUp: listening port → true, closed port → false', async () => {
-  const net = require('node:net');
+test('treasuryUp: server answers TLS → true; open port that never answers (himkosh 2026-12-20) or closed → false', async () => {
   const { treasuryUp } = require('../treasury');
-  const srv = net.createServer().listen(0, '127.0.0.1');
-  await new Promise((r) => srv.once('listening', r));
-  const { port } = srv.address();
-  assert.strictEqual(await treasuryUp('127.0.0.1', port, 2000), true);
-  srv.close();
-  await new Promise((r) => srv.once('close', r));
-  assert.strictEqual(await treasuryUp('127.0.0.1', port, 2000), false);
+  const listen = async (srv) => { srv.listen(0, 'localhost'); await new Promise((r) => srv.once('listening', r)); return srv.address().port; };
+  const talks = require('node:tls').createServer({}); // no cert: refuses with a TLS alert, i.e. it is alive
+  assert.strictEqual(await treasuryUp('localhost', await listen(talks), 2000), true);
+  talks.close();
+  const open = [];
+  const mute = require('node:net').createServer((s) => { s.on('error', () => {}); open.push(s); });
+  const port = await listen(mute);
+  assert.strictEqual(await treasuryUp('localhost', port, 500), false);
+  open.forEach((s) => s.destroy());
+  await new Promise((r) => mute.close(r));
+  assert.strictEqual(await treasuryUp('localhost', port, 2000), false);
 });
 
 test('eGRAS-style Go covered by an overlay → DOM click still submits (once)', async (t) => {
