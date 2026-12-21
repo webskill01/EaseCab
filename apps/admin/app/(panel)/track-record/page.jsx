@@ -48,7 +48,7 @@ const METRICS = [
     good: 'Should be at least 3× what it costs us to get one paying driver.' },
   { key: 'revenue', label: 'Revenue', fmt: inr, card: true, color: 'bg-violet-500',
     hint: 'Money actually collected this week',
-    explain: 'All plan payments received in this week. The current week is still running, so it grows until Sunday.',
+    explain: 'All money received in this week: memberships, ₹49 day passes and border tax fees. The current week is still running, so it grows until Sunday.',
     good: 'Compare full weeks: each week should beat the one before.' },
   { key: 'signups', label: 'Signups', fmt: num, explain: 'New drivers who created an account this week.' },
   { key: 'newPayers', label: 'New payers', fmt: num, explain: 'Drivers who paid for the very first time this week.' },

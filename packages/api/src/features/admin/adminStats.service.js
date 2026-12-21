@@ -43,7 +43,8 @@ function toMonth(r) {
   return {
     start: r.start.toISOString().slice(0, 10), end: r.end.toISOString().slice(0, 10),
     newPayers: r.newPayers, renewed: r.payers - r.newPayers, payers: r.payers,
-    revenue: r.revenuePaise / 100,
+    planRevenue: r.planPaise / 100, dayPassRevenue: r.dayPassPaise / 100, btFeeRevenue: r.btFeePaise / 100,
+    revenue: (r.planPaise + r.dayPassPaise + r.btFeePaise) / 100, // all cash in, like growth()
     plansEnded: r.plansEnded, churned: r.churned, pending: r.pending,
     churnRate: pct(r.churned, settled),
     activeEnd: r.activeEnd,

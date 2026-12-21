@@ -2,10 +2,9 @@
 
 const {
   VERIFICATION_STATUS, ADMIN_VERIFICATIONS, ADMIN_STATISTICS, PAYMENT_STATUS, SUBSCRIPTION_STATUS,
-  SUBSCRIPTION_PLAN,
-  SUBSCRIPTION_PLANS,
-  DAY_PASS,
+  SUBSCRIPTION_PLAN, SUBSCRIPTION_PLANS, DAY_PASS,
 } = require('@easecab/shared');
+const { cashRows } = require('./cashRows');
 
 // ₹49 day passes are app access, not membership: every member metric below skips them.
 const PASS = DAY_PASS.PRICE_PAISE;
@@ -97,7 +96,7 @@ function createAdminStatsRepository({ prisma }) {
      * running week). Renewal cohort = payments whose period ended in the week and whose
      * grace window has passed. Bot rides = archived ride_daily_stats + live rows.
      * Only users who joined on/after launch count (earlier rows are test data); free
-     * members never count.
+     * members never count, except in revenuePaise = all cash in (cashRows).
      * @returns {Promise<object[]>}
      */
     async trackRecordWeekly() {
@@ -123,6 +122,7 @@ function createAdminStatsRepository({ prisma }) {
           LEFT JOIN jsonb_to_recordset(${plans}::jsonb) AS pl(amount int, days int) ON pl.amount = pm.amount
           WHERE pm.status::text = ${PAYMENT_STATUS.CAPTURED} AND pm.amount <> ${PASS}
         ),
+        cash AS (${cashRows(phones)}),
         firstpay AS (SELECT user_id, min(created_at) AS at FROM pay GROUP BY 1),
         w AS (
           SELECT g AS wk, LEAST(g + interval '7 days', now() AT TIME ZONE ${tz}) AS asof
@@ -135,7 +135,7 @@ function createAdminStatsRepository({ prisma }) {
           (SELECT count(*) FROM firstpay f WHERE f.at AT TIME ZONE ${tz} >= w.wk AND f.at AT TIME ZONE ${tz} < w.asof)::int AS "newPayers",
           (SELECT count(*) FROM firstpay f WHERE f.at AT TIME ZONE ${tz} < w.asof)::int AS "totalPayers",
           (SELECT count(*) FROM pay p WHERE p.created_at AT TIME ZONE ${tz} >= w.wk AND p.created_at AT TIME ZONE ${tz} < w.asof)::int AS "payments",
-          (SELECT COALESCE(sum(p.amount), 0) FROM pay p WHERE p.created_at AT TIME ZONE ${tz} >= w.wk AND p.created_at AT TIME ZONE ${tz} < w.asof)::int AS "revenuePaise",
+          (SELECT COALESCE(sum(c.amount), 0) FROM cash c WHERE c.at >= w.wk AND c.at < w.asof)::int AS "revenuePaise",
           (SELECT count(DISTINCT p.user_id) FROM pay p
             WHERE p.created_at AT TIME ZONE ${tz} < w.asof
               AND p.created_at AT TIME ZONE ${tz} >= w.asof - make_interval(days => p.days))::int AS "activePaid",
@@ -177,7 +177,7 @@ function createAdminStatsRepository({ prisma }) {
      * newPayers = first captured payment in the month; payers = distinct members who paid
      * in it. plansEnded = paid windows that ended in the month so far; churned = no later payment and
      * grace over; pending = no later payment yet, still inside grace. activeEnd = members
-     * covered at month end (or now). Same member rules as trackRecordWeekly.
+     * covered at month end (or now). Member rules as trackRecordWeekly; *Paise = all cash in (cashRows).
      * @returns {Promise<object[]>}
      */
     async monthly() {
@@ -199,6 +199,7 @@ function createAdminStatsRepository({ prisma }) {
           LEFT JOIN jsonb_to_recordset(${plans}::jsonb) AS pl(amount int, days int) ON pl.amount = pm.amount
           WHERE pm.status::text = ${PAYMENT_STATUS.CAPTURED} AND pm.amount <> ${PASS}
         ),
+        cash AS (${cashRows(phones)}),
         firstpay AS (SELECT user_id, min(at) AS at FROM pay GROUP BY 1),
         m AS (
           SELECT g AS label, CASE WHEN g = ${MONTH_CYCLE_START}::timestamp THEN ${LAUNCH_DATE}::timestamp ELSE g END AS ms,
@@ -208,7 +209,7 @@ function createAdminStatsRepository({ prisma }) {
         SELECT m.label::date AS "start", m.me::date AS "end",
           (SELECT count(*) FROM firstpay f WHERE f.at >= m.ms AND f.at < m.me)::int AS "newPayers",
           (SELECT count(DISTINCT p.user_id) FROM pay p WHERE p.at >= m.ms AND p.at < m.me)::int AS "payers",
-          (SELECT COALESCE(sum(p.amount), 0) FROM pay p WHERE p.at >= m.ms AND p.at < m.me)::int AS "revenuePaise",
+          cs.*,
           (SELECT count(*) FROM pay p WHERE p.at + make_interval(days => p.days) >= m.ms
             AND p.at + make_interval(days => p.days) < m.asof)::int AS "plansEnded",
           (SELECT count(*) FROM pay p WHERE p.at + make_interval(days => p.days) >= m.ms
@@ -221,7 +222,9 @@ function createAdminStatsRepository({ prisma }) {
             AND p.at + make_interval(days => p.days + ${grace}::int) > now() AT TIME ZONE ${tz})::int AS "pending",
           (SELECT count(DISTINCT p.user_id) FROM pay p WHERE p.at < m.asof
             AND p.at + make_interval(days => p.days) >= m.asof)::int AS "activeEnd"
-        FROM m ORDER BY m.ms DESC`;
+        FROM m CROSS JOIN LATERAL (SELECT COALESCE(sum(c.amount) FILTER (WHERE c.kind = 'plan'), 0)::int AS "planPaise",
+          COALESCE(sum(c.amount) FILTER (WHERE c.kind = 'pass'), 0)::int AS "dayPassPaise", COALESCE(sum(c.amount) FILTER (WHERE c.kind = 'fee'), 0)::int AS "btFeePaise"
+          FROM cash c WHERE c.at >= m.ms AND c.at < m.me) cs ORDER BY m.ms DESC`;
     },
 
     /**

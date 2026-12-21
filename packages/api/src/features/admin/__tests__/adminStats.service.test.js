@@ -89,13 +89,14 @@ test('renewals pages rows, maps plan months and the member', async () => {
 test('monthly derives renewed and churn % from settled plans', async () => {
   const row = {
     start: new Date('2026-10-15T00:00:00Z'), end: new Date('2026-11-15T00:00:00Z'),
-    newPayers: 16, payers: 20, revenuePaise: 298000, plansEnded: 10, churned: 2, pending: 2, activeEnd: 18,
+    newPayers: 16, payers: 20, planPaise: 298000, dayPassPaise: 9800, btFeePaise: 1500, plansEnded: 10, churned: 2, pending: 2, activeEnd: 18,
   };
   const empty = { ...row, plansEnded: 1, churned: 0, pending: 1 };
   const svc = createAdminStatsService({ repo: { async monthly() { return [row, empty]; } } });
   const [a, b] = (await svc.monthly()).months;
   assert.deepStrictEqual(a, {
-    start: '2026-10-15', end: '2026-11-15', newPayers: 16, renewed: 4, payers: 20, revenue: 2980,
+    start: '2026-10-15', end: '2026-11-15', newPayers: 16, renewed: 4, payers: 20,
+    planRevenue: 2980, dayPassRevenue: 98, btFeeRevenue: 15, revenue: 3093,
     plansEnded: 10, churned: 2, pending: 2, churnRate: 25, activeEnd: 18,
   });
   assert.strictEqual(b.churnRate, null); // nothing settled yet
