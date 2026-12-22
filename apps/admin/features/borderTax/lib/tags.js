@@ -9,7 +9,7 @@ export const ISSUE = {
   fare_declined: 'Fare declined', captcha_timeout: 'Code not entered', captcha_wrong: 'Wrong code',
   payment_timeout: 'QR not paid', payment_failed: 'Payment failed', payment_unknown: 'Payment unknown',
   vehicle_pending: 'Pending lock', already_paid: 'Already paid', pucc_expired: 'PUC expired', fitness_expired: 'Fitness expired',
-  insurance_unverified: 'Insurance expired', seat_class_mismatch: 'Seat mismatch', road_tax_expired: 'Road tax expired',
+  insurance_unverified: 'Insurance not confirmed', seat_class_mismatch: 'Seat mismatch', road_tax_expired: 'Road tax expired',
   vehicle_not_found: 'Vehicle not found', same_state: 'Same state', no_tax_mode: 'No tax mode', aitp_exempt: 'AITP exempt',
   portal_error: 'Portal error', portal_down: 'Portal down', bank_down: 'Treasury unreachable', treasury_down: 'Treasury down',
   no_handoff: 'No bank page', no_qr: 'No QR', worker_restart: 'Worker restart', state_unsupported: 'State unsupported',
