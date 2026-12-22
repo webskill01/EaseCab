@@ -49,6 +49,11 @@ const WA_INVITE_JOIN = Object.freeze({
   GAP_MIN_MS: 22 * 60 * 1000,
   GAP_MAX_MS: 38 * 60 * 1000,
   DAILY_MAX: 28,
+  // Each joining day is followed by 1-3 random full days off. Joining 28 every day got two numbers
+  // rate-limited (429) on 2026-12-22, after ~90 and ~115 tries in 4-5 days.
+  REST_DAYS_MIN: 1,
+  REST_DAYS_MAX: 3,
+  START_JITTER_MS: 3 * 60 * 60 * 1000, // first join of a day: 08:00-11:00, so numbers don't start together
   // Backup joining (and asking for links) is built but on hold: the user says when (2026-12-18).
   BACKUPS_ON: false,
   MAX_GROUPS: 700, // a number stops joining here, so the groups stay split between the spares
@@ -62,7 +67,7 @@ const WA_INVITE_JOIN = Object.freeze({
   ALREADY_IN_CODE: 409,
   ALREADY_ASKED_CODE: 304, // "already-exists" (seen live 2026-12-18): taken as our join request still waiting
 });
-/** Per-session hash: on ('1'/'0', admin writes) + nextAt, nextAskAt, day, startDay, count, fails, pausedUntil (bot writes). @param {string} slot */
+/** Per-session hash: on ('1'/'0', admin writes) + nextAt, nextDayAt, nextAskAt, day, count, fails, pausedUntil (bot writes). @param {string} slot */
 const botInviteJoinKey = (slot) => redisKey('bot', 'invite_join', slot);
 
 /** Backup joins, one hash: group jid / invite code / ask:<slot>:<jid> -> 0 (never again) or epoch ms to retry at. */

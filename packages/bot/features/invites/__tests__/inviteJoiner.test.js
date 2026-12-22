@@ -11,7 +11,7 @@ const fail = (data) => Object.assign(new Error('refused'), { data });
 
 const noBackups = { pick: async () => null, skip: async () => {}, ask: async () => ({ rateLimited: false }) };
 
-function setup({ state = {}, groups = 0, backups = noBackups, fresh = [{ id: 'l1', code: 'CODE', groupJid: 'g1@g.us', size: 900 }], info = async () => ({}), accept = async () => 'g1@g.us', sock } = {}) {
+function setup({ state = {}, groups = 0, backups = noBackups, random = () => 0.5, fresh = [{ id: 'l1', code: 'CODE', groupJid: 'g1@g.us', size: 900 }], info = async () => ({}), accept = async () => 'g1@g.us', sock } = {}) {
   const hash = { on: '1', ...state };
   const marks = [];
   const notes = [];
@@ -28,7 +28,7 @@ function setup({ state = {}, groups = 0, backups = noBackups, fresh = [{ id: 'l1
     slots: () => ['wa-1'],
     sockFor: (slot) => (slot === 'wa-1' ? live : null),
     notify: async (t) => { notes.push(t); },
-    random: () => 0.5,
+    random,
   });
   return { joiner, hash, marks, notes, calls };
 }
@@ -175,4 +175,23 @@ test('only a switched-off number asks for links, and it never joins; a rate limi
   assert.deepStrictEqual([asks, s.calls.join], [1, 0]);
   assert.ok(s.hash.pausedUntil);
   assert.strictEqual(s.notes.length, 1);
+});
+
+test('after a joining day it rests 1 to 3 full days, then starts at a random morning time', async () => {
+  const DAY = 24 * HOUR;
+  const EIGHT_AM = NOON - 4 * HOUR;
+  for (const [r, rest] of [[0, 1], [0.5, 2], [0.999, 3]]) {
+    const s = setup({ random: () => r });
+    await s.joiner.tick(NOON);
+    await s.joiner.tick(NOON + HOUR); // same day: carries on
+    assert.strictEqual(s.calls.join, 2);
+    const back = Number(s.hash.nextDayAt);
+    const early = back - (EIGHT_AM + (rest + 1) * DAY);
+    assert.ok(early >= 0 && early <= WA_INVITE_JOIN.START_JITTER_MS, `rest ${rest}`);
+    for (let d = 1; d <= rest; d += 1) await s.joiner.tick(NOON + d * DAY);
+    await s.joiner.tick(back - 1);
+    assert.strictEqual(s.calls.join, 2);
+    await s.joiner.tick(back);
+    assert.deepStrictEqual([s.calls.join, s.hash.count], [3, '1']);
+  }
 });

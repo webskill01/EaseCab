@@ -3,13 +3,21 @@
 const { WA_INVITE_STATUS, WA_INVITE_JOIN, botInviteJoinKey, botSlotGroupsKey, inviteRegion } = require('@easecab/shared');
 const { GONE_CODES, inviteErrorCode } = require('./inviteCatcher');
 
-const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+const IST_OFFSET_MS = 5.5 * HOUR_MS;
 const between = (min, max, random) => Math.round(min + random() * (max - min));
+
+/** When a number that joins on `day` (IST, YYYY-MM-DD) may join again: 1-3 days off, then a random morning time. */
+function nextJoinDay(day, random) {
+  const rest = WA_INVITE_JOIN.REST_DAYS_MIN + Math.floor(random() * (WA_INVITE_JOIN.REST_DAYS_MAX - WA_INVITE_JOIN.REST_DAYS_MIN + 1));
+  const start = Date.parse(day) - IST_OFFSET_MS + ((rest + 1) * 24 + WA_INVITE_JOIN.START_HOUR_IST) * HOUR_MS;
+  return start + between(0, WA_INVITE_JOIN.START_JITTER_MS, random);
+}
 
 /**
  * Auto-joiner for caught group links: each number switched on in admin → Group Links joins
  * NEW groups, northern names first, then all-India / unclear ones, biggest first, ~2 an hour in
- * IST daytime, up to DAILY_MAX a day and MAX_GROUPS in all. Groups clearly elsewhere stay NEW,
+ * IST daytime, up to DAILY_MAX a day with random days off between, and MAX_GROUPS in all. Groups clearly elsewhere stay NEW,
  * unjoined. With `backups` (on hold) it then joins backup groups, and numbers that are off ask
  * for links of those but never join. Each number has its own Redis hash
  * (count, next turn, cooldown) so a restart never causes a burst. A rate-limit answer, or
@@ -109,6 +117,7 @@ function createInviteJoiner({ prisma, redis, logger, backups, slots, sockFor, no
     const r = await ready(slot, now);
     if (!r || r.s.on !== '1' || now < Number(r.s.nextAt || 0)) return;
     const { s, sock, day } = r;
+    if (s.day !== day && now < Number(s.nextDayAt || 0)) return; // day off
     const count = s.day === day ? Number(s.count || 0) : 0;
     if (count >= WA_INVITE_JOIN.DAILY_MAX) return;
     if ((await redis.scard(botSlotGroupsKey(slot))) >= WA_INVITE_JOIN.MAX_GROUPS) return;
@@ -116,6 +125,7 @@ function createInviteJoiner({ prisma, redis, logger, backups, slots, sockFor, no
     if (!link || !(await previewOk(slot, link, sock, now))) return;
     // Spend the turn BEFORE joining: a crash mid-join must not retry at once.
     await save(slot, { nextAt: now + between(WA_INVITE_JOIN.GAP_MIN_MS, WA_INVITE_JOIN.GAP_MAX_MS, random), day, count: count + 1 });
+    if (!count) await save(slot, { nextDayAt: nextJoinDay(day, random) });
     await join(slot, link, sock, Number(s.fails || 0), now);
   }
 

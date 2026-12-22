@@ -39,10 +39,12 @@ function createAdminWaInvitesService({ repo, groupsRepo, redis }) {
       sessions: sessions.map(({ slot, name }, i) => {
         const s = states[i];
         const pausedUntil = Number(s.pausedUntil || 0);
+        const nextDayAt = s.day === today ? 0 : Number(s.nextDayAt || 0);
         return {
           slot, name, on: s.on === '1', groups: groups[i],
           today: s.day === today ? Number(s.count || 0) : 0,
           pausedUntil: pausedUntil > Date.now() ? pausedUntil : null,
+          restUntil: nextDayAt > Date.now() ? nextDayAt : null, // a random day off
         };
       }),
     };

@@ -8,7 +8,7 @@ export async function fetchWaInvites({ page = 1, status = 'new', q = '' } = {}) 
   return { links: data.links, counts: data.counts, meta }
 }
 
-/** GET /admin/wa-invites/auto-join → { dailyMax, maxGroups, coverage: { total, safe, waiting, noLink } | null, sessions: [{ slot, name, on, groups, today, pausedUntil }] }. */
+/** GET /admin/wa-invites/auto-join → { dailyMax, maxGroups, coverage: { total, safe, waiting, noLink } | null, sessions: [{ slot, name, on, groups, today, pausedUntil, restUntil }] }. */
 export async function fetchAutoJoin() {
   const { data } = await apiFetch('/admin/wa-invites/auto-join')
   return data

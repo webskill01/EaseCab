@@ -5,12 +5,12 @@ import { fetchAutoJoin, setAutoJoin } from '../services/waInvitesApi'
 
 const KEY = ['waInvitesAutoJoin']
 
-function statusText({ on, groups, today, pausedUntil }, { dailyMax, maxGroups }) {
-  if (pausedUntil) {
-    const until = new Date(pausedUntil).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })
-    return `WhatsApp refused, paused until ${until}`
-  }
+const when = (ms) => new Date(ms).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })
+
+function statusText({ on, groups, today, pausedUntil, restUntil }, { dailyMax, maxGroups }) {
+  if (pausedUntil) return `WhatsApp refused, paused until ${when(pausedUntil)}`
   if (on && groups >= maxGroups) return `Full: ${groups} groups`
+  if (on && restUntil) return `Day off, joins again ${when(restUntil)}`
   return on || today ? `${today} of ${dailyMax} tried today, ${groups} of ${maxGroups} groups` : 'Off'
 }
 
@@ -27,7 +27,7 @@ export function AutoJoinBar() {
   return (
     <fieldset className="mb-4" disabled={save.isPending}>
       <legend className="text-sm font-medium text-ec-ink">Auto-join with</legend>
-      <p className="text-xs text-ec-ink60">Ticked numbers join about 2 groups an hour, 8 am to 10 pm. Northern names first, then all-India and unclear ones, biggest first. Groups clearly outside the north stay in New. Backup joining is on hold. Tick only spare numbers.</p>
+      <p className="text-xs text-ec-ink60">Ticked numbers join about 2 groups an hour, 8 am to 10 pm, then take 1 to 3 random days off. Northern names first, then all-India and unclear ones, biggest first. Groups clearly outside the north stay in New. Backup joining is on hold. Tick only spare numbers.</p>
       {isError && <p className="mt-2 text-xs text-ec-ink60" role="alert">Could not load auto-join.</p>}
       <div className="mt-1 flex flex-wrap gap-x-6">
         {data?.sessions.map((s) => (

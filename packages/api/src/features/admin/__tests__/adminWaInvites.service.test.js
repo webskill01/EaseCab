@@ -66,3 +66,10 @@ test('auto-join: coverage counts groups a spare is in, ones with a link to join 
   assert.deepStrictEqual((await setup({ on: '1' }, groups).autoJoin()).coverage, { total: 3, safe: 1, waiting: 1, noLink: 1 });
   assert.strictEqual((await setup({}, groups).autoJoin()).coverage, null); // no spare switched on
 });
+
+test('auto-join: a day off shows as restUntil, a joining day does not', async () => {
+  const back = Date.now() + 60000;
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  assert.strictEqual((await setup({ on: '1', day: '2026-01-01', nextDayAt: String(back) }).autoJoin()).sessions[1].restUntil, back);
+  assert.strictEqual((await setup({ on: '1', day: today, nextDayAt: String(back) }).autoJoin()).sessions[1].restUntil, null);
+});
