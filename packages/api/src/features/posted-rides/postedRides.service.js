@@ -8,6 +8,18 @@ const { encodeCursor, decodeCursor } = require('../../lib/cursor');
 
 const TTL_MS = POSTED_RIDES.TTL_HOURS * 3600_000;
 
+// A mobile typed into the details, however it is split up ("98765 43210", "98-765.43210").
+// Looser than the shared phoneRegex on purpose: a miss here gives the number away for free.
+const TYPED_PHONE = /(?<!\d)(?:\+?91[ .-]*|0)?[6-9](?:[ .-]?\d){9}(?!\d)/g;
+const HIDDEN_PHONE = '••••••••••';
+
+/** Feed copy of a post: a number in the details is hidden from everyone but its author. */
+function toFeedPost(p, viewerId) {
+  const post = toPublicPostedRide(p);
+  if (!post.notes || (viewerId && p.postedBy === viewerId)) return post;
+  return { ...post, notes: post.notes.replace(TYPED_PHONE, HIDDEN_PHONE) };
+}
+
 /**
  * Client-safe projection of a posted ride. Defence-in-depth: the repo select
  * already omits `phone`, but this whitelist guarantees it. `fare` (Prisma Decimal)
@@ -113,20 +125,20 @@ function createPostedRidesService({ repo, logger, uploads, requireKyc = false })
       return toPublicPostedRide(row);
     },
 
-    /** One page of the public posted-rides feed, newest first. */
-    async listFeed({ limit, cursor, cityIds }) {
+    /** One page of the posted-rides feed for `viewerId`, newest first. */
+    async listFeed({ viewerId, limit, cursor, cityIds }) {
       const key = cursor ? decodeCursor(cursor) : {};
-      const rows = await repo.listActivePosts({ createdAt: key.receivedAt, id: key.id, cityIds, limit });
+      const rows = await repo.listActivePosts({ viewerId, createdAt: key.receivedAt, id: key.id, cityIds, limit });
       const hasMore = rows.length > limit;
       const page = hasMore ? rows.slice(0, limit) : rows;
       const last = page[page.length - 1];
       const nextCursor = hasMore ? encodeCursor({ receivedAt: last.createdAt, id: last.id }) : null;
-      return { posts: page.map(toPublicPostedRide), nextCursor };
+      return { posts: page.map((p) => toFeedPost(p, viewerId)), nextCursor };
     },
 
     /** Live count of feed posts for the Driver Duties tab badge. */
-    async countFeed({ cityIds }) {
-      return { count: await repo.countActivePosts({ cityIds }) };
+    async countFeed({ viewerId, cityIds }) {
+      return { count: await repo.countActivePosts({ viewerId, cityIds }) };
     },
 
     /** The caller's own posts (My Rides → posted tab), each with its chat count (P12-3). */

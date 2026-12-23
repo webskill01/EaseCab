@@ -85,3 +85,14 @@ test('findContactTarget: returns only active, unexpired posts (delegates the WHE
   const repo = createPostedRidesRepository({ prisma: fakePrisma({ findFirst: () => target }), redis: fakeRedis() });
   assert.deepEqual(await repo.findContactTarget('p1'), target);
 });
+
+test('feed + tab count: duties by drivers the viewer blocked are left out', async () => {
+  const wheres = [];
+  const prisma = fakePrisma({ findMany: (args) => { wheres.push(args.where); return []; } });
+  prisma.postedRide.count = async (args) => { wheres.push(args.where); return 0; };
+  const repo = createPostedRidesRepository({ prisma, redis: fakeRedis() });
+  await repo.listActivePosts({ viewerId: 'u1', limit: 5 });
+  await repo.countActivePosts({ viewerId: 'u1' });
+  for (const w of wheres) assert.deepEqual(w.poster, { flaggedAt: null, blocksReceived: { none: { blockerId: 'u1' } } });
+  assert.equal(wheres.length, 2);
+});

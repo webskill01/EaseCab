@@ -252,3 +252,22 @@ test('removePost: a moderator number deletes any post (no owner filter)', async 
   await createPostedRidesService({ repo: baseRepo(own) }).removePost({ userId: 'u1', postedRideId: 'p1' });
   assert.deepEqual(own.delArgs, ['p1', 'u1']);
 });
+
+test('listFeed: a number typed into the details is hidden, except from its author', async () => {
+  const typed = ['9876543210', '98765 43210', '+91-98765-43210', '09876543210', '98765.43210', '9876 543 210', '98 76 54 32 10', 'https://wa.me/919876543210'];
+  const active = typed.map((n, i) => ({ id: `p${i}`, postedBy: 'author', notes: `AC chahiye call ${n} jaldi`, createdAt: new Date() }));
+  const svc = createPostedRidesService({ repo: baseRepo({ active }) });
+  const seen = await svc.listFeed({ viewerId: 'other', limit: 50 });
+  for (const [i, p] of seen.posts.entries()) {
+    assert.doesNotMatch(p.notes, /\d/, typed[i]);
+    assert.match(p.notes, /^AC chahiye call .*•{10} jaldi$/, typed[i]);
+  }
+  const own = await svc.listFeed({ viewerId: 'author', limit: 50 });
+  assert.deepEqual(own.posts.map((p) => p.notes), active.map((p) => p.notes));
+});
+
+test('listFeed: fares, dates, times and long ids in the details stay readable', async () => {
+  const notes = 'Fare 6500, 25-12-2026 at 8:30, 7 seater, 65000 total\n9000 advance\nbooking 987654321012';
+  const svc = createPostedRidesService({ repo: baseRepo({ active: [{ id: 'p', postedBy: 'a', notes, createdAt: new Date() }] }) });
+  assert.equal((await svc.listFeed({ viewerId: 'b', limit: 5 })).posts[0].notes, notes);
+});

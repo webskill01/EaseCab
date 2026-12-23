@@ -73,7 +73,7 @@ function createGroupModeService({ repo }) {
     async listDuties(userId, { limit, cursor, cityIds }) {
       await requirePaid(userId);
       const key = cursor ? decodeCursor(cursor) : {};
-      const rows = await repo.listOpenDuties({ createdAt: key.receivedAt, id: key.id, cityIds, limit });
+      const rows = await repo.listOpenDuties({ viewerId: userId, createdAt: key.receivedAt, id: key.id, cityIds, limit });
       const { items, nextCursor } = page(rows, limit, 'createdAt');
       return {
         posts: items.map((p) => ({ ...toPublicPostedRide(p), phoneNumber: p.status === POSTED_RIDE_STATUS.ACTIVE ? p.phone : null })),
@@ -95,7 +95,7 @@ function createGroupModeService({ repo }) {
         repo.rideGroupStats(cities),
         repo.latestRideTexts(cities.map((c) => c.cityId)),
         allG ? repo.allRidesStat(new Date(allG.since)) : null,
-        repo.visibleDuties(),
+        repo.visibleDuties(userId),
       ]);
       const statBy = new Map(stats.map((s) => [s.key, s]));
       const textBy = new Map(texts.map((t) => [t.key, t.text]));

@@ -3,7 +3,7 @@
 const { RIDE_STATUS, POSTED_RIDE_STATUS } = require('@easecab/shared');
 const { getCachedSub, setCachedSub, SUB_SNAPSHOT_SELECT } = require('../../lib/subscriptionCache');
 const { PUBLIC_RIDE_SELECT } = require('../rides/rides.repository');
-const { POSTED_PUBLIC_SELECT } = require('../posted-rides/postedRides.repository');
+const { POSTED_PUBLIC_SELECT, notBlockedBy } = require('../posted-rides/postedRides.repository');
 
 const VISIBLE = [RIDE_STATUS.FRESH, RIDE_STATUS.BOOKED];
 const CITY_SELECT = { id: true, canonicalName: true, namePa: true, nameHi: true };
@@ -17,11 +17,11 @@ function rideWhere({ cityIds, receivedAt, id }) {
 }
 
 /** Driver duties incl. done ones (shown greyed), poster not auto-flagged. */
-function dutyWhere({ cityIds, createdAt, id }) {
+function dutyWhere({ viewerId, cityIds, createdAt, id }) {
   const where = {
     status: { in: [POSTED_RIDE_STATUS.ACTIVE, POSTED_RIDE_STATUS.DONE] },
     expiresAt: { gt: new Date() },
-    poster: { flaggedAt: null },
+    poster: { flaggedAt: null, ...notBlockedBy(viewerId) },
   };
   if (cityIds && cityIds.length > 0) where.fromCityId = { in: cityIds };
   if (createdAt && id) where.OR = [{ createdAt: { lt: createdAt } }, { createdAt, id: { lt: id } }];
@@ -74,9 +74,9 @@ function createGroupModeRepository({ prisma, redis }) {
     },
 
     /** One keyset page (limit+1) of driver duties WITH phone, newest first. */
-    async listOpenDuties({ cityIds, createdAt, id, limit }) {
+    async listOpenDuties({ viewerId, cityIds, createdAt, id, limit }) {
       return prisma.postedRide.findMany({
-        where: dutyWhere({ cityIds, createdAt, id }),
+        where: dutyWhere({ viewerId, cityIds, createdAt, id }),
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         take: limit + 1,
         select: { ...POSTED_PUBLIC_SELECT, phone: true },
@@ -120,9 +120,9 @@ function createGroupModeRepository({ prisma, redis }) {
     },
 
     /** Every visible duty, light columns (a handful at any time) for the summary. */
-    async visibleDuties() {
+    async visibleDuties(viewerId) {
       return prisma.postedRide.findMany({
-        where: dutyWhere({}),
+        where: dutyWhere({ viewerId }),
         orderBy: { createdAt: 'desc' },
         select: {
           fromCityId: true, createdAt: true, fromCityRaw: true, toCityRaw: true,

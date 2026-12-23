@@ -36,15 +36,21 @@ function toTime(hhmm) {
   return hhmm ? new Date(`1970-01-01T${hhmm}:00.000Z`) : null;
 }
 
+/** `poster` filter: drivers this viewer has not blocked. */
+function notBlockedBy(viewerId) {
+  return viewerId ? { blocksReceived: { none: { blockerId: viewerId } } } : {};
+}
+
 /**
  * Public-feed filter: unexpired, poster not auto-flagged (mass-reported, pending
  * admin review — P13-12 #5). City lock matches the FROM (pickup) city only, same
  * rule as the bot feed. Multi-select. `withDone` keeps owner-closed posts listed
  * (greyed, not contactable) until their 24h expiry; the tab badge counts active only.
+ * `viewerId` drops duties by drivers that viewer has blocked.
  */
-function activeFeedWhere(cityIds, { withDone = false } = {}) {
+function activeFeedWhere(cityIds, { withDone = false, viewerId } = {}) {
   const status = withDone ? { in: [POSTED_RIDE_STATUS.ACTIVE, POSTED_RIDE_STATUS.DONE] } : POSTED_RIDE_STATUS.ACTIVE;
-  const where = { status, expiresAt: { gt: new Date() }, poster: { flaggedAt: null } };
+  const where = { status, expiresAt: { gt: new Date() }, poster: { flaggedAt: null, ...notBlockedBy(viewerId) } };
   if (cityIds && cityIds.length > 0) where.fromCityId = { in: cityIds };
   return where;
 }
@@ -136,8 +142,8 @@ function createPostedRidesRepository({ prisma, redis }) {
      * the service can detect a further page. Cursor excludes everything at/before
      * (createdAt, id) in (createdAt DESC, id DESC) order.
      */
-    async listActivePosts({ createdAt, id, cityIds, limit }) {
-      const where = activeFeedWhere(cityIds, { withDone: true });
+    async listActivePosts({ viewerId, createdAt, id, cityIds, limit }) {
+      const where = activeFeedWhere(cityIds, { withDone: true, viewerId });
       if (createdAt && id) {
         where.OR = [{ createdAt: { lt: createdAt } }, { createdAt, id: { lt: id } }];
       }
@@ -150,8 +156,8 @@ function createPostedRidesRepository({ prisma, redis }) {
     },
 
     /** How many posts the public feed would show for this city lock (tab badge). */
-    async countActivePosts({ cityIds }) {
-      return prisma.postedRide.count({ where: activeFeedWhere(cityIds) });
+    async countActivePosts({ viewerId, cityIds }) {
+      return prisma.postedRide.count({ where: activeFeedWhere(cityIds, { viewerId }) });
     },
 
     /** The caller's own posts (any status except deleted), newest first, capped. */
@@ -246,4 +252,4 @@ function createPostedRidesRepository({ prisma, redis }) {
   };
 }
 
-module.exports = { createPostedRidesRepository, POSTED_PUBLIC_SELECT };
+module.exports = { createPostedRidesRepository, POSTED_PUBLIC_SELECT, notBlockedBy };
