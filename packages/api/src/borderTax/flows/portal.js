@@ -6,7 +6,7 @@ const { readCaptcha, keepMiss } = require('../ocr');
 
 // declaration says "Captcha does not match." — missing it here sat out the full VERDICT_MS per rejection (2026-11-12)
 const MISMATCH = /mismatch|does not match|invalid captcha|incorrect|wrong captcha/i;
-// portal's 15-min lockout (seems per IP, seen 2026-11-04): another try only extends it — stop at once
+// portal's 15-min lockout, per IP (2026-11-04; 23 Dec: tries during it did not extend it) — stop at once
 const LOCKOUT = /maximum number of attempts|try after 15 minutes/i;
 const VERDICT_MS = 15_000;
 const CAPTCHA_SETTLE_MS = 500; // modal fade-in after the image loads
@@ -35,6 +35,7 @@ function canvasCodeHook() {
 // Portal refusals about the vehicle's own papers: the driver must fix them, so retrying is pointless.
 // Matched on any generic portal error, whichever step raised it.
 const PAPERS = Object.freeze([ // live HR runs 2026-11-11
+  [LOCKOUT, BORDER_TAX_FAILURE.LOOKUP_LIMIT], // not papers: the runner pauses all filings on it
   [/PUCC Validity/i, BORDER_TAX_FAILURE.PUCC_EXPIRED],
   [/Fitness Validity/i, BORDER_TAX_FAILURE.FITNESS_EXPIRED],
   [/No valid insurance/i, BORDER_TAX_FAILURE.INSURANCE_UNVERIFIED], // HP 8464fed6 2026-11-21 at the Vahan step; same filing passed 2 min later → retry allowed
@@ -210,4 +211,4 @@ async function solveCaptcha(page, io, opts) {
   throw portalError(BORDER_TAX_FAILURE.CAPTCHA_WRONG);
 }
 
-module.exports = { portalError, visibleBtn, alertText, dismissAlert, captchaImage, solveCaptcha, canvasCodeHook, VERDICT_MS };
+module.exports = { portalError, visibleBtn, alertText, dismissAlert, captchaImage, solveCaptcha, canvasCodeHook, VERDICT_MS, LOCKOUT };

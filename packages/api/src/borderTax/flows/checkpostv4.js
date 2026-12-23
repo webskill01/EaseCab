@@ -32,8 +32,10 @@ const SAME_STATE = /same state vehicle/i; // HR, after Get Details (2026-11-14)
 const NO_DATA = /no data found for this vehicle/i; // HR a7f5c3a3 2026-11-16: number not on Vahan, Get Details then disabled
 const OPEN_TRIES = 3;
 // Vahan's insurance check glitches: PB01E7801 refused twice 2026-11-23 22:34/22:37, loaded clean an hour later
-// (HP 8464fed6 passed 2 min later). Nothing is locked at this step, so the worker retries it itself.
-const INSURANCE_RETRIES = 2;
+// (HP 8464fed6 passed 2 min later). Nothing is locked at this step, so the worker asks once more itself.
+// Was 2 retries on top of the HTTP lookups: 0 of 6 filings got through on them, and 5 lookups each led to Vahan's
+// lockout (14 + 23 Dec). HTTP states have already asked Vahan before the browser → no retry there.
+const INSURANCE_RETRIES = 1;
 const INSURANCE_GAP_MS = 10_000; // was 20 s: the driver sees a real lapse ~20 s sooner
 const VAHAN_CAPTCHA_LEN = 6; // portal: "Captcha must be six characters"
 const CALC_MS = 30_000;
@@ -89,6 +91,7 @@ function vahanRefusal(alert) {
 
 async function ownerStep(page, job, io) {
   const getDetails = async () => {
+    await io.lookup?.(); // counted; throws when one more would lock us out
     await visibleBtn(page, 'Get Details').click();
     await page.waitForSelector('#inputVahanCap', { state: 'visible' });
   };
@@ -112,8 +115,8 @@ async function ownerStep(page, job, io) {
 }
 
 // Form + Vahan + vehicle step; insurance refusal → fresh form (old one keeps Get Details off). After Next too (HR a54bc4bf)
-async function vahanLookup(page, job, io, steps = { openForm, ownerStep, vehicleStep }) {
-  for (let left = INSURANCE_RETRIES; ; left -= 1) {
+async function vahanLookup(page, job, io, steps = { openForm, ownerStep, vehicleStep }, retries = INSURANCE_RETRIES) {
+  for (let left = retries; ; left -= 1) {
     await steps.openForm(page, job.stateCd);
     try {
       await steps.ownerStep(page, job, io);
@@ -299,11 +302,12 @@ async function fileCheckpost(page, job, io) {
 
 /** fileCheckpost after the treasury probe started: HTTP first, else the browser, to the bank's QR page. */
 async function fileWithProbe(page, job, io, probed) {
-  const http = await require('./httpFile').fileHttp(page, job, io, probed); // HR/HP/UP over HTTP; null = browser below. Lazy: it requires this file
+  const { fileHttp, HTTP_STATES } = require('./httpFile');
+  const http = await fileHttp(page, job, io, probed); // HR/HP/UP over HTTP; null = browser below. Lazy: it requires this file
   if (http) return http;
   // io.progress(n) = steps done, the app's checklist ticks on these (real progress, not a timer)
   watchApi(page, io, job); // payload shapes for the HTTP filing (30 Nov) — masked, no values
-  await vahanLookup(page, job, io);
+  await vahanLookup(page, job, io, undefined, HTTP_STATES.includes(job.stateCd) ? 0 : INSURANCE_RETRIES);
   io.progress?.(2); // vehicle details + checkpost accepted
   const quote = await taxStep(page, job, io);
   io.progress?.(3); // tax quoted; now the bank / payment page

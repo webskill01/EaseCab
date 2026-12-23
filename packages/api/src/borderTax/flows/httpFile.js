@@ -17,7 +17,7 @@ const { readCaptcha } = require('../ocr');
 
 const HTTP_STATES = Object.freeze(['HR', 'HP', 'UP']);
 // portal answers the browser would only repeat — refiling them there just burns a Vahan lookup
-const FINAL = new Set([F.ALREADY_PAID, F.VEHICLE_PENDING, F.SAME_STATE, F.VEHICLE_NOT_FOUND, F.FITNESS_EXPIRED, F.PUCC_EXPIRED, F.AITP_EXEMPT]);
+const FINAL = new Set([F.ALREADY_PAID, F.VEHICLE_PENDING, F.SAME_STATE, F.VEHICLE_NOT_FOUND, F.FITNESS_EXPIRED, F.PUCC_EXPIRED, F.AITP_EXEMPT, F.LOOKUP_LIMIT]);
 // served by page.route below, never fetched: a checkpostv4-origin page, so its localStorage is the one the return page reads
 const HANDOFF_URL = 'https://services.parivahan.gov.in/checkpostv4/easecab-pay.html';
 const STORE_KEY = 'checkpost'; // main.js sessionService: CryptoJS.AES with this passphrase
@@ -66,7 +66,7 @@ async function fileHttp(page, job, io, probed) {
   if (!HTTP_STATES.includes(job.stateCd)) return null;
   let quote;
   try {
-    quote = await httpQuote(job, { readCaptcha, log: io.log });
+    quote = await httpQuote(job, { readCaptcha, log: io.log, lookup: io.lookup });
   } catch (e) {
     if (FINAL.has(e.failureCode)) throw e;
     io.log(`http quote failed (${e.failureCode || 'error'}: ${e.message.slice(0, 100)}) — filing in the browser`);

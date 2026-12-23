@@ -224,6 +224,10 @@ const BORDER_TAX = Object.freeze({
   PROXY_BYPASS: '*parivahan.gov.in, *payu.in, *gstatic.com, *google.com, *googleapis.com, *cloudfront.net, *clevertap-prod.com', // only eGRAS via proxy (data; the rest was ~13% of it, 2026-11-21). '*x' = x + subdomains; '.x' did NOT match in Chromium (2026-11-13)
   UNLOCK_DEFER_SEC: 30, // lock clear put off (filing queued / slot busy) → tried again after this
   LOOKUP_GAP_SEC: 120, // min gap between filings' Vahan lookups: 7 in ~70s locked us out, 9 at 2-min gaps did not (2026-11-05)
+  // Vahan refuses our IP (every driver) from the 7th lookup inside ~9–12 min: 14 Dec, and PB01C7839 23 Dec (one insurance refusal = 5 lookups)
+  LOOKUP_MAX: 6,
+  LOOKUP_WINDOW_SEC: 720,
+  LOCKOUT_SEC: 900, // Vahan's own "try after 15 minutes": no filing starts, the app counts down
   NUDGE_AFTER_SEC: 10, // QR / amount / captcha waiting this long and the app not polling the filing → push (a98a4e2e 2026-11-23: driver backed out 27s before the QR)
   NUDGE_EVERY_SEC: 3, // then re-checked this often while the step waits: one push as soon as the app stops polling
   NUDGE_REPEAT_SEC: 45, // still waiting this long after the push → one reminder (26 of 42 unanswered amounts were pushed once, Nov–Dec)
@@ -276,7 +280,8 @@ const BORDER_TAX_KEYS = Object.freeze({
   unlock: (id) => redisKey('bordertax', 'unlock', id), // hash: status (BORDER_TAX_UNLOCK), at, receiptNo, tries
   PAUSED: redisKey('bordertax', 'paused'), // set: live states the admin switched off (new filings refused)
   TREASURY_UP: redisKey('bordertax', 'treasuryup'), // hash: stateCd → '1'/'0', last alerted state (survives restarts)
-  LOOKUP_SLOT: redisKey('bordertax', 'lookupslot'), // string with PX TTL: held = a Vahan lookup started < LOOKUP_GAP_SEC ago
+  LOOKUP_SLOT: redisKey('bordertax', 'lookupslot'), // string with PX TTL: held = a Vahan lookup started < LOOKUP_GAP_SEC ago, or Vahan locked us out (LOCKOUT_SEC)
+  LOOKUPS: redisKey('bordertax', 'lookups'), // zset: every Vahan lookup made, score = when (ms)
 });
 
 /** Pending-lock clear status (Redis, shown in the app). */
@@ -299,7 +304,7 @@ const BORDER_TAX_FAILURE = Object.freeze({
   VEHICLE_PENDING: 'vehicle_pending', // portal: an earlier unpaid attempt locks the registration
   ALREADY_PAID: 'already_paid', // portal: tax already paid for the requested window — driver picks new dates
   PUCC_EXPIRED: 'pucc_expired', // portal: the vehicle's pollution certificate (PUC) has lapsed — driver renews first
-  INSURANCE_UNVERIFIED: 'insurance_unverified', // portal: "No valid insurance" — HP 8464fed6 2026-11-21 passed on a retry 2 min later, so the worker retries; refused 3 times = vehicle issue, though not always a real lapse (HP 693a8a27 2026-12-22 paid 5 min later)
+  INSURANCE_UNVERIFIED: 'insurance_unverified', // portal: "No valid insurance" — HP 8464fed6 2026-11-21 passed on a retry 2 min later, so the worker asks again once; still refused = vehicle issue, though not always a real lapse (HP 693a8a27 2026-12-22 paid 5 min later)
   FITNESS_EXPIRED: 'fitness_expired', // portal: the vehicle's fitness certificate has lapsed — driver renews first
   SEAT_CLASS_MISMATCH: 'seat_class_mismatch', // portal: RC class vs seats (MAXI CAB needs 7–17; PB01B1302 = MAXI CAB, 5 seats) — RC fix
   ROAD_TAX_EXPIRED: 'road_tax_expired', // portal: the vehicle's home road tax has lapsed — driver renews first
@@ -308,6 +313,7 @@ const BORDER_TAX_FAILURE = Object.freeze({
   AITP_EXEMPT: 'aitp_exempt', // portal (HP 2026-12-02): All India Tourist Permit holders pay no fees/taxes there — nothing to file
   NO_TAX_MODE: 'no_tax_mode', // portal offers no tax mode for this vehicle at this checkpost
   PORTAL_DOWN: 'portal_down', // checkpostv4 itself not loading (main bundle hangs) — stopped before Vahan, so no lock
+  LOOKUP_LIMIT: 'lookup_limit', // Vahan's 15-min lookup lockout on our IP, or our own count stopped just short of it — before Pay Online, so no lock
   BANK_DOWN: 'bank_down', // state treasury site unreachable — stopped before Vahan's Pay Online, so no lock
   NO_HANDOFF: 'no_handoff', // eTransPgi Submit never left Vahan for a bank page
   NO_QR: 'no_qr', // in-app QR: PayU opened but its UPI QR could not be read

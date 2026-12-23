@@ -216,13 +216,33 @@ function createBorderTaxRepository({ prisma, redis }) {
      * @returns {Promise<number>} 0 = claimed; else ms until it frees up
      */
     async takeLookupSlot(gapSec) {
+      const full = await this.lookupWindowMs();
+      if (full) return full;
       if (await redis.set(K.LOOKUP_SLOT, '1', 'EX', gapSec, 'NX')) return 0;
       return Math.max(await redis.pttl(K.LOOKUP_SLOT), 1); // -2 = freed meanwhile → retry now
     },
 
     /** Peek, no claim. @returns {Promise<number>} ms until the lookup slot frees (0 = free) */
     async lookupSlotMs() {
-      return Math.max(await redis.pttl(K.LOOKUP_SLOT), 0);
+      return Math.max(await redis.pttl(K.LOOKUP_SLOT), await this.lookupWindowMs());
+    },
+
+    /** Vahan locked us out: nobody files for `sec` (the slot stays held; new filings get the countdown). */
+    async pauseLookups(sec) {
+      await redis.set(K.LOOKUP_SLOT, '1', 'EX', sec);
+    },
+
+    /** Records one Vahan lookup (a filing can make several). */
+    async noteLookup() {
+      const now = Date.now();
+      await redis.multi().zadd(K.LOOKUPS, now, `${now}-${Math.random()}`)
+        .zremrangebyscore(K.LOOKUPS, '-inf', now - BORDER_TAX.LOOKUP_WINDOW_SEC * 1000).expire(K.LOOKUPS, BORDER_TAX.LOOKUP_WINDOW_SEC).exec();
+    },
+
+    /** @returns {Promise<number>} ms until one more lookup stays within LOOKUP_MAX per window (0 = now) */
+    async lookupWindowMs() {
+      const [, at] = await redis.zrevrange(K.LOOKUPS, BORDER_TAX.LOOKUP_MAX - 1, BORDER_TAX.LOOKUP_MAX - 1, 'WITHSCORES');
+      return at ? Math.max(Number(at) + BORDER_TAX.LOOKUP_WINDOW_SEC * 1000 - Date.now(), 0) : 0;
     },
 
     /** Pending-lock clear for a filing's vehicle+state, due at `atMs` (re-adding moves it). */

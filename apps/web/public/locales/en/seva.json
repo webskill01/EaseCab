@@ -115,6 +115,7 @@
       "no_tax_mode": "The govt site has no tax option for this vehicle at this border. Check that your RC says taxi (MOTOR CAB / MAXI CAB).",
       "bank_down": "The state's payment site is down. Try again in a while.",
       "portal_down": "The govt border tax site is down or very slow. Try again in a while.",
+      "lookup_limit": "The govt site is limiting vehicle checks right now. Try again in about 15 minutes.",
       "no_handoff": "The govt site didn't open the payment page. Try again.",
       "pucc_expired": "Your pollution certificate (PUC) has expired. Renew it, then file again.",
       "insurance_unverified": "The govt portal (Vahan) couldn't confirm your insurance. If it's valid, try again in a few minutes. If it has expired, renew it first.",

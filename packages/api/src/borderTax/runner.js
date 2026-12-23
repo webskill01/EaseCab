@@ -1,7 +1,7 @@
 'use strict';
 
 const { BORDER_TAX, BORDER_TAX_STATUS: S, BORDER_TAX_FAILURE: F, BORDER_TAX_UNLOCK: U, BORDER_TAX_PAY_EVENTS } = require('@easecab/shared');
-const { portalError } = require('./flows/portal');
+const { portalError, LOCKOUT } = require('./flows/portal');
 const { fileCheckpost } = require('./flows/checkpostv4');
 const { openQr, awaitPaid, watchStatus } = require('./flows/payuQr');
 const { openSbiQr, awaitSbiPaid } = require('./flows/sbiQr');
@@ -15,7 +15,7 @@ const { createReceipts } = require('./receipts');
 const FLOWS = Object.freeze({ HR: fileCheckpost, HP: fileCheckpost, UP: fileCheckpost, RJ: fileCheckpost, UK: fileCheckpost, PB: fileCheckpost });
 const STOPPED = 'filing no longer active'; // driver cancelled / filing expired — not our fault, no alert
 // Our side broke (vs a driver/vehicle outcome like captcha timeout or expired PUC) → Telegram.
-const ALERT_ON = new Set([F.PORTAL_ERROR, F.BANK_DOWN, F.NO_HANDOFF, F.NO_QR, F.TREASURY_DOWN, F.PAYMENT_UNKNOWN]);
+const ALERT_ON = new Set([F.PORTAL_ERROR, F.LOOKUP_LIMIT, F.BANK_DOWN, F.NO_HANDOFF, F.NO_QR, F.TREASURY_DOWN, F.PAYMENT_UNKNOWN]);
 // Thrown at/after eTransPgi, where the portal mints a payment id: the attempt locks the vehicle in that state.
 // Timed out at the QR: the driver may have paid and PayU's result never reached the bot (HP 513710ed, 2026-11-19)
 const MAYBE_PAID = new Set([F.PAYMENT_TIMEOUT, F.PAYMENT_UNKNOWN]);
@@ -47,6 +47,11 @@ function createRunner({ service, repo, newPage, logger, r2, alert = () => {}, on
     };
     return {
       log: (m) => logger.info({ id }, m),
+      // before every Vahan lookup: the 7th in the window locks out every driver for 15 min, so stop one short
+      async lookup() {
+        if (await repo.lookupWindowMs()) throw portalError(F.LOOKUP_LIMIT, 'our Vahan lookup allowance is used up');
+        await repo.noteLookup();
+      },
       progress: (n) => repo.setJob(id, { progress: String(n) }).catch((err) => logger.warn({ id, err: err.message }, 'progress write failed')),
       async captcha({ step, image, canRefresh = false }) {
         await repo.clearAnswers(id);
@@ -183,6 +188,10 @@ function createRunner({ service, repo, newPage, logger, r2, alert = () => {}, on
       if (err.message === STOPPED) logger.info({ id }, 'border tax filing cancelled (no longer active)');
       else logger.warn({ id, failureCode, err: err.message }, 'border tax filing stopped');
       if (ALERT_ON.has(failureCode) && err.message !== STOPPED) alert(`${req.stateCd} filing ${id.slice(0, 8)} failed: ${failureCode} (${err.message.slice(0, 200)})`);
+      // before the row fails: the driver's instant retry must already meet the countdown (PB01C7839 23 Dec retried 4x into the lockout)
+      if (failureCode === F.LOOKUP_LIMIT && LOCKOUT.test(err.message)) {
+        await repo.pauseLookups(BORDER_TAX.LOCKOUT_SEC).catch((e) => logger.warn({ id, err: e.message }, 'lookup pause failed'));
+      }
       await service.fail(id, failureCode);
       if (failureCode === F.VEHICLE_PENDING) await followUnlock(id, req).catch((e) => logger.warn({ id, err: e.message }, 'follow unlock failed'));
       const downSite = { [F.PORTAL_DOWN]: BORDER_TAX.PORTAL_KEY, [F.BANK_DOWN]: req.stateCd }[failureCode]; // pushed when the watcher sees it back

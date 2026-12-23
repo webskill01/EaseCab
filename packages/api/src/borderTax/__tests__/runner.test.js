@@ -66,6 +66,23 @@ test('filing reaches the bank → driver leaves the "site is back" waiting list;
   }
 });
 
+test('Vahan lockout pauses every filing for 15 min; our own allowance stops a lookup short of it without the long pause', async () => {
+  const lockout = 'You have reached maximum number of attempts. Please try after 15 minutes.';
+  for (const [windowMs, flow, wantPause, wantNoted] of [
+    [0, async (_p, _j, io) => { await io.lookup(); throw portalError('portal_error', lockout); }, [900], 1],
+    [5000, async (_p, _j, io) => { await io.lookup(); }, [], 0],
+  ]) {
+    const t = setup();
+    const paused = [];
+    let noted = 0;
+    t.repo.lookupWindowMs = async () => windowMs;
+    t.repo.noteLookup = async () => { noted += 1; };
+    t.repo.pauseLookups = async (sec) => { paused.push(sec); assert.strictEqual(t.rows.b1.status, 'filling'); };
+    await createRunner({ service: t.service, repo: t.repo, newPage: t.newPage, logger, flows: { HR: flow } }).run('b1', {});
+    assert.deepStrictEqual([t.rows.b1.failureCode, paused, noted], ['lookup_limit', wantPause, wantNoted]);
+  }
+});
+
 test('toJob turns the stored window back into whole days', () => {
   assert.strictEqual(toJob({ taxFrom: FROM, taxUpto: new Date(FROM.getTime() + 2 * 86_400_000 - 60_000) }).days, 2);
 });

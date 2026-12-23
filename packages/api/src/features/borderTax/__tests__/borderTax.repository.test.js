@@ -63,3 +63,23 @@ test('triedStateSince: drivers whose latest try at the state failed; paid-after 
   assert.deepStrictEqual(await createBorderTaxRepository({ prisma, redis: {} }).triedStateSince('HR', since), ['u1', 'u3']);
   assert.deepStrictEqual([where.stateCd, where.createdAt.gte], ['HR', since]);
 });
+
+test('lookup allowance: the 7th Vahan lookup in the window waits, and that wait shows as the slot (23 Dec lockout)', async () => {
+  const z = [];
+  const redis = {
+    multi() {
+      const m = { zadd: (_k, at) => { z.push(at); return m; }, zremrangebyscore: () => m, expire: () => m, exec: async () => [] };
+      return m;
+    },
+    async zrevrange(_k, from) { const at = [...z].sort((a, b) => b - a)[from]; return at ? ['m', String(at)] : []; },
+    async pttl() { return -2; },
+    async set() { return 'OK'; },
+  };
+  const repo = createBorderTaxRepository({ prisma: {}, redis });
+  for (let i = 0; i < 5; i += 1) await repo.noteLookup();
+  assert.deepStrictEqual([await repo.lookupSlotMs(), await repo.takeLookupSlot(120)], [0, 0]);
+  await repo.noteLookup();
+  assert.ok((await repo.lookupSlotMs()) > 700_000 && (await repo.takeLookupSlot(120)) > 700_000);
+  z.forEach((at, i) => { z[i] = at - 720_000; });
+  assert.strictEqual(await repo.lookupSlotMs(), 0);
+});

@@ -115,6 +115,7 @@
       "no_tax_mode": "Is border par is gaadi ka tax option nahi hai. RC mein gaadi taxi (MOTOR CAB / MAXI CAB) hai ya nahi, check karein.",
       "bank_down": "State ki payment site abhi down hai. Thodi der baad try karein.",
       "portal_down": "Sarkari border tax site abhi down ya bahut slow hai. Thodi der baad try karein.",
+      "lookup_limit": "Govt site abhi gaadi ke checks rok rahi hai. Lagbhag 15 minute baad dobara try karein.",
       "no_handoff": "Sarkari site ne payment page nahi khola. Dobara try karein.",
       "pucc_expired": "Gaadi ka pollution certificate (PUC) expire ho gaya hai. Renew karke dobara bharein.",
       "insurance_unverified": "Govt portal (Vahan) aapka insurance confirm nahi kar paya. Insurance valid hai to kuch minute baad dobara try karein. Expire ho gaya hai to pehle renew karein.",

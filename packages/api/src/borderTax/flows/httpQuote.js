@@ -115,7 +115,7 @@ function calcBody(slabs, v, ctx) {
 }
 
 /** Vahan details behind the captcha: OCR, a short read or a refusal → fresh captcha (the portal's own retry). */
-async function vahan(call, job, readCaptcha, tries = CAPTCHA_TRIES) {
+async function vahan(call, job, readCaptcha, lookup, tries = CAPTCHA_TRIES) {
   const q = { regnNo: job.vehicleNo, stateCd: job.stateCd, urlInsurance: '', checkpostModule: MODULE };
   let last = '';
   for (let tryNo = 1; tryNo <= tries; tryNo += 1) {
@@ -124,6 +124,7 @@ async function vahan(call, job, readCaptcha, tries = CAPTCHA_TRIES) {
     const image = `data:image/png;base64,${g.imageData}`;
     const token = await readCaptcha(image, CAPTCHA_LEN);
     if (token.length !== CAPTCHA_LEN) { keepMiss(image, token); continue; }
+    await lookup?.(); // counted; throws when one more would lock us out
     const v = await call(API.REPORT, 'rpt/VahanDtls', { ...q, token });
     if (v?.status === 'Success') return v;
     keepMiss(image, `rejected-${token}`); // ponytail: any refusal counts as a wrong read — a human labels the dir anyway
@@ -207,7 +208,7 @@ function lapsedValidity(v, form, now = new Date()) {
 /**
  * Server IP first; once Vahan locks it out, the same quote again through `proxyFetch` (and the proxy for the next 15 min).
  * @param {{ stateCd: string, vehicleNo: string, permitType: string, startAt: Date|string, days: number, distanceKm?: number, taxMode?: string }} job
- * @param {{ readCaptcha: (dataUrl: string, len: number) => Promise<string>, fetch?: typeof fetch, proxyFetch?: typeof fetch, log?: (m: string) => void }} deps
+ * @param {{ readCaptcha: (dataUrl: string, len: number) => Promise<string>, lookup?: () => Promise<void>, fetch?: typeof fetch, proxyFetch?: typeof fetch, log?: (m: string) => void }} deps
  * @returns {Promise<{ from: Date, upto: Date, taxPaise: number, taxList: object[] }>}
  */
 async function httpQuote(job, deps) {
@@ -227,7 +228,7 @@ async function httpQuote(job, deps) {
   return quoteVia(job, deps, proxyFetch);
 }
 
-async function quoteVia(job, { readCaptcha, log = () => {} }, fetch) {
+async function quoteVia(job, { readCaptcha, lookup, log = () => {} }, fetch) {
   const j = { ...job, taxMode: job.taxMode || TAX_MODE.DAYS };
   const { call } = createApi({ fetch });
   const setup = await stateSetup(call, j.stateCd);
@@ -238,14 +239,14 @@ async function quoteVia(job, { readCaptcha, log = () => {} }, fetch) {
   const { from, upto } = await taxWindow(call, j, dateOnly); // before the captcha: a date failure costs no Vahan try
   if (!PGI_URL.test(String(setup.pgiUrl))) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, 'http quote: unexpected payment URL');
   const district = pickDistrict(setup.districts, j);
-  let v = await vahan(call, j, readCaptcha);
+  let v = await vahan(call, j, readCaptcha, lookup);
   log(`http vahan: class ${v.vhClass} ${v.vchCatg} seats ${v.seatCap}`);
   let lapsed = lapsedValidity(v, setup.form);
   // Vahan's insurer feed sometimes answers no insUpto, then a date seconds later (HP d9a072fe/4c44c161 4 Dec: the
   // browser's own lookup got one) → one more lookup, one captcha try, before handing it to the browser
   if (lapsed?.key === 'insUpto' && !v.insUpto) {
     log('http quote: Vahan sent no insurance date — one more lookup');
-    v = await vahan(call, j, readCaptcha, 1);
+    v = await vahan(call, j, readCaptcha, lookup, 1);
     lapsed = lapsedValidity(v, setup.form);
   }
   // only the portal's refusal of a real date is final; a missing one (or insurance / road tax) → the browser
