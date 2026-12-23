@@ -23,6 +23,8 @@ const ANALYTICS_EVENT = Object.freeze({
   OTP_VERIFIED: 'otp_verified',
   LOGIN_FAILED: 'login_failed',
   CITY_FILTER_CHANGED: 'city_filter_changed',
+  INSTALL_GUIDE_OPENED: 'install_guide_opened',
+  INSTALL_SHARE_TAPPED: 'install_share_tapped',
 });
 
 /** `kind` on payment_completed / `plan` on checkout_started. */

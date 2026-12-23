@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { Shield, Crown, BellEdit, ChevR, Pin, Plus, Pencil, Headset, VehicleIcon, Info, List, Globe, Lock, Ban, Bolt, Gift } from '@/components/ui/icons'
+import { Shield, Crown, BellEdit, ChevR, Pin, Plus, Pencil, Headset, VehicleIcon, Info, List, Globe, Lock, Ban, Bolt, Gift, InstallApp } from '@/components/ui/icons'
 import { Button } from '@/components/ui/button'
 import { env } from '@/config/env'
 import { guardSupport } from '@/features/shell/components/SupportButton'
@@ -19,6 +19,8 @@ import { AppPermsSheet } from './AppPermsSheet'
 import { AccountActionsCard } from './AccountActionsCard'
 import { useLocalCityName } from '@/features/rides/hooks/useLocalNames'
 import { useVehicleLabel } from '@/features/rides/hooks/useLocalNames'
+import { useNeedsIosInstall } from '@/features/pwa/components/IosInstall'
+import { IosInstallGuide } from '@/features/pwa/components/IosInstallGuide'
 import { ScreenSkeleton } from '@/components/ui/Skeleton'
 
 /** Support deep-link — WhatsApp when configured, else email (mirrors shell SupportButton). */
@@ -60,6 +62,8 @@ function NavRow({ icon, tone = 'blue', label, value, valueTint, onClick, last })
 /** Profile hub (handoff §2/§3) — header, banner, stats, about, two settings groups, support, danger. */
 export function ProfileScreen() {
   const t = useTranslations('profile')
+  const needsInstall = useNeedsIosInstall()
+  const [installOpen, setInstallOpen] = useState(false)
   const veh = useVehicleLabel()
   const locale = useLocale()
   const router = useRouter()
@@ -176,6 +180,7 @@ export function ProfileScreen() {
 
       {/* ⑥ Settings group B */}
       <nav className="overflow-hidden rounded-2xl border border-ec-line bg-white shadow-ec-card">
+        {needsInstall && <NavRow icon={<InstallApp size={18} />} tone="blue" label={t('nav.installIphone')} onClick={() => setInstallOpen(true)} />}
         <NavRow icon={<Lock size={16} />} tone="warning" label={t('nav.appPermissions')} onClick={() => setPermsOpen(true)} />
         <NavRow icon={<Ban size={16} />} tone="ink" label={t('nav.blocked')} onClick={() => router.push('/profile/blocked')} />
         {/* Legal pages live in the public (legal) layout outside AuthGuard; navigating
@@ -196,6 +201,7 @@ export function ProfileScreen() {
       {/* ⑨ Version footer */}
       <p className="pb-2 text-center text-[11px] font-semibold text-ec-ink40">{t('version')}</p>
 
+      {installOpen && <IosInstallGuide from="profile" onClose={() => setInstallOpen(false)} />}
       {permsOpen && <AppPermsSheet onClose={() => setPermsOpen(false)} />}
     </div>
   )

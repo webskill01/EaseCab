@@ -8,7 +8,7 @@ import {
   IconReceiptTax, IconMinus, IconExternalLink, IconLoader2, IconCircleX, IconCalendarCheck,
   IconBuildingBank, IconCalendarEvent, IconRosetteDiscountCheckFilled, IconArrowRight, IconChevronDown, IconStopwatch, IconGift,
   IconBell, IconBellOff, IconArrowsShuffle, IconPinned, IconPinnedFilled,
-  IconGasStation, IconCurrentLocation, IconCopy,
+  IconGasStation, IconCurrentLocation, IconCopy, IconShare2, IconDots, IconSquarePlus, IconDeviceMobileDown,
 } from '@tabler/icons-react'
 
 /**
@@ -91,6 +91,10 @@ export const PinOutline = ic(IconPinned, 18)
 export const PinFilled = ic(IconPinnedFilled, 18)
 export const GasStation = ic(IconGasStation, 26)
 export const CurrentLocation = ic(IconCurrentLocation, 22)
+export const ShareIos = ic(IconShare2, 20)
+export const DotsH = ic(IconDots, 24)
+export const SquarePlus = ic(IconSquarePlus, 20)
+export const InstallApp = ic(IconDeviceMobileDown, 20)
 
 /**
  * Vehicle glyph by icon key (the `rideView.vehIconKey` output). Falls back to a

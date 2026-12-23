@@ -36,6 +36,7 @@ import { useEnableAlerts } from '@/features/notifications/hooks/useEnableAlerts'
 import { useSyncPushToken } from '@/features/notifications/hooks/useSyncPushToken'
 import { useSyncGeoCity } from '@/features/notifications/hooks/useSyncGeoCity'
 import { NotificationPrePrompt } from '@/features/notifications/components/NotificationPrePrompt'
+import { IosInstallCard } from '@/features/pwa/components/IosInstall'
 import { permissionState, shouldShowPrePrompt } from '@/features/notifications/lib/pushFlow'
 import { isPrePromptDismissed, dismissPrePrompt } from '@/features/notifications/lib/pushStorage'
 
@@ -180,6 +181,7 @@ function ClassicFeed() {
         {HEADER_SCROLLS_AWAY && header}
         <div className="h-1.5 shrink-0" />
 
+        <IosInstallCard />
         {showPrePrompt && (
           <NotificationPrePrompt onEnable={enableAlerts} onDismiss={dismissPre} enabling={alerts.isEnabling} />
         )}

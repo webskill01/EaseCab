@@ -45,8 +45,8 @@
   "ios": {
     "title": "On iPhone? Add EaseCab to your home screen",
     "step1": "Open easecab.com in Safari",
-    "step2": "Tap the Share button",
-    "step3": "Tap \"Add to Home Screen\""
+    "step2": "Tap the menu button in the options at the bottom, then Share",
+    "step3": "Scroll down, tap \"Add to Home Screen\", then \"Add\""
   },
   "footer": {
     "tagline": "Taxi ride leads for drivers and vendors across North India.",

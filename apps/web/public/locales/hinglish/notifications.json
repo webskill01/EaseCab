@@ -38,5 +38,6 @@
       "location": "Location"
     }
   },
-  "iosInstallHint": "iPhone par alerts sirf Home Screen app me aate hain: Safari me easecab.com kholein → Share → Add to Home Screen, phir Home Screen se EaseCab kholkar alerts on karein."
+  "iosInstallHint": "iPhone pe alerts tabhi aate hain jab EaseCab install ho.",
+  "iosInstallCta": "Tareeka dekho"
 }

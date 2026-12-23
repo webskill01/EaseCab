@@ -11,6 +11,7 @@ import { geoDenied } from '../services/geoClient'
 import { PermBlockedSheet, BLOCKED_PERM } from './PermBlockedSheet'
 import { bubbleSupported, bubbleOn, setBubble } from '@/features/pwa/services/twaBubble'
 import { batteryRestricted, openAppSettings, alertSoundOff, openSoundSettings } from '../services/nativePush'
+import { IosInstallAlertHint } from '@/features/pwa/components/IosInstall'
 import { ListSkeleton } from '@/components/ui/Skeleton'
 
 function Toggle({ on, onChange, label, hint, disabled, tour }) {
@@ -100,7 +101,7 @@ export function NotificationSettings() {
           </button>
         )}
       </div>
-      {needsHomeScreen() && <p role="alert" className="mt-2 rounded-xl bg-ec-warnBg px-3.5 py-2.5 text-[12.5px] font-semibold leading-snug text-ec-amberTx">{tn('iosInstallHint')}</p>}
+      {needsHomeScreen() && <IosInstallAlertHint />}
       {nearest.errorKey && !help && <p className="mt-1 text-[12px] font-semibold text-ec-danger">{tn(nearest.errorKey)}</p>}
       <p className="mt-2 flex items-start gap-1.5 text-[12px] font-medium text-ec-ink40"><Pin size={12} /> {t('notifications.filterNote')}</p>
       {help && (

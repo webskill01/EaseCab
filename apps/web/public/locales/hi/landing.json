@@ -45,8 +45,8 @@
   "ios": {
     "title": "iPhone पर हैं? EaseCab को होम स्क्रीन पर जोड़ें",
     "step1": "Safari में easecab.com खोलें",
-    "step2": "Share बटन पर टैप करें",
-    "step3": "\"Add to Home Screen\" पर टैप करें"
+    "step2": "नीचे दिए गए विकल्पों में से मेनू बटन दबाएं, फिर Share",
+    "step3": "नीचे स्क्रॉल करें, \"Add to Home Screen\" और फिर \"Add\" दबाएं"
   },
   "footer": {
     "tagline": "उत्तर भारत के ड्राइवरों और वेंडरों के लिए टैक्सी राइड लीड्स।",

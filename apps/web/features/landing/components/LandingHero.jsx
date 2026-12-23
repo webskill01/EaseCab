@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { getTranslations, getLocale } from 'next-intl/server'
 import { Bolt, Phone } from '@/components/ui/icons'
 import { LanguageMenu } from '@/features/shell/components/LanguageMenu'
+import { IosInstallCta } from '@/features/pwa/components/IosInstall'
 import { COMPANY } from '@/config/company'
 
 /** Play Store listing URL (live 2026-10-15) — the badge renders as a link. */
@@ -50,7 +51,7 @@ export async function LandingHero() {
           {t('hero.title')}
         </h1>
         <p className="mt-4 text-[17px] leading-relaxed text-ec-ink60">{t('hero.subtitle')}</p>
-        <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row lg:justify-start sm:justify-center">
+        <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
           <Link
             href="/feed"
             className="flex h-[52px] w-full items-center justify-center rounded-[14px] bg-ec-blue px-7 text-[16px] font-extrabold text-white shadow-ec-blue transition-colors hover:bg-ec-blueDeep sm:w-auto"
@@ -58,6 +59,7 @@ export async function LandingHero() {
             {t('hero.ctaApp')}
           </Link>
           <PlayBadge label={PLAY_STORE_URL ? t('hero.playOn') : t('hero.playSoon')} store={t('hero.playStore')} />
+          <IosInstallCta />
         </div>
         <p className="mt-4 text-[14px] font-semibold text-ec-ink40">{t('hero.trial')}</p>
         <p className="mt-2 text-[13px] font-semibold text-ec-ink60">
