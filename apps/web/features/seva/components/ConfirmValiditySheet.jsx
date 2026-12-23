@@ -10,11 +10,11 @@ import { useFilings, useEstimate } from '../hooks/useBorderTax'
 /**
  * "Confirm your pass validity" (CabsWale): start → valid upto, plan, amount; Change date / Continue.
  * Tax = this cab's own last quote for the same days (ownFee), else our usual quote for the combo
- * (useEstimate), else "shown on the govt page". feePaise > 0 adds the ₹15 line + the 2 steps.
+ * (useEstimate), else "shown on the govt page". feePaise > 0 adds the ₹15 line + the 2 steps; credit = that ₹15 is already paid.
  * A fee due while another filing still runs: its ₹15 is already paid, so say how to move it (59deec paid twice, 2026-12-21).
- * @param {{ form: object, feePaise?: number, onChange: () => void, onContinue: () => void, onOpenFiling: (id: string) => void }} props
+ * @param {{ form: object, feePaise?: number, credit?: boolean, onChange: () => void, onContinue: () => void, onOpenFiling: (id: string) => void }} props
  */
-export function ConfirmValiditySheet({ form, feePaise = 0, onChange, onContinue, onOpenFiling }) {
+export function ConfirmValiditySheet({ form, feePaise = 0, credit = false, onChange, onContinue, onOpenFiling }) {
   const t = useTranslations('seva')
   const tc = useTranslations('common')
   const daysMode = isDaysMode(form)
@@ -59,6 +59,12 @@ export function ConfirmValiditySheet({ form, feePaise = 0, onChange, onContinue,
             <div className="flex justify-between gap-3 py-3">
               <span className="font-medium text-ec-ink60">{t('bt.confirm.service')}</span>
               <span className="font-extrabold text-ec-ink">{rupees(feePaise)}</span>
+            </div>
+          )}
+          {credit && (
+            <div className="flex justify-between gap-3 py-3">
+              <span className="font-medium text-ec-ink60">{t('bt.confirm.service')}</span>
+              <span className="font-extrabold text-ec-successTx">{t('bt.confirm.servicePaid')}</span>
             </div>
           )}
           {total && (

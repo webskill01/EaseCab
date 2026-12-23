@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { ChevronLeft } from '@/components/ui/icons'
-import { useFilings, useBorderTaxActions, useFee, payFee } from '../hooks/useBorderTax'
+import { useFilings, useBorderTaxActions, useFee, fileWithFee } from '../hooks/useBorderTax'
 import { emptyForm, formFrom, toCreateBody, createErrorKey, resumable, reopenAfterBack, btPhase } from '../lib/borderTax'
+import { FeeCredit } from './FeeCredit'
 import { BorderTaxForm } from './BorderTaxForm'
 import { FilingHistory } from './FilingHistory'
 import { FilingSheet } from './FilingSheet'
@@ -22,7 +23,7 @@ export function BorderTaxScreen() {
   const [picked, setOpenId] = useState(undefined) // undefined = driver hasn't chosen yet
   const [dismissed, setDismissed] = useState(null) // {id, status} the driver closed a running filing at
   const [seed, setSeed] = useState(null)
-  const [paying, setPaying] = useState(false) // ₹15 fee checkout open
+  const [paying, setPaying] = useState(false) // starting a filing, ₹15 checkout included
   const [confirm, setConfirm] = useState(false) // validity check before the filing starts
   const [error, setError] = useState(null)
   const [busyUntil, setBusyUntil] = useState(null) // govt portal busy: when to try again
@@ -49,28 +50,28 @@ export function BorderTaxScreen() {
     setForm((f) => (f.vehicleNo ? f : { ...f, vehicleNo: last.vehicleNo, seats: last.seats || f.seats }))
   }, [filings.data])
 
+  // a filing that just ended may have handed its ₹15 back → show it right away
+  const statuses = filings.data?.map((f) => f.status).join()
+  const refetchFee = fee.refetch
+  useEffect(() => { if (statuses) refetchFee() }, [statuses, refetchFee])
+
   const retry = (f) => { setOpenId(null); setError(null); setForm(formFrom(f)); scroller.current?.scrollTo({ top: 0, behavior: 'smooth' }) }
   const submit = () => setConfirm(true)
-  // non-members pay the ₹15 fee first; a failed/cancelled filing hands it back as a credit (quote 0)
+  // non-members pay the ₹15 fee once nothing else blocks the filing; a failed/cancelled one hands it back as a credit (quote 0)
   const start = async () => {
     setConfirm(false)
     setError(null)
-    if (fee.data?.feePaise) {
-      setPaying(true)
-      const paid = await payFee().catch(() => 'failed')
+    setPaying(true)
+    try {
+      const f = await fileWithFee(() => create.mutateAsync(toCreateBody(form)), fee.data?.feePaise ?? 0)
+      if (f) { setSeed(f); setOpenId(f.id) }
+    } catch (e) {
+      setBusyUntil(e.meta?.retryAfter ? new Date(Date.now() + e.meta.retryAfter * 1000) : e.meta?.lockedUntil ? new Date(e.meta.lockedUntil) : null)
+      setError(e.fee ? (e.fee === 'pending' ? 'feePending' : 'feeFailed') : e.status === 402 ? 'feeRequired' : createErrorKey(e))
+    } finally {
       setPaying(false)
       fee.refetch()
-      if (paid === 'closed') return
-      if (paid !== 'paid') return setError(paid === 'pending' ? 'feePending' : 'feeFailed')
     }
-    return create.mutate(toCreateBody(form), {
-      onSuccess: (f) => { setSeed(f); setOpenId(f.id) },
-      onError: (e) => {
-        if (e.status === 402) { fee.refetch(); return setError('feeRequired') }
-        setBusyUntil(e.meta?.retryAfter ? new Date(Date.now() + e.meta.retryAfter * 1000) : e.meta?.lockedUntil ? new Date(e.meta.lockedUntil) : null)
-        return setError(createErrorKey(e))
-      },
-    })
   }
 
   return (
@@ -83,12 +84,13 @@ export function BorderTaxScreen() {
         <h1 className="min-w-0 truncate text-[19px] font-extrabold tracking-tight text-ec-ink">{t('bt.title')}</h1>
       </div>
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-1">
-        <BorderTaxForm form={form} onChange={(p) => setForm((f) => ({ ...f, ...p }))} onSubmit={submit} submitting={create.isPending || paying} fee={fee.data} error={error} busyUntil={busyUntil} />
+        {fee.data?.credit && <FeeCredit />}
+        <BorderTaxForm form={form} onChange={(p) => setForm((f) => ({ ...f, ...p }))} onSubmit={submit} submitting={paying} fee={fee.data} error={error} busyUntil={busyUntil} />
         <FilingHistory filings={filings.data ?? []} isLoading={filings.isLoading} onOpen={setOpenId}
           hasMore={filings.hasNextPage} loadingMore={filings.isFetchingNextPage} onMore={() => filings.fetchNextPage()} />
       </div>
       {openId && <FilingSheet id={openId} seed={seed} onClose={close} onRetry={retry} />}
-      {confirm && <ConfirmValiditySheet form={form} feePaise={fee.data?.feePaise ?? 0} onChange={() => { setConfirm(false); scroller.current?.scrollTo({ top: 0, behavior: 'smooth' }) }} onContinue={start} onOpenFiling={(id) => { setConfirm(false); setOpenId(id) }} />}
+      {confirm && <ConfirmValiditySheet form={form} feePaise={fee.data?.feePaise ?? 0} credit={fee.data?.credit} onChange={() => { setConfirm(false); scroller.current?.scrollTo({ top: 0, behavior: 'smooth' }) }} onContinue={start} onOpenFiling={(id) => { setConfirm(false); setOpenId(id) }} />}
     </div>
   )
 }

@@ -270,6 +270,7 @@
       "step1": "Pay {fee} service charge",
       "step2": "Then pay {tax} border tax on the govt page",
       "step2NoTax": "Then pay the border tax on the govt page",
+      "servicePaid": "₹15 already paid",
       "payFee": "Pay {fee}"
     },
     "late": {
@@ -292,7 +293,11 @@
       "error": "Filing didn't finish"
     },
     "feeNote": "₹15 service charge",
-    "creditNote": "Service charge already paid — this filing is free.",
+    "creditNote": "Your ₹15 is safe",
+    "credit": {
+      "t": "Your ₹15 is safe",
+      "s": "You've already paid the service charge. Your next filing won't be charged again."
+    },
     "filter": {
       "all": "All",
       "pending": "Pending",

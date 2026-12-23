@@ -33,4 +33,11 @@ describe('ConfirmValiditySheet', () => {
     expect(screen.queryByText(/service charge/i)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument()
   })
+
+  it('₹15 credit: shown as already paid, not in the total, Continue', () => {
+    renderWithIntl(<ConfirmValiditySheet form={form} credit onChange={() => {}} onContinue={() => {}} />)
+    expect(screen.getByText('₹15 already paid')).toBeInTheDocument()
+    expect(screen.getAllByText('₹230').length).toBe(2)
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument()
+  })
 })

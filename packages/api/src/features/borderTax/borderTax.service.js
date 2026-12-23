@@ -102,14 +102,13 @@ function createBorderTaxService({ repo, logger, r2 = null, fees = null }) {
     /**
      * New filing from a validated borderTaxCreateSchema body; queued for the worker.
      * Free with access (membership / day pass); everyone else needs a paid ₹15 fee credit — refused
-     * with 402 meta.feeRequired before anything else, so the app takes the fee first.
+     * with 402 meta.feeRequired only once nothing else blocks the filing, so nobody pays and is then told to wait
+     * (b5e3ae, 2026-12-23). The app calls this first and opens the fee checkout on the 402.
      * Govt portal busy (lanes full / lookup gap) → 429 with meta.retryAfter (sec): nothing is queued, so the
      * driver's timer never runs while the bot is not filing.
      * @throws {AppError} 402 (meta.feeRequired), 422 state not live yet, 503 site down (meta.portalDown), RATE_LIMITED (busy: meta.retryAfter), or 409 when the vehicle already has a live filing (meta.lockedUntil: our unpaid attempt's lock)
      */
     async create(userId, input) {
-      const credit = await feeGate.takeCredit(userId);
-      if (!credit) throw Object.assign(new AppError(ERROR_CODES.VALIDATION_ERROR, 'Pay the service fee to file', 402), { meta: { feeRequired: BORDER_TAX.FEE_PAISE } });
       if (!(await liveStates()).includes(input.stateCd)) throw new AppError(ERROR_CODES.VALIDATION_ERROR, 'This state is not available yet', 422);
       const down = (await downSites()).find((k) => k === input.stateCd || k === BORDER_TAX.PORTAL_KEY);
       if (down) await repo.waitForUp(down, userId); // refused up front (would fail ~20s in), state left on; pushed when back (2026-11-21)
@@ -121,6 +120,8 @@ function createBorderTaxService({ repo, logger, r2 = null, fees = null }) {
       if (locked) throw Object.assign(new AppError(ERROR_CODES.VALIDATION_ERROR, 'This vehicle is locked on the govt site for now', 409), { meta: { lockedUntil: locked } });
       const wait = await busyFor(); // before the create counter: a busy retry must not use up the driver's attempts
       if (wait) throw Object.assign(new AppError(ERROR_CODES.RATE_LIMITED, 'The govt portal is busy, try again shortly', 429), { meta: { retryAfter: wait } });
+      const credit = await feeGate.takeCredit(userId);
+      if (!credit) throw Object.assign(new AppError(ERROR_CODES.VALIDATION_ERROR, 'Pay the service fee to file', 402), { meta: { feeRequired: BORDER_TAX.FEE_PAISE } });
       const { MAX_PER_WINDOW, WINDOW_SEC } = BORDER_TAX.CREATE_RATE_LIMIT;
       if ((await repo.incrCreateAttempts(userId, WINDOW_SEC)) > MAX_PER_WINDOW) throw AppError.fromCode(ERROR_CODES.RATE_LIMITED);
       // non-DAYS periods end where the portal says (calendar month/quarter…) — upto is set from the quote

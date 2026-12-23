@@ -78,6 +78,25 @@ export async function payFee() {
   throw new Error('FEE_NOT_PAID')
 }
 
+/**
+ * Starts a filing, taking the ₹15 only when the API says it is all that's missing (402): a busy site,
+ * locked vehicle or down portal is refused before any money moves.
+ * @param {() => Promise<object>} create
+ * @param {number} feePaise - fee the driver agreed to on the confirm sheet; 0 = never open a checkout
+ * @returns {Promise<?object>} the filing; null = driver closed the checkout. Fee errors carry `fee`: 'pending'|'failed'
+ */
+export async function fileWithFee(create, feePaise) {
+  try {
+    return await create()
+  } catch (e) {
+    if (!feePaise || e.status !== 402) throw e
+  }
+  const paid = await payFee().catch(() => 'failed')
+  if (paid === 'closed') return null
+  if (paid !== 'paid') throw Object.assign(new Error('FEE_NOT_PAID'), { fee: paid })
+  return create()
+}
+
 /** create / captcha / fare / cancel / unlock — each refreshes the history + the open filing. */
 export function useBorderTaxActions() {
   const qc = useQueryClient()

@@ -270,6 +270,7 @@
       "step1": "{fee} service charge bharein",
       "step2": "Phir govt page par {tax} border tax bharein",
       "step2NoTax": "Phir govt page par border tax bharein",
+      "servicePaid": "₹15 pehle hi bhare",
       "payFee": "{fee} bharein"
     },
     "late": {
@@ -292,7 +293,11 @@
       "error": "Filing poori nahi hui"
     },
     "feeNote": "₹15 service charge",
-    "creditNote": "Service charge pehle hi bhara hai — ye filing free hai.",
+    "creditNote": "Aapke ₹15 safe hain",
+    "credit": {
+      "t": "Aapke ₹15 safe hain",
+      "s": "Service charge pehle hi bhara ja chuka hai. Agli filing par dobara nahi lagega."
+    },
     "filter": {
       "all": "Sab",
       "pending": "Pending",

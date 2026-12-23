@@ -338,3 +338,13 @@ test('create: our unpaid attempt still locks the vehicle → 409 with lockedUnti
   await svc.create('u1', input());
   assert.strictEqual(repo.queue.length, 1, 'free once the clear ran');
 });
+
+test('create: site busy / vehicle already filing is refused before the ₹15 is asked for (b5e3ae paid, then was told to wait)', async () => {
+  const noCredit = { takeCredit: async () => null, useCredit: async () => true };
+  const repo = fakeRepo();
+  repo.lookupSlotMs = async () => 95_000;
+  await assert.rejects(createBorderTaxService({ repo, logger, fees: noCredit }).create('u1', input()), (e) => e.statusCode === 429 && e.meta.retryAfter === 95);
+  repo.lookupSlotMs = async () => 0;
+  repo.findActiveForVehicle = async () => ({ id: 'x' });
+  await assert.rejects(createBorderTaxService({ repo, logger, fees: noCredit }).create('u1', input()), { statusCode: 409 });
+});
