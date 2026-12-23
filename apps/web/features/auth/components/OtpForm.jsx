@@ -11,9 +11,9 @@ import { ChevL } from '@/components/ui/icons'
  * Back chevron + compact brandmark, masked number with Change, six OTP boxes driven by a
  * single hidden input (kept accessible + testable via its aria-label), and a 30s resend
  * countdown. Verify enables at 6 digits.
- * @param {{ phone: string, onSubmit: (code: string) => void, onChangeNumber: () => void, loading: boolean, error: string|null }} props
+ * @param {{ phone: string, onSubmit: (code: string) => void, onResend: () => Promise<boolean>, onChangeNumber: () => void, loading: boolean, error: string|null }} props
  */
-export function OtpForm({ phone, onSubmit, onChangeNumber, loading, error }) {
+export function OtpForm({ phone, onSubmit, onResend, onChangeNumber, loading, error }) {
   const t = useTranslations('auth')
   const [code, setCode] = useState('')
   const [secs, setSecs] = useState(30)
@@ -46,6 +46,13 @@ export function OtpForm({ phone, onSubmit, onChangeNumber, loading, error }) {
 
   const national = phone.replace(/^\+91/, '')
   const prettyPhone = `+91 ${national.replace(/(\d{5})(\d{5})/, '$1 $2') || national}`
+
+  // The countdown restarts only once a new code is really on its way.
+  async function handleResend() {
+    if (!(await onResend())) return
+    setCode('')
+    setSecs(30)
+  }
 
   function handleSubmit(e) {
     e.preventDefault()
@@ -119,7 +126,7 @@ export function OtpForm({ phone, onSubmit, onChangeNumber, loading, error }) {
           {secs > 0 ? (
             t('otp.resendIn', { seconds: secs })
           ) : (
-            <button type="button" onClick={() => setSecs(30)} className="font-bold text-ec-blue">
+            <button type="button" onClick={handleResend} disabled={loading} className="font-bold text-ec-blue disabled:opacity-60">
               {t('otp.resend')}
             </button>
           )}

@@ -31,6 +31,7 @@ export default function LoginPage() {
         <OtpForm
           phone={s.phone}
           onSubmit={s.submitOtp}
+          onResend={s.resend}
           onChangeNumber={s.changeNumber}
           loading={s.loading}
           error={s.error}

@@ -27,8 +27,8 @@ export function useOtpLogin() {
   const confirmationRef = useRef(null)
   const serverOtpRef = useRef(false)
 
-  const submitPhone = useCallback(async (digits) => {
-    const e164 = `+91${digits}`
+  /** Send the SMS; also used by Resend. Resolves true once a code is on its way. */
+  const sendCode = useCallback(async (e164) => {
     setLoading(true)
     setError(null)
     try {
@@ -38,13 +38,18 @@ export function useOtpLogin() {
       setPhone(e164)
       setPhase('otp')
       track(ANALYTICS_EVENT.OTP_SENT, { channel: serverOtpRef.current ? 'server' : 'firebase' })
+      return true
     } catch (err) {
       setError(errorKey(err))
       track(ANALYTICS_EVENT.LOGIN_FAILED, { step: 'phone', reason: errorKey(err) })
+      return false
     } finally {
       setLoading(false)
     }
   }, [])
+
+  const submitPhone = useCallback((digits) => sendCode(`+91${digits}`), [sendCode])
+  const resend = useCallback(() => sendCode(phone), [sendCode, phone])
 
   const submitOtp = useCallback(async (code) => {
     setLoading(true)
@@ -78,5 +83,5 @@ export function useOtpLogin() {
 
   const goToFeed = useCallback(() => router.replace('/feed'), [router])
 
-  return { phase, phone, error, loading, submitPhone, submitOtp, changeNumber, finishPermissions, goToFeed }
+  return { phase, phone, error, loading, submitPhone, submitOtp, resend, changeNumber, finishPermissions, goToFeed }
 }

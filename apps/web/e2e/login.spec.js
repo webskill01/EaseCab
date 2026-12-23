@@ -41,3 +41,20 @@ test('unauthed visit to /feed redirects to /login', async ({ page }) => {
   await page.goto('/feed')
   await expect(page).toHaveURL(/\/login$/)
 })
+
+test('Resend OTP sends a second code to the same number', async ({ page }) => {
+  const phones = []
+  await page.clock.install()
+  await page.route('**/api/v1/auth/send-otp', (route) => {
+    phones.push(JSON.parse(route.request().postData()).phone)
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { channel: 'server' } }) })
+  })
+  await page.goto('/login')
+  await page.getByLabel(/phone number/i).fill('9876543210')
+  await page.getByRole('button', { name: /continue/i }).click()
+  await expect(page.getByText(/resend in/i)).toBeVisible()
+  await page.clock.runFor(31_000)
+  await page.getByRole('button', { name: /resend otp/i }).click()
+  await expect(page.getByText(/resend in/i)).toBeVisible()
+  expect(phones).toEqual(['+919876543210', '+919876543210'])
+})
