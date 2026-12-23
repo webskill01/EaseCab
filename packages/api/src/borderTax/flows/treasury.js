@@ -142,7 +142,9 @@ async function attempt(page, cfg, captured, io) {
   // OCR miss → the driver types it in the app (as on Vahan). Giving up here used to hand the driver
   // the treasury page to pay outside the app → pending portal attempt / amount mismatch (2026-11-13).
   if (typed) read = await io.captcha({ step: 'treasury', image });
-  if (read) await page.fill('[data-ec=cap]', read);
+  // himkosh codes are 6 capitals and case-sensitive; OCR gives J/W/S/Z in small letters (0 of 16 such reads accepted Nov–Dec,
+  // 122 of 123 all-capital ones were; 0ab93308 23 Dec lost all 3 tries). HP is the only treasury with a captcha.
+  if (read) await page.fill('[data-ec=cap]', read.toUpperCase());
   let onDialog;
   let onNav;
   let onFail;

@@ -9,7 +9,8 @@ const { ocrReady, stopOcr } = require('../../ocr');
 
 const HOST = TREASURY.HP.host;
 const BANK = 'https://bank.example.test/payu';
-const CAPTCHA = `data:image/png;base64,${fs.readFileSync(path.join(__dirname, '../../ocr/fixtures/vahan-4bpd6c.png')).toString('base64')}`;
+// refused live as "ww68sD" (0ab93308 23 Dec): OCR reads small letters, himkosh takes only capitals
+const CAPTCHA = `data:image/png;base64,${fs.readFileSync(path.join(__dirname, '../../ocr/fixtures/himkosh-WW68SD.png')).toString('base64')}`;
 
 // Shape of the himkosh challan page the user pasted 2026-11-07: payment type, bank, code, declaration.
 // Submits to the bank only when everything is filled right, else alerts (like the real page).
@@ -23,7 +24,7 @@ const HIMKOSH = (withBank = true) => `<form id="f" method="post" action="${BANK}
 </form>
 <script>document.getElementById('f').onsubmit = (e) => {
   const ok = document.getElementById('eb').checked && document.querySelector('select')?.value === 'P1'
-    && document.getElementById('agree').checked && document.querySelector('[name=code]').value === '4bpd6c';
+    && document.getElementById('agree').checked && document.querySelector('[name=code]').value === 'WW68SD';
   if (!ok) { e.preventDefault(); alert('Invalid details'); }
 };</script>`;
 
@@ -53,7 +54,7 @@ test('treasury pass-through: fills himkosh (e-banking, PAYU, OCR code, declarati
   const bank = await passTreasury(ok.context, TREASURY.HP, ok.captured, io);
   assert.ok(bank, 'bank page captured');
   assert.match(bank, /bank=P1/);
-  assert.match(bank, /code=4bpd6c/);
+  assert.match(bank, /code=WW68SD/);
 
   const odd = await setup(chromium, HIMKOSH(false)); // no PAYU option → hand over the treasury page
   t.after(() => odd.browser.close());
@@ -71,8 +72,8 @@ test('treasury captcha OCR miss → the driver types it in the app (no hand-off)
   const asked = [];
   const ok = await setup(chromium, html);
   t.after(() => ok.browser.close());
-  const io = { log: () => {}, captcha: async (a) => { asked.push(a.step); return '4bpd6c'; } };
-  assert.match(await passTreasury(ok.context, TREASURY.HP, ok.captured, io), /code=4bpd6c/);
+  const io = { log: () => {}, captcha: async (a) => { asked.push(a.step); return 'ww68sd'; } };
+  assert.match(await passTreasury(ok.context, TREASURY.HP, ok.captured, io), /code=WW68SD/);
   assert.deepStrictEqual(asked, ['treasury']);
 
   const late = await setup(chromium, html);
@@ -99,7 +100,7 @@ test('treasury page never loaded → the captured challan request is posted agai
   await page.goto('https://vahan.example.test/eTransPgi');
   const again = { method: 'POST', action: `https://${HOST}/echallan`, fields: [['grn', '1']] };
   const bank = await passTreasury(context, { ...TREASURY.HP, findMs: 1500 }, captured, { log: () => {} }, again);
-  assert.match(bank, /code=4bpd6c/);
+  assert.match(bank, /code=WW68SD/);
 });
 
 test('treasury dead on the first IP → re-posted on a fresh proxy session, then filled', async (t) => {
@@ -124,7 +125,7 @@ test('treasury dead on the first IP → re-posted on a fresh proxy session, then
   const logs = [];
   const again = { method: 'POST', action: `https://${HOST}/echallan`, fields: [['grn', '1']] };
   const bank = await passTreasury(dead, { ...TREASURY.HP, findMs: 1500 }, captured, { log: (m) => logs.push(m) }, again, respawn);
-  assert.match(bank, /code=4bpd6c/);
+  assert.match(bank, /code=WW68SD/);
   assert.ok(logs.some((m) => /fresh proxy session/.test(m)));
 });
 
@@ -149,7 +150,7 @@ test('treasury post already failed before the wait started → re-posted at once
   const again = { method: 'POST', action: `https://${HOST}/echallan`, fields: [['grn', '1']] };
   const started = Date.now();
   const bank = await passTreasury(dead, TREASURY.HP, captured, { log: () => {} }, again, respawn, () => true); // real 90s findMs
-  assert.match(bank, /code=4bpd6c/);
+  assert.match(bank, /code=WW68SD/);
   assert.ok(Date.now() - started < 30_000, `took ${Date.now() - started}ms`);
 });
 
@@ -178,7 +179,7 @@ test('treasury tab hangs mid-load → treated as not loaded: re-posted on a fres
   };
   const again = { method: 'POST', action: `https://${HOST}/echallan`, fields: [['grn', '1']] };
   const bank = await passTreasury(hung, { ...TREASURY.HP, findMs: 1500, loadMs: 1500 }, captured, { log: () => {} }, again, respawn);
-  assert.match(bank, /code=4bpd6c/);
+  assert.match(bank, /code=WW68SD/);
 });
 
 test('treasury never loads, even re-posted → treasury_down (driver told the govt site is down)', async (t) => {
@@ -286,7 +287,7 @@ test('himkosh "Wrong Verification Code" → next captcha at once, not after the 
   t.after(() => ok.browser.close());
   const logs = [];
   const t0 = Date.now();
-  assert.match(await passTreasury(ok.context, TREASURY.HP, ok.captured, { log: (m) => logs.push(m) }), /code=4bpd6c/);
+  assert.match(await passTreasury(ok.context, TREASURY.HP, ok.captured, { log: (m) => logs.push(m) }), /code=WW68SD/);
   assert.ok(Date.now() - t0 < 15_000, `took ${Date.now() - t0}ms`);
   assert.ok(logs.some((m) => /wrong code/.test(m)), logs.join('\n'));
 });
