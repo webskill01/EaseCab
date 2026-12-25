@@ -2,10 +2,11 @@ import { test, expect } from '@playwright/test'
 
 /**
  * E2E runs with NEXT_PUBLIC_E2E=true (otpClient bypasses Firebase). We network-mock
- * our own /api/v1/auth endpoints. The 201 on verify-otp drives the new-user "Done"
- * screen; refresh 401 drives the AuthGuard redirect.
+ * our own /api/v1/auth endpoints. The 201 on verify-otp drives the new-user permissions
+ * step; refresh 401 drives the AuthGuard redirect.
  */
-test('phone → OTP → welcome screen → feed (new user)', async ({ page }) => {
+test('phone → OTP → permissions → feed (new user)', async ({ page }) => {
+  await page.route('**/api/v1/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: {} }) })) // the rest of the feed's calls
   await page.route('**/api/v1/auth/send-otp', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: { sent: true } }) }),
   )
@@ -26,9 +27,6 @@ test('phone → OTP → welcome screen → feed (new user)', async ({ page }) =>
   await expect(page.getByRole('heading', { name: /allow a few permissions/i })).toBeVisible()
   await page.getByRole('button', { name: /not now/i }).click()
 
-  await expect(page.getByText(/you're all set/i)).toBeVisible()
-  await expect(page.getByText(/Browse live duties free/)).toBeVisible()
-  await page.getByRole('button', { name: /enter easecab/i }).click()
   await expect(page).toHaveURL(/\/feed$/)
   // the feed surface renders (sub-tabs are chrome, independent of the data fetch)
   await expect(page.getByRole('tab', { name: 'Live Rides', exact: true })).toBeVisible()

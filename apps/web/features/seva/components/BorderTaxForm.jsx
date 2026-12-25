@@ -1,10 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Plus, Minus, Verified, ChevD } from '@/components/ui/icons'
-import { FormIssues } from '@/components/ui/FormIssues'
+import { BAD, FieldNote, showField } from '@/components/ui/fieldIssue'
 import { SavedVehicleOptions, SAVED_RC_LIST } from '@/features/profile/components/SavedVehicleOptions'
 import { BT_STATES, BT_SEATS, BT_MAX_DAYS, BT_MAX_AHEAD_DAYS, BT_DAYS_MODE, isDaysMode, btIssues, isStarted, validUpto, fmtWhen, titleCase, toLocalInput, ownFee, rupees, fmtClock, siteDown } from '../lib/borderTax'
 import { useFilings, useSecondsLeft, useLiveStates, useDownSites, useEstimate } from '../hooks/useBorderTax'
@@ -13,8 +13,6 @@ const CARD = 'rounded-ec-card border border-ec-line bg-white p-4 shadow-ec-card'
 const FIELD = 'h-12 w-full rounded-xl border border-ec-line bg-white px-3 text-[14px] font-semibold text-ec-ink outline-none focus:border-ec-blue'
 const LABEL = 'mb-1.5 block text-[11.5px] font-bold uppercase tracking-wide text-ec-ink40'
 const DAY_MS = 86_400_000
-
-const BAD = '!border-ec-danger ring-1 ring-ec-danger'
 
 /** Native select (keeps the phone's own picker) with our chevron instead of the browser arrow. */
 function Select({ bad, className = '', children, ...props }) {
@@ -26,9 +24,9 @@ function Select({ bad, className = '', children, ...props }) {
   )
 }
 
-function Field({ label, children, className = '' }) {
+function Field({ label, children, className = '', name }) {
   return (
-    <label className={`block min-w-0 ${className}`}>
+    <label data-field={name} className={`block min-w-0 ${className}`}>
       <span className={LABEL}>{label}</span>
       {children}
     </label>
@@ -107,18 +105,24 @@ export function BorderTaxForm({ form, onChange, onSubmit, submitting, error, bus
   const daysMode = isDaysMode(form)
   const now = new Date()
   const more = isStarted(form) // the rest of the form opens once cab + state are in (keeps the first screen short)
-  // Pay Now stays tappable: a tap on an incomplete form lists what's missing and marks the fields.
+  // Pay Now stays tappable: a tap on an incomplete form marks what's missing and scrolls to the first.
   const [tried, setTried] = useState(false)
   const issues = tried ? btIssues(form, now) : []
   const bad = (k) => issues.includes(k)
-  const pay = () => { if (btIssues(form, now).length) setTried(true); else onSubmit() }
+  const root = useRef(null)
+  const pay = () => {
+    const [wrong] = btIssues(form, now)
+    if (!wrong) { onSubmit(); return }
+    setTried(true)
+    showField(root.current, wrong === 'sameState' ? 'vehicle' : wrong)
+  }
   return (
-    <section className={CARD}>
+    <section ref={root} className={CARD}>
       <h2 className="mb-3.5 text-[17px] font-extrabold tracking-tight text-ec-ink">{t('bt.formTitle')}</h2>
       <div className="flex flex-col gap-3.5">
         <div data-tour="bt-vehicle" className="flex gap-3">
-          <Field label={t('bt.vehicle')} className="flex-1">
-            <input className={`${FIELD} uppercase tracking-wide ${bad('vehicle') ? BAD : ''}`} value={form.vehicleNo} maxLength={13} autoCapitalize="characters" autoComplete="off" list={SAVED_RC_LIST}
+          <Field name="vehicle" label={t('bt.vehicle')} className="flex-1">
+            <input className={`${FIELD} uppercase tracking-wide ${bad('vehicle') || bad('sameState') ? BAD : ''}`} value={form.vehicleNo} maxLength={13} autoCapitalize="characters" autoComplete="off" list={SAVED_RC_LIST}
               onChange={(e) => onChange({ vehicleNo: e.target.value })} />
           </Field>
           <Field label={t('bt.seats')} className="w-[96px]">
@@ -127,15 +131,16 @@ export function BorderTaxForm({ form, onChange, onSubmit, submitting, error, bus
             </Select>
           </Field>
         </div>
+        {bad('sameState') && <FieldNote>{t('bt.issues.sameState')}</FieldNote>}
         <SavedVehicleOptions />
         <div data-tour="bt-state" className="flex gap-3">
-          <Field label={t('bt.state')} className="flex-1">
+          <Field name="state" label={t('bt.state')} className="flex-1">
             <Select bad={bad('state')} value={form.stateCd} onChange={(e) => onChange({ stateCd: e.target.value, checkpost: '', taxMode: BT_DAYS_MODE })}>
               <option value="" disabled>{t('bt.statePh')}</option>
               {Object.entries(BT_STATES).filter(([code]) => live.includes(code)).map(([code, s]) => <option key={code} value={code}>{s.name}</option>)}
             </Select>
           </Field>
-          <Field label={t('bt.border')} className="flex-1">
+          <Field name="border" label={t('bt.border')} className="flex-1">
             <Select bad={bad('border')} value={form.checkpost} disabled={!st} onChange={(e) => onChange({ checkpost: e.target.value })}>
               <option value="" disabled>{t('bt.borderPh')}</option>
               {st?.checkposts.map((c) => <option key={c} value={c}>{titleCase(c)}</option>)}
@@ -147,16 +152,17 @@ export function BorderTaxForm({ form, onChange, onSubmit, submitting, error, bus
           {daysMode && <LatestFee form={form} />}
           {st?.taxModes.length > 1 && <ModePicker modes={st.taxModes} value={form.taxMode} onChange={(taxMode) => onChange({ taxMode })} />}
           <div data-tour="bt-dates" className="flex flex-col gap-3.5">
-          <Field label={t('bt.start')}>
+          <Field name="start" label={t('bt.start')}>
             <input type="datetime-local" className={`${FIELD} ${bad('start') ? BAD : ''}`} value={form.startAt}
               min={toLocalInput(now)} max={toLocalInput(new Date(now.getTime() + BT_MAX_AHEAD_DAYS * DAY_MS))}
               onChange={(e) => onChange({ startAt: e.target.value })} />
+            {bad('start') && <FieldNote>{t('bt.issues.start')}</FieldNote>}
           </Field>
           {daysMode && <DaysStepper days={form.days} label={t('bt.days')} onChange={(days) => onChange({ days })} />}
           </div>
           {st?.needsDistance && (
             <div data-tour="bt-distance">
-              <Field label={t('bt.distance')}>
+              <Field name="distance" label={t('bt.distance')}>
                 <input type="number" inputMode="numeric" className={`${FIELD} ${bad('distance') ? BAD : ''}`} value={form.distanceKm}
                   onChange={(e) => onChange({ distanceKm: e.target.value.replace(/\D/g, '').slice(0, 4) })} />
               </Field>
@@ -171,11 +177,10 @@ export function BorderTaxForm({ form, onChange, onSubmit, submitting, error, bus
               </p>
             </div>
           </div>
-          <label data-tour="bt-declare" className={`flex items-start gap-2.5 rounded-lg ${bad('declare') ? 'bg-ec-dangerBg p-2 ring-1 ring-ec-danger' : ''}`}>
+          <label data-tour="bt-declare" data-field="declare" className={`flex items-start gap-2.5 rounded-lg ${bad('declare') ? 'bg-ec-dangerBg p-2 ring-1 ring-ec-danger' : ''}`}>
             <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-ec-blue" checked={form.declare} onChange={(e) => onChange({ declare: e.target.checked })} />
             <span className="text-[12.5px] font-medium leading-snug text-ec-ink60">{t('bt.declare')}</span>
           </label>
-          <FormIssues items={issues.map((k) => t(`bt.issues.${k}`))} />
           {errorText && <p className="rounded-xl bg-ec-dangerBg px-3 py-2 text-[13px] font-semibold text-ec-danger" role="status">{errorText}</p>}
           <div className="flex items-center gap-3">
             <div data-tour="bt-fee" className="min-w-0 flex-1">

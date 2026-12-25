@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
-import { Pin, BellEdit, Lock, Check, Shield, ChevR } from '@/components/ui/icons'
+import { Pin, BellEdit, Lock, Check, Shield } from '@/components/ui/icons'
 import { requestPermissionAndToken } from '@/features/notifications/services/fcmClient'
 import { getCurrentPosition } from '@/features/notifications/services/geoClient'
 import { PermBlockedSheet } from '@/features/notifications/components/PermBlockedSheet'
@@ -17,7 +17,7 @@ const ITEMS = [
  * Onboarding step 3 — app permissions (docs/design/SCREENS.md §1/§10). Notifications
  * and location only, and each tap fires the REAL OS prompt. Token registration is not
  * done here: once the OS permission is granted, useSyncPushToken mints + registers the
- * FCM token on the first feed load. Both "Allow all → Continue" and "Not now" advance.
+ * FCM token on the first feed load. Once both are answered it goes on by itself; "Not now" skips.
  * @param {{ onContinue: () => void }} props
  */
 export function PermissionsStep({ onContinue }) {
@@ -26,10 +26,9 @@ export function PermissionsStep({ onContinue }) {
   const [denied, setDenied] = useState({})
   const [busy, setBusy] = useState(false)
   const [help, setHelp] = useState(null) // key of a blocked permission whose fix dialog is open
-  const allOn = ITEMS.every(([k]) => granted[k])
-  // A blocked permission can only be re-enabled in browser settings, so a denial has
-  // to advance the step too — otherwise the user is stuck on a button that does nothing.
-  const allDone = ITEMS.every(([k]) => granted[k] || denied[k])
+  // Both answered → the feed. A denial counts too: it can only be undone in browser settings.
+  const allDone = !busy && ITEMS.every(([k]) => granted[k] || denied[k])
+  useEffect(() => { if (allDone) onContinue() }, [allDone]) // eslint-disable-line react-hooks/exhaustive-deps -- once, when the last answer is in
 
   const request = {
     notifications: async () => {
@@ -117,23 +116,16 @@ export function PermissionsStep({ onContinue }) {
       </div>
 
       <div className="ec-glass mx-3.5 mb-3 rounded-[26px] p-[18px]">
-        {allDone ? (
-          <Button type="button" size="lg" onClick={onContinue} className="w-full">
-            {t('perms.continue')}
-            <ChevR size={18} />
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            size="lg"
-            disabled={busy}
-            onClick={() => fire(ITEMS.filter(([k]) => !granted[k]).map(([k]) => k))}
-            className="w-full"
-          >
-            <Shield size={18} />
-            {t('perms.allowAll')}
-          </Button>
-        )}
+        <Button
+          type="button"
+          size="lg"
+          disabled={busy}
+          onClick={() => fire(ITEMS.filter(([k]) => !granted[k]).map(([k]) => k))}
+          className="w-full"
+        >
+          <Shield size={18} />
+          {t('perms.allowAll')}
+        </Button>
         <Button type="button" variant="ghost" size="sm" onClick={onContinue} className="mt-2 w-full font-bold text-ec-ink40">
           {t('perms.notNow')}
         </Button>

@@ -13,10 +13,10 @@ const INCOMPLETE = { id: 'u1', name: 'Gurpreet', baseCity: 'Ludhiana', bio: '', 
 beforeEach(() => { vi.clearAllMocks(); sessionStorage.clear(); path.current = '/feed' })
 
 describe('ProfileGate', () => {
-  it('shows progress for an incomplete profile and routes to the profile form', async () => {
+  it('asks for the details of an incomplete profile and routes to the profile form', async () => {
     profile.current = INCOMPLETE
     renderWithIntl(<ProfileGate />)
-    expect(await screen.findByText('2 of 5 done')).toBeTruthy()
+    expect(await screen.findByText('Fill in your details')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /complete profile/i }))
     expect(push).toHaveBeenCalledWith('/profile/edit')
   })

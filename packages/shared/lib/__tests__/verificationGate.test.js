@@ -12,7 +12,7 @@ const full = {
 test('isProfileComplete: true only when every required field is present', () => {
   assert.strictEqual(isProfileComplete(full), true);
   assert.strictEqual(isProfileComplete(null), false);
-  assert.strictEqual(isProfileComplete({ ...full, bio: '   ' }), false);
+  assert.strictEqual(isProfileComplete({ ...full, bio: null }), true);
   assert.strictEqual(isProfileComplete({ ...full, profilePicUrl: null }), false);
   assert.strictEqual(isProfileComplete({ ...full, languagesSpoken: [] }), true);
 });

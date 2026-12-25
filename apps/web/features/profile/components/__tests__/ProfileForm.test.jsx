@@ -17,12 +17,16 @@ describe('ProfileForm', () => {
     renderWithIntl(<ProfileForm initial={noDp} onSubmit={vi.fn()} submitting={false} />)
     expect(screen.getByRole('button', { name: /save profile/i })).toBeEnabled()
   })
-  it('a tap with missing core fields lists them instead of saving (onboarding)', () => {
+  it('a tap with missing core fields marks them and goes to the first instead of saving', () => {
     const onSubmit = vi.fn()
+    const seen = []
+    Element.prototype.scrollIntoView = function scroll() { seen.push(this.dataset.field) }
     renderWithIntl(<ProfileForm initial={profileToForm(null)} onSubmit={onSubmit} submitting={false} />)
     fireEvent.click(screen.getByRole('button', { name: /save profile/i }))
     expect(onSubmit).not.toHaveBeenCalled()
-    expect(screen.getByRole('alert')).toHaveTextContent(/full name/i)
+    expect(seen).toEqual(['name'])
+    expect(screen.getByLabelText(/full name/i)).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.queryByRole('alert')).toBeNull()
   })
   it('emits the update body on submit', () => {
     const onSubmit = vi.fn()

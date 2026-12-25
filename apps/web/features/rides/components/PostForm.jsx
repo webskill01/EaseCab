@@ -1,11 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Swap } from '@/components/ui/icons'
 import { CityPicker } from './CityPicker'
 import { VehicleChips } from './VehicleChips'
-import { FormIssues } from '@/components/ui/FormIssues'
+import { BAD, FieldNote, showField } from '@/components/ui/fieldIssue'
 import { toPhoneDigits } from '@/features/auth/lib/phoneDigits'
 import { postIssues, isFutureDateTime, todayStr } from '../lib/postForm'
 
@@ -16,7 +16,7 @@ const LABEL = 'mb-1.5 block text-[12.5px] font-bold uppercase tracking-wide text
 /**
  * Structured Post-a-Ride form (SCREENS §5). Controlled — the parent owns `form`
  * (so the paste tab's "Edit fields" can prefill it) and merges partials via
- * `onChange`. A tap on the sticky Post button with gaps lists what is missing.
+ * `onChange`. A tap on the sticky Post button with gaps marks them red and scrolls to the first.
  *
  * @param {object} props
  * @param {object} props.form - postForm state
@@ -30,18 +30,25 @@ export function PostForm({ form, onChange, onSubmit, submitting, gated = false }
   // Gated users get a tappable button even on an empty form — the tap explains the gate.
   const [tried, setTried] = useState(false)
   const issues = tried && !gated ? postIssues(form) : []
-  // Button stays tappable: an incomplete form lists what's missing instead of greying out.
-  const post = () => { if (!gated && postIssues(form).length) setTried(true); else onSubmit() }
+  const bad = (k) => issues.includes(k)
+  const root = useRef(null)
+  // Button stays tappable: an incomplete form shows what's missing instead of greying out.
+  const post = () => {
+    const [wrong] = gated ? [] : postIssues(form)
+    if (!wrong) { onSubmit(); return }
+    setTried(true)
+    showField(root.current, wrong === 'past' ? 'date' : wrong)
+  }
   const pastSlot = Boolean(form.date && form.time && !isFutureDateTime(form.date, form.time))
   const onPhone = (e) => onChange({ phone: toPhoneDigits(e.target.value) })
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div ref={root} className="flex min-h-0 flex-1 flex-col">
       <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-4 pb-2.5 pt-2.5">
       {/* Route */}
       <section className={SECTION} data-tour="post-route">
         <div className="flex flex-col gap-2">
-          <CityPicker label={t('post.from')} value={form.from} onPick={(c) => onChange({ from: c })} />
+          <div data-field="from"><CityPicker label={t('post.from')} value={form.from} bad={bad('from')} onPick={(c) => onChange({ from: c })} /></div>
           <div className="flex justify-center">
             <button
               type="button"
@@ -52,32 +59,30 @@ export function PostForm({ form, onChange, onSubmit, submitting, gated = false }
               <Swap size={16} />
             </button>
           </div>
-          <CityPicker label={t('post.to')} value={form.to} onPick={(c) => onChange({ to: c })} />
+          <div data-field="to"><CityPicker label={t('post.to')} value={form.to} bad={bad('to')} onPick={(c) => onChange({ to: c })} /></div>
         </div>
       </section>
 
       <div data-tour="post-details" className="flex flex-col gap-2.5">
       {/* Vehicle */}
-      <section className={SECTION}>
+      <section className={SECTION} data-field="vehicle">
         <span className={LABEL}>{t('post.vehicle')}</span>
-        <VehicleChips value={form.vehicle} onChange={(v) => onChange({ vehicle: v })} />
+        <VehicleChips value={form.vehicle} bad={bad('vehicle')} onChange={(v) => onChange({ vehicle: v })} />
       </section>
 
       {/* When + Fare */}
       <section className={SECTION}>
         <div className="flex gap-3">
-          <label className="flex-1">
+          <label className="flex-1" data-field="date">
             <span className={LABEL}>{t('post.date')}</span>
-            <input type="date" min={todayStr()} value={form.date} onChange={(e) => onChange({ date: e.target.value })} className={FIELD} aria-label={t('post.date')} />
+            <input type="date" min={todayStr()} value={form.date} onChange={(e) => onChange({ date: e.target.value })} aria-invalid={bad('date') || pastSlot} className={`${FIELD} ${bad('date') || pastSlot ? BAD : ''}`} aria-label={t('post.date')} />
           </label>
-          <label className="flex-1">
+          <label className="flex-1" data-field="time">
             <span className={LABEL}>{t('post.time')}</span>
-            <input type="time" value={form.time} onChange={(e) => onChange({ time: e.target.value })} className={FIELD} aria-label={t('post.time')} />
+            <input type="time" value={form.time} onChange={(e) => onChange({ time: e.target.value })} aria-invalid={bad('time') || pastSlot} className={`${FIELD} ${bad('time') || pastSlot ? BAD : ''}`} aria-label={t('post.time')} />
           </label>
         </div>
-        {pastSlot && (
-          <p className="mt-2 text-[12px] font-bold text-ec-danger">{t('post.pastDateError')}</p>
-        )}
+        {pastSlot && <FieldNote>{t('post.pastDateError')}</FieldNote>}
         <label className="mt-3 block">
           <span className={LABEL}>{t('post.fare')}</span>
           <div className="flex items-center gap-2">
@@ -89,11 +94,11 @@ export function PostForm({ form, onChange, onSubmit, submitting, gated = false }
       </div>
 
       {/* Contact */}
-      <section className={SECTION} data-tour="post-contact">
+      <section className={SECTION} data-tour="post-contact" data-field="phone">
         <span className={LABEL}>{t('post.contact')}</span>
         <div className="flex items-center gap-2">
           <span className="flex h-12 items-center rounded-xl border border-ec-line bg-ec-bg px-3 text-[14px] font-bold text-ec-ink">+91</span>
-          <input inputMode="numeric" maxLength={10} value={form.phone} onChange={onPhone} className={FIELD} aria-label={t('post.contact')} />
+          <input inputMode="numeric" maxLength={10} value={form.phone} onChange={onPhone} aria-invalid={bad('phone')} className={`${FIELD} ${bad('phone') ? BAD : ''}`} aria-label={t('post.contact')} />
         </div>
         <p className="mt-1.5 text-[11.5px] leading-snug text-ec-ink40">{t('post.autofilledNote')}</p>
       </section>
@@ -116,7 +121,6 @@ export function PostForm({ form, onChange, onSubmit, submitting, gated = false }
           (P13-1 root-cause fix). A sticky last-child had no room to pin against and
           rode along with the content; a real flex footer always stays at the bottom. */}
       <div data-tour="post-submit" className="shrink-0 border-t border-ec-line bg-white px-4 py-3">
-        {issues.length > 0 && <div className="mb-3"><FormIssues items={issues.map((k) => t(`post.issues.${k}`))} /></div>}
         <button
           type="button"
           disabled={submitting}

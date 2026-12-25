@@ -23,7 +23,7 @@ describe('profileForm', () => {
     expect(canSaveProfile(f)).toBe(true)
     expect(canSaveProfile({ ...f, dpPreview: null, dpKey: null })).toBe(true) // savable without a DP
     expect(canSaveProfile({ ...f, languages: [] })).toBe(true)
-    expect(canSaveProfile({ ...f, bio: '  ' })).toBe(false)
+    expect(canSaveProfile({ ...f, bio: '  ' })).toBe(true)
   })
   it('isProfileFormComplete (L1 indicator) still needs a DP on top of the core fields', () => {
     const f = profileToForm(FULL)

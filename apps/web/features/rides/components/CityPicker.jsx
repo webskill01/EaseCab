@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Pin, Search, Check, ChevR } from '@/components/ui/icons'
+import { BAD } from '@/components/ui/fieldIssue'
 import { searchCities } from '../services/citiesApi'
 import { useLocalCityName } from '../hooks/useLocalNames'
 
@@ -20,8 +21,9 @@ const DEBOUNCE_MS = 250
  * @param {(city: {id: string, name: string}) => void} props.onPick
  * @param {boolean} [props.inline] - search box + results always open, in the page flow
  *   (inside a dialog: an absolute dropdown would be clipped by the dialog's scroll box)
+ * @param {boolean} [props.bad] - missing: red border
  */
-export function CityPicker({ label, value, onPick, inline = false }) {
+export function CityPicker({ label, value, onPick, inline = false, bad = false }) {
   const t = useTranslations('post')
   const [open, setOpen] = useState(inline)
   const [q, setQ] = useState('')
@@ -52,7 +54,7 @@ export function CityPicker({ label, value, onPick, inline = false }) {
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={label}
-        className="flex h-12 w-full items-center gap-2 rounded-xl border-[1.5px] border-ec-line bg-white px-3 text-[14px] font-bold shadow-ec-card"
+        className={`flex h-12 w-full items-center gap-2 rounded-xl border-[1.5px] border-ec-line bg-white px-3 text-[14px] font-bold shadow-ec-card ${bad ? BAD : ''}`}
       >
         <span className="inline-flex text-ec-blue"><Pin size={17} /></span>
         <span className={`min-w-0 flex-1 truncate text-left ${value ? 'text-ec-blueInk' : 'text-ec-ink40'}`}>

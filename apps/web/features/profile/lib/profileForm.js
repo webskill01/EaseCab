@@ -42,7 +42,7 @@ const filled = (s) => typeof s === 'string' && s.trim().length > 0
  */
 /** Required fields still empty (keys = profile fields.*); [] when savable. */
 export function profileIssues(f) {
-  return ['name', 'bio', 'baseCity', 'vehicle'].filter((k) => !filled(f?.[k]))
+  return ['name', 'baseCity', 'vehicle'].filter((k) => !filled(f?.[k]))
 }
 
 export function canSaveProfile(f) {

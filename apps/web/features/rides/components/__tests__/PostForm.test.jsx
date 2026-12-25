@@ -16,13 +16,17 @@ const FULL = {
 }
 
 describe('PostForm', () => {
-  it('a tap on an empty form lists what is missing instead of posting', () => {
+  it('a tap on an empty form marks what is missing and goes to the first instead of posting', () => {
     const onSubmit = vi.fn()
+    const seen = []
+    Element.prototype.scrollIntoView = function scroll() { seen.push(this.dataset.field) }
     renderWithIntl(<PostForm form={emptyForm()} onChange={() => {}} onSubmit={onSubmit} submitting={false} />)
-    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByLabelText(/contact number/i)).toHaveAttribute('aria-invalid', 'false')
     fireEvent.click(screen.getByRole('button', { name: /post ride/i }))
     expect(onSubmit).not.toHaveBeenCalled()
-    expect(screen.getByRole('alert').querySelectorAll('li').length).toBeGreaterThan(0)
+    expect(seen).toEqual(['from'])
+    expect(screen.getByLabelText(/contact number/i)).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 
   it('a gated (ineligible) user can tap Post on an empty form so the gate opens', () => {

@@ -20,6 +20,12 @@ test('profileUpdateSchema rejects unknown vehicleType, allows empty languages', 
   }).success, true);
 });
 
+test('profileUpdateSchema: bio may be empty or left out', () => {
+  const body = { name: 'Gurpreet', baseCity: 'Ludhiana', vehicleType: 'Innova' };
+  assert.strictEqual(profileUpdateSchema.parse(body).bio, '');
+  assert.strictEqual(profileUpdateSchema.safeParse({ ...body, bio: ' ' }).success, true);
+});
+
 test('imageAttachSchema requires a known purpose + key', () => {
   assert.strictEqual(imageAttachSchema.safeParse({ purpose: 'dp', key: 'dp/u/x.jpg' }).success, true);
   assert.strictEqual(imageAttachSchema.safeParse({ purpose: 'avatar', key: 'k' }).success, false);

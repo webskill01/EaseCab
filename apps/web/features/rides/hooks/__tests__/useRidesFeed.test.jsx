@@ -15,6 +15,7 @@ vi.mock('../useRideStream', () => ({
 }))
 
 import { listRides, listVerifiedRides } from '../../services/ridesApi'
+import { setTourOn } from '@/features/helper/lib/tours'
 import { useRidesFeed, FEED_SUB, mergeNewestFirst } from '../useRidesFeed'
 
 const botRow = (id, over = {}) => ({
@@ -61,6 +62,17 @@ describe('useRidesFeed', () => {
     await waitFor(() => expect(result.current.rides.map((r) => r.id)).toEqual(['r1', 'r2', 'r3']))
     expect(listRides).toHaveBeenLastCalledWith({ cityIds: [], cursor: 'cur1' })
     expect(result.current.hasMore).toBe(false)
+  })
+
+  it('holds new rides back while Disha explains, then lets them in', async () => {
+    listRides.mockResolvedValue({ rides: [botRow('r1')], nextCursor: null })
+    const { result } = renderHook(() => useRidesFeed({ sub: FEED_SUB.RIDES, cityIds: [] }), { wrapper })
+    await waitFor(() => expect(result.current.isLoading).toBe(false))
+    setTourOn(true)
+    act(() => captured.onRide(botRow('live1')))
+    expect(result.current.rides.map((r) => r.id)).toEqual(['r1'])
+    act(() => setTourOn(false))
+    expect(result.current.rides.map((r) => r.id)).toContain('live1')
   })
 
   it('queues live rides (not prepended) once scrolled down, surfacing a pending count', async () => {

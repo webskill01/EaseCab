@@ -25,7 +25,7 @@ describe('PermissionsStep', () => {
     expect(screen.queryByText(/contacts/i)).not.toBeInTheDocument()
   })
 
-  it('Allow all fires both OS prompts, then Continue advances', async () => {
+  it('Allow all fires both OS prompts, then goes on by itself', async () => {
     const onContinue = vi.fn()
     const user = userEvent.setup()
     renderWithIntl(<PermissionsStep onContinue={onContinue} />)
@@ -33,12 +33,10 @@ describe('PermissionsStep', () => {
     await user.click(screen.getByRole('button', { name: /allow all/i }))
     await waitFor(() => expect(requestPermissionAndToken).toHaveBeenCalledTimes(1))
     expect(getCurrentPosition).toHaveBeenCalledTimes(1)
-
-    await user.click(await screen.findByRole('button', { name: /continue/i }))
-    expect(onContinue).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(onContinue).toHaveBeenCalledTimes(1))
   })
 
-  it('a denied prompt shows the blocked hint and still advances', async () => {
+  it('denied prompts never trap the user', async () => {
     // A blocked permission can only be re-enabled in browser settings, so the step
     // must not trap the user behind an "Allow all" button that can never succeed.
     requestPermissionAndToken.mockResolvedValue({ permission: 'denied', token: null })
@@ -48,11 +46,7 @@ describe('PermissionsStep', () => {
     renderWithIntl(<PermissionsStep onContinue={onContinue} />)
 
     await user.click(screen.getByRole('button', { name: /allow all/i }))
-    await waitFor(() => expect(getCurrentPosition).toHaveBeenCalled())
-    expect(screen.getAllByText(/blocked in your browser settings/i)).toHaveLength(2)
-
-    await user.click(await screen.findByRole('button', { name: /continue/i }))
-    expect(onContinue).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(onContinue).toHaveBeenCalledTimes(1))
   })
 
   it('Not now advances without granting', async () => {

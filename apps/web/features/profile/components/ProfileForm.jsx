@@ -1,12 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { VehicleIcon, Bolt, Lock, Pin, Plus, Check } from '@/components/ui/icons'
 import { CityPicker } from '@/features/rides/components/CityPicker'
 import { DpUploader } from './DpUploader'
-import { FormIssues } from '@/components/ui/FormIssues'
+import { BAD, showField } from '@/components/ui/fieldIssue'
 import {
   PROFILE_VEHICLES, PROFILE_LANGUAGES, vehIconKeyOf,
   profileIssues, toUpdateBody,
@@ -38,6 +38,8 @@ export function ProfileForm({ initial, onSubmit, submitting, errorKey = null, he
     set({ languages: f.languages.includes(l) ? f.languages.filter((x) => x !== l) : [...f.languages, l] })
   const [tried, setTried] = useState(false)
   const issues = tried ? profileIssues(f) : []
+  const bad = (k) => issues.includes(k)
+  const formRef = useRef(null)
 
   const body = (
     <>
@@ -48,9 +50,9 @@ export function ProfileForm({ initial, onSubmit, submitting, errorKey = null, he
       </div>
       {!f.dpPreview && !f.dpKey && <p className="-mt-1 text-center text-[12.5px] font-semibold text-ec-warning">{t('dp.required')}</p>}
 
-      <label className="flex flex-col gap-1.5">
+      <label data-field="name" className="flex flex-col gap-1.5">
         <span className="text-[13px] font-bold text-ec-ink60">{t('fields.name')}</span>
-        <input className={field} value={f.name} onChange={(e) => set({ name: e.target.value })} aria-label={t('fields.name')} />
+        <input className={`${field} ${bad('name') ? BAD : ''}`} aria-invalid={bad('name')} value={f.name} onChange={(e) => set({ name: e.target.value })} aria-label={t('fields.name')} />
       </label>
 
       {/* Base city — Aadhaar-sourced. Locked on the hub edit screen; editable only in
@@ -64,11 +66,12 @@ export function ProfileForm({ initial, onSubmit, submitting, errorKey = null, he
           </div>
         </div>
       ) : (
-        <div className="flex flex-col gap-1.5">
+        <div data-field="baseCity" className="flex flex-col gap-1.5">
           <span className="text-[13px] font-bold text-ec-ink60">{t('fields.baseCity')}</span>
           {/* Same city dropdown as working city, so base city is a real city, not free text. */}
           <CityPicker
             label={t('fields.baseCity')}
+            bad={bad('baseCity')}
             value={f.baseCity ? { id: null, name: f.baseCity } : null}
             onPick={(c) => set({ baseCity: c.name })}
           />
@@ -98,9 +101,9 @@ export function ProfileForm({ initial, onSubmit, submitting, errorKey = null, he
         </div>
       </label>
 
-      <div className="flex flex-col gap-1.5">
+      <div data-field="vehicle" className="flex flex-col gap-1.5">
         <span className="text-[13px] font-bold text-ec-ink60">{t('fields.vehicle')}</span>
-        <div role="radiogroup" className="flex flex-wrap gap-2">
+        <div role="radiogroup" aria-label={t('fields.vehicle')} aria-invalid={bad('vehicle')} className={`flex flex-wrap gap-2 ${bad('vehicle') ? `rounded-xl border p-2 ${BAD}` : ''}`}>
           {PROFILE_VEHICLES.map((v) => {
             const on = f.vehicle === v
             return (
@@ -163,7 +166,6 @@ export function ProfileForm({ initial, onSubmit, submitting, errorKey = null, he
         </div>
       )}
 
-      <FormIssues items={issues.map((k) => t(`fields.${k}`))} />
       {errorKey && <p className="text-[13px] font-semibold text-ec-danger">{t(errorKey)}</p>}
     </>
   )
@@ -177,14 +179,16 @@ export function ProfileForm({ initial, onSubmit, submitting, errorKey = null, he
   const onSubmit_ = (e) => {
     e.preventDefault()
     if (submitting) return
-    if (profileIssues(f).length) setTried(true)
-    else onSubmit(toUpdateBody(f))
+    const [wrong] = profileIssues(f)
+    if (!wrong) { onSubmit(toUpdateBody(f)); return }
+    setTried(true)
+    showField(formRef.current, wrong)
   }
 
   // Hub edit overlay: scrollable body + sticky Save footer (mockup §4.A).
   if (pinnedFooter) {
     return (
-      <form onSubmit={onSubmit_} className="flex min-h-0 flex-1 flex-col">
+      <form ref={formRef} onSubmit={onSubmit_} className="flex min-h-0 flex-1 flex-col">
         <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4">{body}</div>
         <div className="shrink-0 border-t border-ec-line bg-white p-3.5">{submitBtn}</div>
       </form>
@@ -193,7 +197,7 @@ export function ProfileForm({ initial, onSubmit, submitting, errorKey = null, he
 
   // Onboarding: inline button at the end of the scrolling form.
   return (
-    <form onSubmit={onSubmit_} className="flex flex-col gap-4">
+    <form ref={formRef} onSubmit={onSubmit_} className="flex flex-col gap-4">
       {body}
       {submitBtn}
     </form>

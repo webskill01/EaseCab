@@ -75,6 +75,16 @@ export const SHEET_TOURS = Object.freeze(['contact', 'paygate', 'filter'])
 /** Fired on window as each step starts (detail = its data-tour target). */
 export const TOUR_STEP_EVENT = 'ec:tour-step'
 
+/** Fired on window when a tour ends: lists let in the rows they held back. */
+export const TOUR_END_EVENT = 'ec:tour-end'
+let tourOn = false
+/** True while Disha explains something: lists hold back new rows so her ring stays in place. */
+export const isTourOn = () => tourOn
+export function setTourOn(on) {
+  if (tourOn && !on) window.dispatchEvent(new Event(TOUR_END_EVENT))
+  tourOn = on
+}
+
 const SCREEN_PATHS = Object.freeze([
   [/^\/feed$/, ['feed', 'groups', 'duties']],
   [/^\/feed\/g\/[^/]+$/, ['thread']],

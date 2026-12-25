@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { ANALYTICS_EVENT } from '@easecab/shared'
 import { track } from '@/features/analytics/lib/analytics'
-import { SHEET_TOURS, screensOf, currentScreens, visibleSteps, isReady, isSeen, markSeen } from '../lib/tours'
+import { SHEET_TOURS, screensOf, currentScreens, visibleSteps, isReady, isSeen, markSeen, setTourOn } from '../lib/tours'
 import { TourOverlay } from './TourOverlay'
 
 const AUTO_POLL_MS = 1500 // how often to look for a tour that is ready to start
@@ -32,6 +32,8 @@ export function HelperProvider({ children }) {
   const pageTours = screensOf(pathname)
   const [tour, setTour] = useState(null) // { steps, index }
   const busy = useRef(false)
+  const running = tour !== null
+  useEffect(() => { setTourOn(running); return () => setTourOn(false) }, [running])
 
   const start = (screens, auto) => {
     const steps = visibleSteps(screens)

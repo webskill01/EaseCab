@@ -3,17 +3,13 @@
 import { useEffect, useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { User, Check, ArrowR } from '@/components/ui/icons'
+import { User, ArrowR } from '@/components/ui/icons'
 import { env } from '@/config/env'
 import { useProfile } from '../hooks/useProfile'
 
-/** The 5 L1 fields (shared PROFILE_REQUIRED_STRINGS) → their profile.fields label key. */
-const ITEMS = [['profilePicUrl', 'photo'], ['name', 'name'], ['baseCity', 'baseCity'], ['vehicleType', 'vehicle'], ['bio', 'bio']]
 const DISMISS_KEY = 'ec_profile_nudge'
 /** Screens that already are the profile form, or show the steps inline (payment success). */
 const SKIP = ['/profile/edit', '/verify', '/membership']
-
-const filled = (v) => typeof v === 'string' && v.trim().length > 0
 
 /** Same routing as the profile tab's CompletenessBanner: Aadhaar first when verification is on. */
 export function profileSetupHref(profile) {
@@ -21,43 +17,21 @@ export function profileSetupHref(profile) {
 }
 
 /**
- * "One step left" card: progress, the 5 fields ticked/unticked, and a CTA to the
- * profile form. Used by the app-wide popup, the WhatsApp-group sheet and payment success.
+ * Asks for the details still missing, with a CTA to the profile form. Used by the app-wide popup, the WhatsApp-group sheet and payment success.
  * @param {{ profile: object, sub?: string, onLater?: () => void }} props
  */
-export function ProfileSteps({ profile, sub, onLater }) {
+export function ProfileAsk({ profile, sub, onLater }) {
   const t = useTranslations('profile')
   const router = useRouter()
-  const done = ITEMS.filter(([f]) => filled(profile[f])).length
   return (
     <div>
-      <div className="mb-3 flex items-start gap-3">
+      <div className="mb-4 flex items-start gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ec-blue text-white"><User size={22} /></span>
         <div className="min-w-0 flex-1">
           <h2 className="pr-8 text-[18px] font-extrabold leading-tight text-ec-ink">{t('gate.title')}</h2>
           <p className="mt-[3px] text-[13.5px] font-medium leading-snug text-ec-ink60">{sub || t('gate.sub')}</p>
         </div>
       </div>
-      <div className="mb-1 flex items-center justify-between text-[12px] font-bold text-ec-ink60">
-        <span>{t('gate.progress', { done, total: ITEMS.length })}</span>
-        <span>{Math.round((done / ITEMS.length) * 100)}%</span>
-      </div>
-      <div className="mb-3 h-2 overflow-hidden rounded-full bg-ec-line">
-        <div className="h-full rounded-full bg-ec-success" style={{ width: `${(done / ITEMS.length) * 100}%` }} />
-      </div>
-      <ul className="mb-4 grid grid-cols-2 gap-x-3 gap-y-1.5">
-        {ITEMS.map(([f, label]) => {
-          const ok = filled(profile[f])
-          return (
-            <li key={f} className={`flex items-center gap-1.5 text-[13px] font-semibold ${ok ? 'text-ec-ink40 line-through' : 'text-ec-ink'}`}>
-              <span className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full ${ok ? 'bg-ec-success text-white' : 'border-[1.5px] border-ec-line'}`}>
-                {ok && <Check size={12} />}
-              </span>
-              {t(`fields.${label}`)}
-            </li>
-          )
-        })}
-      </ul>
       <button
         type="button"
         onClick={() => router.push(profileSetupHref(profile))}
@@ -75,7 +49,7 @@ export function ProfileSteps({ profile, sub, onLater }) {
 }
 
 /**
- * App-wide nudge: an incomplete profile gets the steps popup once per app session
+ * App-wide nudge: an incomplete profile gets this popup once per app session
  * (so after every login/app open). "Later" hides it until the next session.
  */
 export function ProfileGate() {
@@ -95,7 +69,7 @@ export function ProfileGate() {
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ec-ink/45 px-4">
       <div role="dialog" aria-modal="true" aria-label={t('gate.title')} className="w-full max-w-sm rounded-[22px] bg-white p-[18px] shadow-[0_20px_60px_rgba(15,23,42,0.3)]">
-        <ProfileSteps profile={data} onLater={later} />
+        <ProfileAsk profile={data} onLater={later} />
       </div>
     </div>
   )

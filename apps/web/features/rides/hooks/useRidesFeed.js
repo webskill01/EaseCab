@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { listRides, listVerifiedRides, RIDES_STREAM_URL } from '../services/ridesApi'
 import { toBotVM, toVerifiedVM, matchesCity } from '../lib/normalize'
+import { isTourOn, TOUR_END_EVENT } from '@/features/helper/lib/tours'
 import { useRideStream, STREAM_STATUS } from './useRideStream'
 
 /** Feed sub-tabs. Live SSE backs the bot feed only; verified is query-driven. */
@@ -109,7 +110,7 @@ export function useRidesFeed({ sub, cityIds, headerRef }) {
     const vm = toBotVM(raw)
     if (!matchesCity(vm, ids)) return
     setNow(Date.now())
-    if (atTopRef.current || isVerifiedRef.current) setExtra((e) => [vm, ...e].slice(0, LIVE_CAP))
+    if ((atTopRef.current && !isTourOn()) || isVerifiedRef.current) setExtra((e) => [vm, ...e].slice(0, LIVE_CAP))
     else setPending((p) => [vm, ...p].slice(0, PENDING_CAP))
   }, [ids])
 
@@ -119,6 +120,12 @@ export function useRidesFeed({ sub, cityIds, headerRef }) {
     onRide: handleLiveRide,
   })
 
+  /** Puts the queued rides into the list. */
+  const letIn = useCallback(() => setPending((p) => {
+    if (p.length) setExtra((ex) => [...p, ...ex].slice(0, LIVE_CAP))
+    return p.length ? [] : p
+  }), [])
+
   const onScroll = useCallback((e) => {
     const el = e?.target
     if (el && el.scrollHeight - el.scrollTop - el.clientHeight < LOAD_MORE_PX) loadMoreRef.current()
@@ -126,24 +133,21 @@ export function useRidesFeed({ sub, cityIds, headerRef }) {
     const top = (el?.scrollTop ?? 0) < (headerRef?.current?.offsetHeight ?? 0) + AT_TOP_PX
     atTopRef.current = top
     setAtTop(top)
-    if (top) {
-      // Returning to the top resumes the live merge — flush whatever queued.
-      setPending((p) => {
-        if (p.length) setExtra((ex) => [...p, ...ex].slice(0, LIVE_CAP))
-        return p.length ? [] : p
-      })
-    }
-  }, [headerRef])
+    if (top && !isTourOn()) letIn() // returning to the top resumes the live merge
+  }, [headerRef, letIn])
+
+  useEffect(() => {
+    const ended = () => { if (atTopRef.current) letIn() }
+    window.addEventListener(TOUR_END_EVENT, ended)
+    return () => window.removeEventListener(TOUR_END_EVENT, ended)
+  }, [letIn])
 
   const flushPending = useCallback(() => {
     if (scrollRef.current) scrollRef.current.scrollTo({ top: headerRef?.current?.offsetHeight ?? 0, behavior: 'smooth' })
     atTopRef.current = true
     setAtTop(true)
-    setPending((p) => {
-      if (p.length) setExtra((ex) => [...p, ...ex].slice(0, LIVE_CAP))
-      return []
-    })
-  }, [headerRef])
+    letIn()
+  }, [headerRef, letIn])
 
   const rides = useMemo(() => (isVerified ? base : mergeNewestFirst(extra, base)), [isVerified, extra, base])
 

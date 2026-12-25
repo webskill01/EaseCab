@@ -35,7 +35,7 @@ describe('useOtpLogin', () => {
     expect(sendOtp).not.toHaveBeenCalled()
   })
 
-  it('otp → perms → done for a new user', async () => {
+  it('otp → perms → feed for a new user', async () => {
     requestOtp.mockResolvedValue({})
     const cr = { confirm: vi.fn() }
     sendOtp.mockResolvedValue(cr)
@@ -49,8 +49,8 @@ describe('useOtpLogin', () => {
     expect(result.current.phase).toBe('perms')
     expect(clear).toHaveBeenCalledTimes(1) // previous account's cached profile is dropped
     expect(replace).not.toHaveBeenCalled()
-    act(() => { result.current.finishPermissions() })
-    expect(result.current.phase).toBe('done')
+    act(() => { result.current.goToFeed() })
+    expect(replace).toHaveBeenCalledWith('/feed')
   })
 
   it('otp → redirect to /feed for a returning user', async () => {

@@ -41,9 +41,20 @@ self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim(
 // window confirms it actually played (autoplay can block it before any tap, or the
 // page may have no player mounted) — otherwise the phone's default sound plays as before.
 const PLAY_ACK_MS = 1000
-async function playInApp() {
+async function visibleWindow() {
   const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
-  const win = wins.find((w) => w.visibilityState === 'visible')
+  return wins.find((w) => w.visibilityState === 'visible')
+}
+
+// The feed already shows a new ride live, so no ride alert while the app is on screen. Chrome allows
+// a push without a notification only then. iPhone never does (it would drop the subscription).
+const IOS = /iPhone|iPad|iPod/.test(self.navigator?.userAgent || '')
+async function alreadyOnScreen(d) {
+  return d.type === 'new_ride' && !IOS && !!(await visibleWindow().catch(() => null))
+}
+
+async function playInApp() {
+  const win = await visibleWindow()
   if (!win) return false
   return new Promise((resolve) => {
     const ch = new MessageChannel()
@@ -62,7 +73,7 @@ self.addEventListener('push', (event) => {
     d = {} // unparseable payload — still show a generic tap-through rather than nothing
   }
   event.waitUntil(
-    playInApp().catch(() => false).then((played) => self.registration.showNotification(d.title || 'EaseCab', {
+    alreadyOnScreen(d).then((skip) => skip || playInApp().catch(() => false).then((played) => self.registration.showNotification(d.title || 'EaseCab', {
       silent: played,
       body: d.body || '',
       icon: '/icons/icon-192.png',
@@ -74,7 +85,7 @@ self.addEventListener('push', (event) => {
       vibrate: d.type === 'border_tax_action' ? [400, 150, 400, 150, 600] : undefined,
       data: { url: d.url || '/feed' },
       actions: [{ action: 'view', title: d.action || 'View ride' }],
-    })),
+    }))),
   )
 })
 

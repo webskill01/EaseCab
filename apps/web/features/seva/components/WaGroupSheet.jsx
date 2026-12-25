@@ -5,7 +5,7 @@ import { BottomSheet } from '@/components/ui/BottomSheet'
 import { StatusSheet } from '@/components/ui/StatusSheet'
 import { Whatsapp, Chat } from '@/components/ui/icons'
 import { useProfile } from '@/features/profile/hooks/useProfile'
-import { ProfileSteps } from '@/features/profile/components/ProfileGate'
+import { ProfileAsk } from '@/features/profile/components/ProfileGate'
 import { WA_APPROVAL_DISPLAY, waApprovalHref } from '../lib/waGroup'
 
 const BTN = 'flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-center text-[14px] font-extrabold leading-tight transition-transform active:scale-[0.98]'
@@ -26,7 +26,7 @@ export function WaGroupSheet({ onClose }) {
   if (profile && !profile.profileComplete) {
     return (
       <BottomSheet centered closeLabel={tc('actions.close')} onClose={onClose} label={t('title')}>
-        <ProfileSteps profile={profile} sub={t('needProfile')} />
+        <ProfileAsk profile={profile} sub={t('needProfile')} />
       </BottomSheet>
     )
   }

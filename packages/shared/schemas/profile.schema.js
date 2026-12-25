@@ -10,11 +10,11 @@ const VEHICLE_LABELS = Object.freeze(Object.values(VEHICLE_TYPES));
 /**
  * Profile-update body (CLAUDE.md §5). The onboarding/edit form submits all text
  * fields together; `dpKey` is optional because the DP may instead be attached via
- * POST /me/uploads. `bio` is required — it is an L1 completeness field.
+ * POST /me/uploads. `bio` is optional.
  */
 const profileUpdateSchema = z.object({
   name: z.string().trim().min(2).max(60),
-  bio: z.string().trim().min(1).max(300),
+  bio: z.string().trim().max(300).default(''),
   baseCity: z.string().trim().min(2).max(60),
   vehicleType: z.enum(VEHICLE_LABELS),
   languagesSpoken: z.array(z.string().trim().min(1)).max(6).default([]),

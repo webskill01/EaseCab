@@ -79,9 +79,7 @@ export function useOtpLogin() {
     setPhase('phone')
   }, [])
 
-  const finishPermissions = useCallback(() => setPhase('done'), [])
-
   const goToFeed = useCallback(() => router.replace('/feed'), [router])
 
-  return { phase, phone, error, loading, submitPhone, submitOtp, resend, changeNumber, finishPermissions, goToFeed }
+  return { phase, phone, error, loading, submitPhone, submitOtp, resend, changeNumber, goToFeed }
 }

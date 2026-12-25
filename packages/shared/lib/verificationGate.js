@@ -1,12 +1,12 @@
 'use strict';
 
 /** Fields that must all be non-empty for an L1-complete profile (DECISIONS 2026-06-02 refinements). */
-const PROFILE_REQUIRED_STRINGS = Object.freeze(['name', 'bio', 'baseCity', 'vehicleType', 'profilePicUrl']);
+const PROFILE_REQUIRED_STRINGS = Object.freeze(['name', 'baseCity', 'vehicleType', 'profilePicUrl']);
 
 /**
  * Derived profile-completeness check (Step 21b). Pure; single source of truth for
- * L1 — no stored flag. Required: a self-uploaded DP, bio, name, base city, vehicle
- * type. Languages are optional. Safe on null/undefined.
+ * L1 — no stored flag. Required: a self-uploaded DP, name, base city, vehicle
+ * type. Bio (since 2026-12-26) and languages are optional. Safe on null/undefined.
  *
  * @param {{ name?: string, bio?: string, baseCity?: string, vehicleType?: string,
  *   profilePicUrl?: string, languagesSpoken?: string[] }|null} user
