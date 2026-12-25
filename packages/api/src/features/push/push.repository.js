@@ -1,6 +1,6 @@
 'use strict';
 
-const { PUSH_SOURCE, RENEWAL_REMINDER, DAY_PASS_REMINDER, SUBSCRIPTION_STATUS } = require('@easecab/shared');
+const { PUSH_SOURCE, PUSH_PLATFORM, RENEWAL_REMINDER, DAY_PASS_REMINDER, SUBSCRIPTION_STATUS } = require('@easecab/shared');
 
 /** Maps a push source to the per-user toggle column that gates it. */
 const SOURCE_TOGGLE = Object.freeze({
@@ -25,8 +25,12 @@ const PREFS_SELECT = Object.freeze({
  */
 function createPushRepository({ prisma, redis }) {
   return {
-    /** Upsert a device token for the user; idempotent on (userId, deviceToken). */
+    /**
+     * Upsert a device token for the user; idempotent on (userId, deviceToken). A device belongs to
+     * whoever signed in last: the driver before them on this phone stops getting alerts here.
+     */
     async registerToken({ userId, deviceToken, platform }) {
+      await prisma.pushSubscription.deleteMany({ where: { deviceToken, userId: { not: userId } } });
       return prisma.pushSubscription.upsert({
         where: { userId_deviceToken: { userId, deviceToken } },
         create: { userId, deviceToken, platform },
@@ -113,6 +117,8 @@ function createPushRepository({ prisma, redis }) {
       if (!toggle) return [];
       const rows = await prisma.pushSubscription.findMany({
         where: {
+          // The iPhone app shows driver-posted duties only, so a WhatsApp ride alert would open nothing.
+          ...(source === PUSH_SOURCE.BOT ? { platform: { not: PUSH_PLATFORM.IOS } } : {}),
           user: {
             isDeleted: false,
             [toggle]: true,

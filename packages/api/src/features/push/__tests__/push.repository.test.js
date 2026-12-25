@@ -32,7 +32,7 @@ function fakePrisma(seed = {}) {
           const tokenMatch = where.deviceToken && where.deviceToken.in
             ? where.deviceToken.in.includes(s.deviceToken)
             : s.deviceToken === where.deviceToken;
-          const userMatch = where.userId ? s.userId === where.userId : true;
+          const userMatch = where.userId?.not ? s.userId !== where.userId.not : where.userId ? s.userId === where.userId : true;
           if (tokenMatch && userMatch) subs.splice(i, 1);
         }
         return { count: before - subs.length };
@@ -43,6 +43,7 @@ function fakePrisma(seed = {}) {
           const owner = users.get(s.userId);
           if (!owner) return false;
           if (owner.isDeleted !== u.isDeleted) return false;
+          if (where.platform?.not === s.platform) return false;
           const hasSome = u.OR[0].notificationCities.hasSome;
           const list = owner.notificationCities ?? [];
           const geo = owner.notifyGeoCityId ?? null;
@@ -89,6 +90,12 @@ test('registerToken upserts (insert then update lastSeenAt) idempotently', async
   assert.ok(b);
 });
 
+test('registerToken moves a phone to the driver who signed in last', async () => {
+  const prisma = fakePrisma({ subs: [{ id: 'p1', userId: 'u1', deviceToken: 'tok', platform: 'web' }, { id: 'p2', userId: 'u1', deviceToken: 'other', platform: 'web' }] });
+  await createPushRepository({ prisma }).registerToken({ userId: 'u2', deviceToken: 'tok', platform: 'web' });
+  assert.deepEqual(prisma._subs.map((s) => `${s.userId} ${s.deviceToken}`), ['u1 other', 'u2 tok']);
+});
+
 test('removeToken deletes only the caller\'s matching token', async () => {
   const prisma = fakePrisma({ subs: [{ id: 'p1', userId: 'u1', deviceToken: 'tok', platform: 'web' }] });
   const repo = createPushRepository({ prisma });
@@ -118,6 +125,19 @@ test('get/updatePreferences round-trips the city list + toggles', async () => {
 test('getPreferences returns null for a missing user', async () => {
   const repo = createPushRepository({ prisma: fakePrisma() });
   assert.equal(await repo.getPreferences('ghost'), null);
+});
+
+test('findTargetTokens: iPhone app gets posted duties, never WhatsApp rides', async () => {
+  const prisma = fakePrisma({
+    users: [{ id: 'u1', isDeleted: false, notificationCities: [], notifyBotRides: true, notifyPostedRides: true }],
+    subs: [
+      { id: 'p1', userId: 'u1', deviceToken: 'iphone', platform: 'ios' },
+      { id: 'p2', userId: 'u1', deviceToken: 'web', platform: 'web' },
+    ],
+  });
+  const repo = createPushRepository({ prisma });
+  assert.deepEqual(await repo.findTargetTokens({ cityIds: [CITY_A], source: 'bot' }), ['web']);
+  assert.deepEqual(await repo.findTargetTokens({ cityIds: [CITY_A], source: 'posted' }), ['iphone', 'web']);
 });
 
 test('findTargetTokens: city overlap + source toggle + not-deleted, distinct tokens', async () => {

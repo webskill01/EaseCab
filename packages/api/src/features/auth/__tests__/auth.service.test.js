@@ -21,6 +21,7 @@ function baseRepo(overrides = {}) {
     createUser: async (phone) => ({ id: 'new', phone, isDeleted: false, subscription: { status: 'expired', expiresAt: null } }),
     restoreUser: async (id) => ({ id, isDeleted: false }),
     setSessionId: async () => {},
+    dropPushDevices: async () => {},
     getSessionId: async () => null,
     claimSessionId: async () => {},
     ...overrides,
@@ -215,6 +216,18 @@ test('verifyOtp records a fresh sid and stamps it into the tokens', async () => 
   assert.strictEqual(stored.length, 2);
   assert.notStrictEqual(stored[0][1], stored[1][1]); // each login replaces the session
   assert.strictEqual(signed[1].sid, stored[1][1]);
+});
+
+test('verifyOtp stops alerts on the devices it signs out; the reviewer number keeps all of them', async () => {
+  const dropped = [];
+  const login = (testLogin) => createAuthService({
+    repo: baseRepo({ findUserByPhone: async (phone) => ({ id: 'u1', phone, isDeleted: false }), dropPushDevices: async (id) => { dropped.push(id); } }),
+    jwt: jwtStub, identity: { verifyOtpToken: async () => ({ phone: '+919876543210' }) }, testLogin,
+  }).verifyOtp({ idToken: 'x' });
+  await login(null);
+  assert.deepStrictEqual(dropped, ['u1']);
+  await login({ phone: '+919876543210', code: '1' });
+  assert.deepStrictEqual(dropped, ['u1']);
 });
 
 test('refresh rejects a token from a device replaced by a newer login', async () => {

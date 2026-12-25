@@ -34,6 +34,7 @@ function fakePrisma() {
   const byPhone = new Map();
   let seq = 0;
   return {
+    pushSubscription: { deleteMany: async () => ({ count: 0 }) },
     user: {
       async findUnique({ where }) { return byPhone.get(where.phone) || null; },
       async findFirst({ where }) {

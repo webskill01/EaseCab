@@ -66,6 +66,11 @@ function createAuthRepository({ prisma, redis }) {
       await redis.set(sidKey(userId), sid);
     },
 
+    /** Alerts stop on every device of this user; the one signing in registers itself again right after. */
+    async dropPushDevices(userId) {
+      await prisma.pushSubscription.deleteMany({ where: { userId } });
+    },
+
     /** Record `sid` only if the user has none yet (atomic NX — two racing devices can't both win). */
     async claimSessionId(userId, sid) {
       await redis.set(sidKey(userId), sid, 'NX');

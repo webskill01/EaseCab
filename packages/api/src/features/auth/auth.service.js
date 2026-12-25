@@ -77,10 +77,13 @@ function createAuthService({ repo, jwt, identity, smsOtp = null, testLogin = nul
     } else if (user.isDeleted) {
       user = await repo.restoreUser(user.id);
     }
-    // New login → new session id; every other device's tokens stop working.
+    // New login → new session id; every other device's tokens stop working, its alerts too.
     // Reviewer number is exempt (several Play reviewers may sign in at once).
     const sid = crypto.randomUUID();
-    if (!isTestPhone(phone)) await repo.setSessionId(user.id, sid);
+    if (!isTestPhone(phone)) {
+      await repo.setSessionId(user.id, sid);
+      await repo.dropPushDevices(user.id);
+    }
     return { user, isNewUser, ...issueTokens(user, sid) };
   }
 

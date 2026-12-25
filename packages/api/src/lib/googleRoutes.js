@@ -52,7 +52,7 @@ function createGoogleRoutesClient({ apiKey }) {
         headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': apiKey, 'X-Goog-FieldMask': GOOGLE_ROUTES.FIELD_MASK },
         body: JSON.stringify({
           origin: at(from), destination: at(to), travelMode: 'DRIVE', routingPreference: 'TRAFFIC_UNAWARE', polylineQuality: 'HIGH_QUALITY',
-          computeAlternativeRoutes: true,
+          computeAlternativeRoutes: true, languageCode: 'en', // else road names come with Assamese words
         }),
         signal: AbortSignal.timeout(GOOGLE_ROUTES.TIMEOUT_MS),
       });
