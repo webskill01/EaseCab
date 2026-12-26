@@ -243,13 +243,15 @@ async function quoteVia(job, { readCaptcha, lookup, log = () => {} }, fetch) {
   log(`http vahan: class ${v.vhClass} ${v.vchCatg} seats ${v.seatCap}`);
   let lapsed = lapsedValidity(v, setup.form);
   // Vahan's insurer feed sometimes answers no insUpto, then a date seconds later (HP d9a072fe/4c44c161 4 Dec: the
-  // browser's own lookup got one) → one more lookup, one captcha try, before handing it to the browser
+  // browser's own lookup got one) → one more lookup, one captcha try. Missing twice is final: a third lookup in the
+  // browser was refused 6 of 6 times (Dec) and brings Vahan's lockout closer for every driver
   if (lapsed?.key === 'insUpto' && !v.insUpto) {
     log('http quote: Vahan sent no insurance date — one more lookup');
     v = await vahan(call, j, readCaptcha, lookup, 1);
     lapsed = lapsedValidity(v, setup.form);
+    if (lapsed?.key === 'insUpto' && !v.insUpto) throw portalError(BORDER_TAX_FAILURE.INSURANCE_UNVERIFIED, 'http quote: Vahan insUpto missing twice');
   }
-  // only the portal's refusal of a real date is final; a missing one (or insurance / road tax) → the browser
+  // only the portal's refusal of a real date is final; another missing one (or lapsed insurance / road tax) → the browser
   if (lapsed?.code && v[lapsed.key]) throw portalError(lapsed.code, lapsed.msg);
   if (lapsed) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, `http quote: Vahan ${lapsed.key} ${v[lapsed.key] ? 'lapsed' : 'missing'}`);
   const noOfDays = await call(API.TAX, 'noOfDays', { taxFrom: daysArg(from, dateOnly), tax_to: daysArg(upto, dateOnly), dateAndTime: !dateOnly });

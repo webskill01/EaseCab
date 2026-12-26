@@ -80,6 +80,8 @@ test('lookup allowance: the 7th Vahan lookup in the window waits, and that wait 
   assert.deepStrictEqual([await repo.lookupSlotMs(), await repo.takeLookupSlot(120)], [0, 0]);
   await repo.noteLookup();
   assert.ok((await repo.lookupSlotMs()) > 700_000 && (await repo.takeLookupSlot(120)) > 700_000);
-  z.forEach((at, i) => { z[i] = at - 720_000; });
+  z.forEach((at, i) => { z[i] = at - 753_000; });
+  assert.ok((await repo.lookupSlotMs()) > 0); // fcc7bf4c 26 Dec: the 7th, 12.5 min after the 1st, still locked us out
+  z.forEach((at, i) => { z[i] = at - 207_000; }); // 16 min
   assert.strictEqual(await repo.lookupSlotMs(), 0);
 });

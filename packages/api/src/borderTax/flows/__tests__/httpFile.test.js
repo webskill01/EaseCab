@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { httpQuote, httpPay, pickDistrict, lapsedValidity, clearSetupCache } = require('../httpQuote');
 const { API, CIPHERS, decryptBody } = require('../checkpostApi');
+const { FINAL } = require('../httpFile');
 
 // HR 1 day ₹100 capture on the owner's car (30 Nov), dummies for owner/vehicle — same fixture as payBody.test
 const FIX = require('./fixtures/payBody-HR.json');
@@ -82,13 +83,13 @@ test('HTTP quote: no insurance date from Vahan → one more lookup; a date then 
   assert.ok(logs.some((m) => /no insurance date/.test(m)));
 });
 
-test('HTTP quote: still no insurance date after the retry → "missing" to the browser; state reads kept 10 min', async (t) => {
+test('HTTP quote: still no insurance date after the retry → insurance_unverified, final (no 3rd lookup in the browser); state reads kept 10 min', async (t) => {
   frozen(t);
   const { insUpto, ...noIns } = FIX['rpt/VahanDtls'].res;
   const { fetch, sent } = portal({ 'rpt/VahanDtls': noIns });
   let forms = 0;
   const counted = async (url, init) => { if (url.endsWith('showFormAllField')) forms += 1; return fetch(url, init); };
-  await assert.rejects(httpQuote(JOB, deps(counted)), (e) => e.failureCode === 'portal_error' && /insUpto missing/.test(e.message));
+  await assert.rejects(httpQuote(JOB, deps(counted)), (e) => FINAL.has(e.failureCode) && e.failureCode === 'insurance_unverified');
   await assert.rejects(httpQuote(JOB, deps(counted)), /insUpto missing/);
   assert.strictEqual(forms, 1);
   t.mock.timers.tick(10 * 60_000);

@@ -224,9 +224,10 @@ const BORDER_TAX = Object.freeze({
   PROXY_BYPASS: '*parivahan.gov.in, *payu.in, *gstatic.com, *google.com, *googleapis.com, *cloudfront.net, *clevertap-prod.com', // only eGRAS via proxy (data; the rest was ~13% of it, 2026-11-21). '*x' = x + subdomains; '.x' did NOT match in Chromium (2026-11-13)
   UNLOCK_DEFER_SEC: 30, // lock clear put off (filing queued / slot busy) → tried again after this
   LOOKUP_GAP_SEC: 120, // min gap between filings' Vahan lookups: 7 in ~70s locked us out, 9 at 2-min gaps did not (2026-11-05)
-  // Vahan refuses our IP (every driver) from the 7th lookup inside ~9–12 min: 14 Dec, and PB01C7839 23 Dec (one insurance refusal = 5 lookups)
+  // Vahan refuses our IP (every driver) from the 7th lookup inside 15 min: 14 + 23 Dec, and 26 Dec fcc7bf4c 12.5 min after the 1st
+  // (was 720 here). 7 over 16.1 min passed (25 Dec).
   LOOKUP_MAX: 6,
-  LOOKUP_WINDOW_SEC: 720,
+  LOOKUP_WINDOW_SEC: 960,
   LOCKOUT_SEC: 900, // Vahan's own "try after 15 minutes": no filing starts, the app counts down
   NUDGE_AFTER_SEC: 10, // QR / amount / captcha waiting this long and the app not polling the filing → push (a98a4e2e 2026-11-23: driver backed out 27s before the QR)
   NUDGE_EVERY_SEC: 3, // then re-checked this often while the step waits: one push as soon as the app stops polling

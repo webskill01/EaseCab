@@ -17,7 +17,7 @@ const { readCaptcha } = require('../ocr');
 
 const HTTP_STATES = Object.freeze(['HR', 'HP', 'UP']);
 // portal answers the browser would only repeat — refiling them there just burns a Vahan lookup
-const FINAL = new Set([F.ALREADY_PAID, F.VEHICLE_PENDING, F.SAME_STATE, F.VEHICLE_NOT_FOUND, F.FITNESS_EXPIRED, F.PUCC_EXPIRED, F.AITP_EXEMPT, F.LOOKUP_LIMIT]);
+const FINAL = new Set([F.ALREADY_PAID, F.VEHICLE_PENDING, F.SAME_STATE, F.VEHICLE_NOT_FOUND, F.FITNESS_EXPIRED, F.PUCC_EXPIRED, F.INSURANCE_UNVERIFIED, F.AITP_EXEMPT, F.LOOKUP_LIMIT]);
 // served by page.route below, never fetched: a checkpostv4-origin page, so its localStorage is the one the return page reads
 const HANDOFF_URL = 'https://services.parivahan.gov.in/checkpostv4/easecab-pay.html';
 const STORE_KEY = 'checkpost'; // main.js sessionService: CryptoJS.AES with this passphrase
@@ -89,4 +89,4 @@ async function fileHttp(page, job, io, probed) {
   }
 }
 
-module.exports = { fileHttp, handoffHtml, openPgi, HTTP_STATES };
+module.exports = { fileHttp, handoffHtml, openPgi, HTTP_STATES, FINAL };
