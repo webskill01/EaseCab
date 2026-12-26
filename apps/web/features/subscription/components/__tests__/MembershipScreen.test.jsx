@@ -69,6 +69,8 @@ describe('MembershipScreen', () => {
     const start = vi.fn()
     useCheckout.mockReturnValue(checkoutStub({ start }))
     renderWithIntl(<MembershipScreen />)
+    expect(screen.getByText('Subscribe now · ₹149')).toBeInTheDocument() // monthly stays the default
+    expect(screen.getAllByRole('radio').at(-1)).toHaveTextContent('24 hours pass')
     fireEvent.click(screen.getByRole('radio', { name: /24 hours pass/i }))
     fireEvent.click(screen.getByText('Get 24 hours pass · ₹49'))
     expect(start).toHaveBeenCalledWith('d1')

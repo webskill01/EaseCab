@@ -59,7 +59,7 @@ export function SevaStrip() {
       </div>
       {seva.sheet === 'wa' && <WaGroupSheet onClose={seva.close} />}
       {seva.sheet === 'gate' && <SevaGateSheet onClose={seva.close} />}
-      {seva.sheet === 'waGate' && <SevaGateSheet noPass title={tm('dayPass.waOnlyTitle')} body={tm('dayPass.waOnlyBody')} onClose={seva.close} />}
+      {seva.sheet === 'waGate' && <SevaGateSheet title={tm('dayPass.waOnlyTitle')} body={tm('dayPass.waOnlyBody')} onClose={seva.close} />}
     </div>
   )
 }

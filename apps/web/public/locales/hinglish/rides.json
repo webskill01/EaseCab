@@ -8,13 +8,6 @@
       "cta": "Dekhein",
       "popTitle": "Naya: app se border tax bharein",
       "popSub": "Haryana, Himachal aur UP ka border tax UPI se bharein, receipt app mein. Members ke liye free."
-    },
-    "dayPass": {
-      "title": "Naya: ₹49 ka 24 hours pass",
-      "sub": "24 ghante sab unlocked",
-      "cta": "₹49 pass dekho",
-      "popTitle": "Sirf aaj ki duty? ₹49 mein 24 hours pass lo",
-      "popSub": "24 ghante drivers ko call & WhatsApp karo aur duty post karo. Border tax bina commission."
     }
   },
   "tabs": {
@@ -72,7 +65,7 @@
   },
   "banner": {
     "expiredTitle": "Membership khatam",
-    "expiredSub": "Renew karein, ya ₹49 ka 24 hours pass lein.",
+    "expiredSub": "Drivers ko phir se call & WhatsApp karne ke liye renew karein.",
     "renew": "Renew",
     "joinTitle": "EaseCab join karo · ₹149/month",
     "joinSub": "30 din har driver ko call & WhatsApp + WhatsApp group.",
@@ -97,9 +90,9 @@
   },
   "gate": {
     "contactTitle": "Is duty ka number lo",
-    "contactSub": "₹49 mein 24 ghante, ya ₹149/month.",
+    "contactSub": "30 din har driver ko call & WhatsApp + WhatsApp group.",
     "renewTitle": "Contact ke liye renew karein",
-    "renewSub": "Aapki membership khatam ho gayi. ₹49 ka 24 hours pass lein, ya renew karein.",
+    "renewSub": "Aapki membership khatam ho gayi. Drivers ko phir se call & WhatsApp karne ke liye renew karein.",
     "subscribe": "₹149/month membership",
     "renew": "Abhi renew karein",
     "notNow": "Abhi nahi",

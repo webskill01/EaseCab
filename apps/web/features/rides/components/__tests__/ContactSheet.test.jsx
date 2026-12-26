@@ -35,7 +35,7 @@ describe('ContactSheet', () => {
   it('never-subscribed user sees the subscribe gate (no reveal call)', () => {
     renderSheet(<ContactSheet ride={ride} membershipState={MEMBERSHIP_STATE.NONE} onClose={vi.fn()} onUpgrade={vi.fn()} />)
     expect(screen.getByText(/get this duty's number/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /24 hours pass · ₹49/i })).toBeInTheDocument()
+    expect(screen.queryByText(/₹49|24 hours pass/i)).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /₹149\/month membership/i })).toBeInTheDocument()
     expect(screen.queryByText(/trial/i)).not.toBeInTheDocument()
     expect(contactRide).not.toHaveBeenCalled()

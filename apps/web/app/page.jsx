@@ -6,7 +6,7 @@ import { COMPANY } from '@/config/company'
 export const metadata = {
   title: 'EaseCab — Live Taxi Ride Leads for Drivers | Punjab, Haryana, Delhi NCR',
   description:
-    'Fresh taxi duty leads from hundreds of WhatsApp groups in one real-time feed. Filter by city, call the poster directly — no middleman, no commission. Browsing is free; contact from ₹49 for 24 hours or ₹149/month.',
+    'Fresh taxi duty leads from hundreds of WhatsApp groups in one real-time feed. Filter by city, call the poster directly — no middleman, no commission. Browsing is free; contact with membership, ₹149/month.',
   keywords: [
     'taxi duty', 'taxi ride leads', 'cab duty app', 'taxi driver app India',
     'Punjab taxi', 'Haryana taxi', 'Delhi NCR taxi', 'one way duty', 'return duty',

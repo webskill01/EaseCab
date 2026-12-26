@@ -3,43 +3,30 @@
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { BottomSheet } from '@/components/ui/BottomSheet'
-import { Phone, Plus, Road, Whatsapp, Check, Crown, ChevR } from '@/components/ui/icons'
+import { Phone, Plus, Road, Check, Crown, ChevR } from '@/components/ui/icons'
 import { passTimeLabel } from '../lib/membership'
-import { PASS_CHIP, PASS_HOURS, hoursMinutes, secondsPart, hoursLeft } from '../lib/passChip'
+import { PASS_HOURS, hoursMinutes, secondsPart, hoursLeft } from '../lib/passChip'
 import { PassRing } from './PassRing'
-import { DayPassButton } from './DayPassButton'
 
 const HOUR_MS = 3600000
 
-// [icon, tile classes, title key, sub key]. Calls first: every buyer so far bought it to call drivers.
+// [icon, tile classes, title key]
 const PERKS = [
-  [Phone, 'bg-ec-sky text-ec-blue', 'perkCall', 'perkCallSub'],
-  [Plus, 'bg-ec-successBg text-ec-successTx', 'perkPost', 'perkPostSub'],
-  [Road, 'bg-ec-warnBg text-ec-amberTx', 'perkTax', 'perkTaxSub'],
+  [Phone, 'bg-ec-sky text-ec-blue', 'perkCall'],
+  [Plus, 'bg-ec-successBg text-ec-successTx', 'perkPost'],
+  [Road, 'bg-ec-warnBg text-ec-amberTx', 'perkTax'],
 ]
 
-function Perks({ t, short }) {
+function Perks({ t }) {
   return (
     <ul className="mt-4 overflow-hidden rounded-ec-card border-[1.5px] border-ec-line">
-      {PERKS.map(([Icon, tile, title, sub]) => (
+      {PERKS.map(([Icon, tile, title]) => (
         <li key={title} className="flex items-center gap-3 border-b border-ec-line px-3 py-2.5 last:border-0">
           <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] ${tile}`}><Icon size={16} /></span>
-          <div className="min-w-0 flex-1">
-            <p className="text-[13.5px] font-bold leading-tight text-ec-ink">{t(title)}</p>
-            {!short && <p className="mt-0.5 text-[11.5px] font-semibold leading-snug text-ec-ink60">{t(sub)}</p>}
-          </div>
+          <p className="min-w-0 flex-1 text-[13.5px] font-bold leading-tight text-ec-ink">{t(title)}</p>
           <span className="shrink-0 text-ec-success"><Check size={18} /></span>
         </li>
       ))}
-      {!short && (
-        <li className="flex items-center gap-3 px-3 py-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-ec-bg text-ec-ink40"><Whatsapp size={16} /></span>
-          <div className="min-w-0 flex-1">
-            <p className="text-[13.5px] font-bold leading-tight text-ec-ink60">{t('perkGroup')}</p>
-            <p className="mt-0.5 text-[11.5px] font-semibold leading-snug text-ec-ink60">{t('perkGroupSub')}</p>
-          </div>
-        </li>
-      )}
     </ul>
   )
 }
@@ -58,30 +45,7 @@ function Monthly({ title, sub, cta, onClick }) {
   )
 }
 
-/** Not bought / just ended: what the pass unlocks + pay. */
-function OfferView({ ended, t, goMonthly }) {
-  return (
-    <>
-      <div className="flex items-center gap-3">
-        <PassRing frac={ended ? 0 : 1} size={68} width={6}>
-          <span className="px-1 text-center text-[13px] font-black leading-tight text-ec-blueInk">{t('offer')}</span>
-        </PassRing>
-        <div className="min-w-0">
-          <h2 className="text-[19px] font-black leading-tight tracking-tight text-ec-ink">{t(ended ? 'endedTitle' : 'title')}</h2>
-          {ended
-            ? <p className="mt-1 text-[12.5px] font-semibold leading-snug text-ec-ink60">{t('endedSub')}</p>
-            : <p className="mt-0.5 text-[26px] font-black leading-none tracking-tight text-ec-ink">{t('price')} <span className="text-[12px] font-bold tracking-normal text-ec-ink60">· {t('priceNote')}</span></p>}
-        </div>
-      </div>
-      <Perks t={t} />
-      <DayPassButton className="mt-4" />
-      <p className="mt-2 text-center text-[11.5px] font-semibold text-ec-ink60">{t('startsNote')}</p>
-      <Monthly title={t('monthlyTitle')} sub={t('monthlySub')} cta={t('monthlyCta')} onClick={goMonthly} />
-    </>
-  )
-}
-
-/** Pass running: big ring with seconds, end time, hours bar, go monthly / add 24 h. */
+/** Pass running: big ring with seconds, end time, hours bar, go monthly. */
 function LiveView({ chip, until, t, goMonthly }) {
   const left = hoursLeft(chip.left)
   const stacked = chip.left > PASS_HOURS * HOUR_MS
@@ -106,17 +70,15 @@ function LiveView({ chip, until, t, goMonthly }) {
         <span>{stacked ? '' : t('started', { time: passTimeLabel(new Date(Date.parse(until) - PASS_HOURS * HOUR_MS)) })}</span>
         <span>{t('ends', { time: passTimeLabel(until) })}</span>
       </div>
-      <Perks t={t} short />
+      <Perks t={t} />
       <Monthly title={t('keepTitle')} sub={t('keepSub')} cta={t('keepCta')} onClick={goMonthly} />
-      <DayPassButton className="mt-2" variant="ghost" label={t('addMore')} />
     </>
   )
 }
 
 /**
- * The chip's sheet. Offer/ended → perks + ₹49 checkout; live → countdown status.
- * A successful checkout refreshes ['membership'], so the open sheet flips to the live view itself.
- * @param {{ chip: { kind: string, left?: number, tone?: string, frac?: number }, until: ?string, onClose: () => void }} props
+ * The chip's sheet: the running pass's countdown and the monthly plan.
+ * @param {{ chip: { left: number, tone: string, frac: number }, until: ?string, onClose: () => void }} props
  */
 export function DayPassSheet({ chip, until, onClose }) {
   const t = useTranslations('membership.passChip')
@@ -124,9 +86,7 @@ export function DayPassSheet({ chip, until, onClose }) {
   const goMonthly = () => { onClose(); router.push('/membership') }
   return (
     <BottomSheet onClose={onClose} label={t('title')} closeLabel={t('close')}>
-      {chip.kind === PASS_CHIP.LIVE
-        ? <LiveView chip={chip} until={until} t={t} goMonthly={goMonthly} />
-        : <OfferView ended={chip.kind === PASS_CHIP.ENDED} t={t} goMonthly={goMonthly} />}
+      <LiveView chip={chip} until={until} t={t} goMonthly={goMonthly} />
     </BottomSheet>
   )
 }

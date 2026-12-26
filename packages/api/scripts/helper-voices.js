@@ -28,8 +28,8 @@ const LINES = Object.freeze({
       seva: 'ये सेवा है। Border tax, petrol pump check, चालान और गाड़ी के papers, सब एक जगह।',
       tabs: 'Live Rides में WhatsApp groups से आने वाली ताज़ा rides हैं। Driver Duties में drivers की ख़ुद post की हुई duties।',
       pass: 'आपका चौबीस घंटे का pass चालू है। यहाँ दिखता है कितना time बाक़ी है।',
-      bannerJoin: 'Rides देखना और post करना free है। Call और WhatsApp करने के लिए membership लो, या सिर्फ़ आज के लिए चौबीस घंटे का pass।',
-      bannerExpired: 'आपकी membership ख़त्म हो गई है। यहाँ दबाके renew करो, या चौबीस घंटे का pass लो।',
+      bannerJoin: 'Rides देखना और post करना free है। Call और WhatsApp करने के लिए membership लो।',
+      bannerExpired: 'आपकी membership ख़त्म हो गई है। यहाँ दबाके renew करो।',
       bannerEnding: 'आपकी membership जल्दी ख़त्म होने वाली है। अभी renew करो, बचे हुए दिन जुड़ जाएँगे।',
       bannerPass: 'Pass चालू है। पूरे महीने की membership लो, ज़्यादा सस्ती पड़ेगी।',
       card: 'हर ride पे pickup, drop, time, गाड़ी और ride की details लिखी होती हैं।',
@@ -54,8 +54,8 @@ const LINES = Object.freeze({
       list: 'एक से ज़्यादा शहर चुन सकते हो। Feed में सिर्फ़ चुने हुए शहरों की rides दिखेंगी, और alerts भी सिर्फ़ उन्हीं शहरों के लिए बजेंगे।',
     },
     paygate: {
-      join: 'Number देखने के लिए membership चाहिए। महीने की membership लो, या सिर्फ़ आज के लिए चौबीस घंटे का pass।',
-      renew: 'आपकी membership ख़त्म हो गई है। Renew करो, या चौबीस घंटे का pass लो।',
+      join: 'Number देखने के लिए membership चाहिए। महीने की membership लो, और हर driver को call करो।',
+      renew: 'आपकी membership ख़त्म हो गई है। Renew करो, और फिर से call करो।',
     },
     poster: {
       top: 'ये उस driver की profile है। नाम, शहर, गाड़ी और experience यहाँ दिखता है।',

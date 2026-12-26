@@ -70,16 +70,16 @@ function PassOption({ selected, onSelect, t }) {
   )
 }
 
-/** Plan radio list (+ the 24 hours pass for non-members) + shared feature list. */
+/** Plan radio list (+ the 24 hours pass last, for non-members: the only place it is sold) + shared feature list. */
 export function PlanPicker({ value, onChange, t, withPass = false }) {
   return (
     <section className="space-y-3">
       <h2 className="text-[15px] font-extrabold text-ec-ink">{t('plan.choose')}</h2>
       <div role="radiogroup" data-tour="mem-plans" aria-label={t('plan.choose')} className="space-y-3.5 pt-1">
-        {withPass && <PassOption selected={value === DAY_PASS_ID} onSelect={onChange} t={t} />}
         {PLANS.map((p) => (
           <PlanOption key={p.id} plan={p} selected={p.id === value} onSelect={onChange} t={t} />
         ))}
+        {withPass && <PassOption selected={value === DAY_PASS_ID} onSelect={onChange} t={t} />}
       </div>
       <ul className="rounded-2xl border border-ec-line bg-white p-4">
         {['feat1', 'feat2', 'feat3'].map((k) => (

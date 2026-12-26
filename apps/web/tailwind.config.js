@@ -103,8 +103,7 @@ module.exports = {
           '100%': { strokeDashoffset: '0' },
         },
         // Celebration ripple: a ring expands out of the badge and fades as the tick draws.
-        // 24 h pass chip (Phase 39): a light sweep across the offer chip, a soft beat in the last 30 min.
-        'ec-shine': { '0%': { backgroundPosition: '130% 0' }, '55%, 100%': { backgroundPosition: '-130% 0' } },
+        // 24 h pass chip (Phase 39): a soft beat in the last 30 min.
         'ec-beat': { '0%, 100%': { transform: 'scale(1)' }, '50%': { transform: 'scale(1.12)' } },
         // Refer & Earn reward: confetti bits fall + spin from the top of the screen.
         'ec-confetti': { '0%': { transform: 'translateY(-10vh) rotate(0)', opacity: '1' }, '100%': { transform: 'translateY(105vh) rotate(540deg)', opacity: '0.6' } },
@@ -178,7 +177,6 @@ module.exports = {
         // In-flow page entrance (no fill-mode, so it ends at transform:none and never
         // becomes a containing block for fixed-position sheets/overlays inside the page).
         'ec-page-rise': 'ec-page-rise 0.2s ease-out',
-        'ec-shine': 'ec-shine 3.2s ease-in-out infinite',
         'ec-beat': 'ec-beat 1.2s ease-in-out infinite',
         'ec-confetti': 'ec-confetti 1.8s cubic-bezier(0.3,0.6,0.5,1) both',
       },

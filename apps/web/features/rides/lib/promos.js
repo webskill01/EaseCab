@@ -1,4 +1,4 @@
-import { Road, Timer } from '@/components/ui/icons'
+import { Road } from '@/components/ui/icons'
 
 /**
  * New-feature promos on the feed: a banner above the filter row for the promo's whole
@@ -8,7 +8,6 @@ import { Road, Timer } from '@/components/ui/icons'
  * `once`: popup shows a single time ever (no dice roll). `nonMember`: skipped for members/pass holders.
  */
 export const PROMOS = Object.freeze([
-  { id: 'day-pass-2026-12', key: 'dayPass', icon: Timer, href: '/membership', from: '2026-12-04T00:00:00+05:30', until: '2027-01-04T00:00:00+05:30', once: true, nonMember: true },
   { id: 'border-tax-2026-11', key: 'borderTax', icon: Road, href: '/seva/border-tax', from: '2026-11-13T00:00:00+05:30', until: '2026-11-21T00:00:00+05:30' },
 ])
 

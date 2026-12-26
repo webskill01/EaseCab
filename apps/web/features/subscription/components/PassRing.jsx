@@ -1,11 +1,8 @@
 import { PASS_TONE } from '../lib/passChip'
 
-/** White ring for the solid blue offer chip. */
-export const RING_ON_BLUE = 'onBlue'
-
 // Literal classes so Tailwind keeps them. Track = the empty part, arc = time still left.
-const TRACK = Object.freeze({ [PASS_TONE.CALM]: 'stroke-ec-skyDeep', [PASS_TONE.LOW]: 'stroke-amber-200', [PASS_TONE.LAST]: 'stroke-red-200', [RING_ON_BLUE]: 'stroke-white/30' })
-const ARC = Object.freeze({ [PASS_TONE.CALM]: 'stroke-ec-blue', [PASS_TONE.LOW]: 'stroke-ec-warning', [PASS_TONE.LAST]: 'stroke-ec-danger', [RING_ON_BLUE]: 'stroke-white' })
+const TRACK = Object.freeze({ [PASS_TONE.CALM]: 'stroke-ec-skyDeep', [PASS_TONE.LOW]: 'stroke-amber-200', [PASS_TONE.LAST]: 'stroke-red-200' })
+const ARC = Object.freeze({ [PASS_TONE.CALM]: 'stroke-ec-blue', [PASS_TONE.LOW]: 'stroke-ec-warning', [PASS_TONE.LAST]: 'stroke-ec-danger' })
 
 /**
  * Countdown ring: the arc drains clockwise as the 24 hours run out.

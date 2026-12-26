@@ -140,7 +140,7 @@ function ClassicFeed() {
   // Picked after mount (Date + localStorage) so server and client markup match.
   const [promo, setPromo] = useState(null)
   const [promoPopup, setPromoPopup] = useState(false)
-  // Waits for membership: non-member promos (₹49 day pass) must never pop for members.
+  // Waits for membership: non-member promos must never pop for members.
   const access = membershipQuery.data ? hasAppAccess(membershipQuery.data) : null
   useEffect(() => {
     if (access === null) return

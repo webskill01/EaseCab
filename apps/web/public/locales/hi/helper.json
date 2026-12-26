@@ -19,8 +19,8 @@
     "post": "Apni duty post karni hai? Ye plus button dabao. Post karna bilkul free hai.",
     "disha": "Kabhi bhi madad chahiye ya kuch samajhna ho to yahan dabayein, main phir se samjha doongi.",
     "pass": "Aapka 24 ghante ka pass chalu hai. Yahan dikhta hai kitna time baaki hai.",
-    "bannerJoin": "Rides dekhna aur post karna free hai. Call aur WhatsApp karne ke liye membership lo, ya sirf aaj ke liye 24 ghante ka pass.",
-    "bannerExpired": "Aapki membership khatam ho gayi hai. Yahan dabake renew karo, ya 24 ghante ka pass lo.",
+    "bannerJoin": "Rides dekhna aur post karna free hai. Call aur WhatsApp karne ke liye membership lo.",
+    "bannerExpired": "Aapki membership khatam ho gayi hai. Yahan dabake renew karo.",
     "bannerEnding": "Aapki membership jaldi khatam hone wali hai. Abhi renew karo, bache hue din jud jaayenge.",
     "bannerPass": "Pass chalu hai. Poore mahine ki membership lo, zyada sasti padegi."
   },
@@ -40,8 +40,8 @@
     "list": "Ek se zyada shehar chun sakte ho. Feed mein sirf chune hue shehron ki rides dikhengi, aur alerts bhi sirf unhi shehron ke liye bajenge."
   },
   "paygate": {
-    "join": "Number dekhne ke liye membership chahiye. Mahine ki membership lo, ya sirf aaj ke liye 24 ghante ka pass.",
-    "renew": "Aapki membership khatam ho gayi hai. Renew karo, ya 24 ghante ka pass lo."
+    "join": "Number dekhne ke liye membership chahiye. Mahine ki membership lo, aur har driver ko call karo.",
+    "renew": "Aapki membership khatam ho gayi hai. Renew karo, aur phir se call karo."
   },
   "poster": {
     "top": "Ye us driver ki profile hai. Naam, shehar, gaadi aur experience yahan dikhta hai.",

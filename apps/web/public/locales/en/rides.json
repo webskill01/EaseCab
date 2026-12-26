@@ -8,13 +8,6 @@
       "cta": "Try",
       "popTitle": "New: pay border tax in the app",
       "popSub": "Haryana, Himachal and UP border tax by UPI, receipt in the app. Free for members."
-    },
-    "dayPass": {
-      "title": "New: ₹49 24 hours pass",
-      "sub": "Everything unlocked for 24 hours",
-      "cta": "See ₹49 pass",
-      "popTitle": "Just today's duty? Get the 24 hours pass for ₹49",
-      "popSub": "Call & WhatsApp drivers and post duties for 24 hours. Border tax with no commission."
     }
   },
   "tabs": {
@@ -72,7 +65,7 @@
   },
   "banner": {
     "expiredTitle": "Membership ended",
-    "expiredSub": "Renew, or get the ₹49 24 hours pass.",
+    "expiredSub": "Renew to call & WhatsApp drivers again.",
     "renew": "Renew",
     "joinTitle": "Join EaseCab · ₹149/month",
     "joinSub": "Call & WhatsApp every driver for 30 days + WhatsApp group.",
@@ -97,9 +90,9 @@
   },
   "gate": {
     "contactTitle": "Get this duty's number",
-    "contactSub": "₹49 for 24 hours, or ₹149/month.",
+    "contactSub": "Call & WhatsApp every driver for 30 days + WhatsApp group.",
     "renewTitle": "Renew to contact",
-    "renewSub": "Your membership ended. Get the ₹49 24 hours pass, or renew.",
+    "renewSub": "Your membership ended. Renew to call & WhatsApp drivers again.",
     "subscribe": "₹149/month membership",
     "renew": "Renew now",
     "notNow": "Not now",

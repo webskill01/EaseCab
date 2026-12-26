@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button'
 import { Crown, Whatsapp, Phone, Swap, Ban, Shield, Warning } from '@/components/ui/icons'
 import { contactRide, contactVerifiedRide, logContactRide, logContactVerifiedRide } from '../services/ridesApi'
 import { MEMBERSHIP_STATE } from '@/features/subscription/lib/membership'
-import { DayPassButton } from '@/features/subscription/components/DayPassButton'
 import { RIDE_KIND } from '../lib/rideView'
 import { useVehicleLabel } from '@/features/rides/hooks/useLocalNames'
 import { ANALYTICS_EVENT } from '@easecab/shared'
@@ -115,11 +114,7 @@ export function ContactSheet({ ride, membershipState, membershipLoading = false,
       <StatusSheet tone="brand" icon={<Crown size={24} />} title={g.title} body={g.sub} onClose={onClose}>
         <div data-tour={membershipState === MEMBERSHIP_STATE.EXPIRED ? 'paygate-renew' : 'paygate-join'} className="flex flex-col gap-3 text-left">
           <RouteLine ride={ride} />
-          {/* ₹49 day pass first; the Feed/GroupThread caller flips membershipState to ACTIVE once
-              ['membership'] refreshes, which re-fires the reveal. onDone only covers a server
-              SUBSCRIPTION_EXPIRED error, where that flip alone would not retry. */}
-          <DayPassButton onDone={() => { if (reveal.isError) reveal.mutate() }} />
-          <Button type="button" size="lg" variant="outline" onClick={onUpgrade} className="w-full">
+          <Button type="button" size="lg" onClick={onUpgrade} className="w-full">
             {g.cta}
           </Button>
           <Button type="button" variant="ghost" onClick={onClose} className="w-full bg-ec-bg font-bold text-ec-ink60">

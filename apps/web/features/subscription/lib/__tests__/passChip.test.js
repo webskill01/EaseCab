@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { passChip, hoursMinutes, secondsPart, hoursLeft, PASS_CHIP, PASS_TONE } from '../passChip'
+import { passChip, hoursMinutes, secondsPart, hoursLeft, PASS_TONE } from '../passChip'
 
 const NOW = Date.parse('2026-12-07T10:00:00Z')
 const at = (mins) => new Date(NOW + mins * 60000).toISOString()
@@ -11,18 +11,14 @@ describe('passChip', () => {
     expect(passChip({ isActive: false, expiresAt: at(-9000), dayPassUntil: at(60) }, NOW)).toBeNull()
   })
 
-  it('never bought, or ended over a day ago → offer', () => {
-    expect(passChip({ isActive: false, dayPassUntil: null }, NOW)).toEqual({ kind: PASS_CHIP.OFFER })
-    expect(passChip({ isActive: false, dayPassUntil: at(-24 * 60 - 1) }, NOW)).toEqual({ kind: PASS_CHIP.OFFER })
-  })
-
-  it('ended within the last day → ended', () => {
-    expect(passChip({ isActive: false, dayPassUntil: at(-1) }, NOW).kind).toBe(PASS_CHIP.ENDED)
+  it('never bought, or already ended → no chip (the pass is sold only on the Membership page)', () => {
+    expect(passChip({ isActive: false, dayPassUntil: null }, NOW)).toBeNull()
+    expect(passChip({ isActive: false, dayPassUntil: at(-1) }, NOW)).toBeNull()
   })
 
   it('live pass: tone by time left, ring fill capped at full', () => {
     const live = (m) => passChip({ isActive: false, dayPassUntil: at(m) }, NOW)
-    expect(live(18 * 60)).toMatchObject({ kind: PASS_CHIP.LIVE, tone: PASS_TONE.CALM, frac: 0.75 })
+    expect(live(18 * 60)).toMatchObject({ tone: PASS_TONE.CALM, frac: 0.75 })
     expect(live(119).tone).toBe(PASS_TONE.LOW)
     expect(live(120).tone).toBe(PASS_TONE.CALM)
     expect(live(29).tone).toBe(PASS_TONE.LAST)
