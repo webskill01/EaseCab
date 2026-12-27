@@ -17,6 +17,7 @@ import { useLocalCityName } from '@/features/rides/hooks/useLocalNames'
 import { Button } from '@/components/ui/button'
 import { useGroupMode, useGroupSummary, useLiveSummary } from '../hooks/useGroupMode'
 import { useGroupAlerts } from '../hooks/useGroupAlerts'
+import { ListSkeleton } from '@/components/ui/Skeleton'
 import { SevaStrip } from '@/features/seva/components/SevaStrip'
 import { GroupModeToggle } from './GroupModeToggle'
 import { GROUP_KEY, groupNumber } from '../lib/groupView'
@@ -151,11 +152,12 @@ function useRows(groups, pinned) {
     })),
   ].map((r) => ({ ...r, pinned: pinned.includes(r.key) }))
   const pins = pinned.map((k) => rest.find((r) => r.key === k)).filter(Boolean)
-  return [
+  const rows = [
     { key: GROUP_KEY.DUTIES, title: t('dutiesGroup'), summary: by.get(GROUP_KEY.DUTIES), pinned: true },
     ...pins,
     ...rest.filter((r) => !r.pinned).sort(byRecent),
   ]
+  return { rows, loading: summary.isLoading }
 }
 
 // Scroll offset kept across visits: Back from a chat lands where the user left the list.
@@ -179,7 +181,8 @@ export function GroupListScreen() {
   // Back from a chat: the list fades in (cached rows, no refetch flash) instead of snapping in.
   const [fadeIn] = useState(() => { const b = groupNav.back; groupNav.back = false; return b })
   useLayoutEffect(() => { if (scrollRef.current) scrollRef.current.scrollTop = savedScroll }, [])
-  const rows = useRows(gm.groups, gm.pinned).filter((r) => {
+  const list = useRows(gm.groups, gm.pinned)
+  const rows = list.rows.filter((r) => {
     if (chip === 'unread') return r.summary?.unread > 0
     if (chip === 'duties') return r.key === GROUP_KEY.DUTIES || r.summary?.lastIsDuty
     return true
@@ -218,9 +221,10 @@ export function GroupListScreen() {
         </div>
         <button type="button" data-tour="group-edit" onClick={() => setEditing((e) => !e)} className="h-8 shrink-0 px-2 text-[13px] font-bold text-ec-blueInk">{editing ? t('done') : t('edit')}</button>
       </div>
-      <ul className="pb-4">
+      {/* Names, last messages and bells appear together, not one after the other. */}
+      {list.loading || alerts.loading ? <div className="px-4"><ListSkeleton rows={6} /></div> : <ul className="pb-4">
         {rows.map((row) => <GroupRow key={row.key} row={row} editing={editing} onRemove={setRemoving} onPin={pin} alerts={alerts} />)}
-      </ul>
+      </ul>}
       {adding && <AddGroupSheet onPick={add} onClose={() => setAdding(false)} />}
       {removing && <RemoveSheet title={removing.title} onConfirm={remove} onClose={() => setRemoving(null)} />}
       {added && <AddedSheet name={added} onClose={() => setAdded(null)} />}

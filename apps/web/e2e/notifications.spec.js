@@ -33,7 +33,14 @@ test('master switch turns ride alerts on; location switch saves my city', async 
   const master = page.getByRole('switch', { name: 'Ride alerts' })
   const geo = page.getByRole('switch', { name: 'Alerts for my location' })
   await expect(master).toHaveAttribute('aria-checked', 'false')
-  await expect(geo).toBeDisabled() // needs alerts on first
+
+  // The location switch works on its own: on turns alerts on for this city, off leaves them off.
+  await geo.click()
+  await expect(geo).toHaveAttribute('aria-checked', 'true')
+  expect(prefs).toMatchObject({ notifyGeoCityId: 'c9', notifyBotRides: true, notifyPostedRides: true })
+  await geo.click()
+  await expect(master).toHaveAttribute('aria-checked', 'false')
+  expect(prefs).toMatchObject({ notifyGeoCityId: null, notifyBotRides: false })
 
   await master.click()
   await expect(master).toHaveAttribute('aria-checked', 'true')

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { Swap } from '@/components/ui/icons'
 import { CityPicker } from './CityPicker'
 import { VehicleChips } from './VehicleChips'
-import { BAD, FieldNote, showField } from '@/components/ui/fieldIssue'
+import { BAD, BadChip, FieldNote, showField } from '@/components/ui/fieldIssue'
 import { toPhoneDigits } from '@/features/auth/lib/phoneDigits'
 import { postIssues, isFutureDateTime, todayStr } from '../lib/postForm'
 
@@ -75,11 +75,11 @@ export function PostForm({ form, onChange, onSubmit, submitting, gated = false }
         <div className="flex gap-3">
           <label className="flex-1" data-field="date">
             <span className={LABEL}>{t('post.date')}</span>
-            <input type="date" min={todayStr()} value={form.date} onChange={(e) => onChange({ date: e.target.value })} aria-invalid={bad('date') || pastSlot} className={`${FIELD} ${bad('date') || pastSlot ? BAD : ''}`} aria-label={t('post.date')} />
+            <span className="relative block"><input type="date" min={todayStr()} value={form.date} onChange={(e) => onChange({ date: e.target.value })} aria-invalid={bad('date') || pastSlot} className={`${FIELD} ${bad('date') || pastSlot ? BAD : ''}`} aria-label={t('post.date')} /><BadChip bad={bad('date') || pastSlot} wrong={Boolean(form.date)} /></span>
           </label>
           <label className="flex-1" data-field="time">
             <span className={LABEL}>{t('post.time')}</span>
-            <input type="time" value={form.time} onChange={(e) => onChange({ time: e.target.value })} aria-invalid={bad('time') || pastSlot} className={`${FIELD} ${bad('time') || pastSlot ? BAD : ''}`} aria-label={t('post.time')} />
+            <span className="relative block"><input type="time" value={form.time} onChange={(e) => onChange({ time: e.target.value })} aria-invalid={bad('time') || pastSlot} className={`${FIELD} ${bad('time') || pastSlot ? BAD : ''}`} aria-label={t('post.time')} /><BadChip bad={bad('time') || pastSlot} wrong={Boolean(form.time)} /></span>
           </label>
         </div>
         {pastSlot && <FieldNote>{t('post.pastDateError')}</FieldNote>}
@@ -98,7 +98,7 @@ export function PostForm({ form, onChange, onSubmit, submitting, gated = false }
         <span className={LABEL}>{t('post.contact')}</span>
         <div className="flex items-center gap-2">
           <span className="flex h-12 items-center rounded-xl border border-ec-line bg-ec-bg px-3 text-[14px] font-bold text-ec-ink">+91</span>
-          <input inputMode="numeric" maxLength={10} value={form.phone} onChange={onPhone} aria-invalid={bad('phone')} className={`${FIELD} ${bad('phone') ? BAD : ''}`} aria-label={t('post.contact')} />
+          <span className="relative block min-w-0 flex-1"><input inputMode="numeric" maxLength={10} value={form.phone} onChange={onPhone} aria-invalid={bad('phone')} className={`${FIELD} ${bad('phone') ? BAD : ''}`} aria-label={t('post.contact')} /><BadChip bad={bad('phone')} wrong={Boolean(form.phone)} /></span>
         </div>
         <p className="mt-1.5 text-[11.5px] leading-snug text-ec-ink40">{t('post.autofilledNote')}</p>
       </section>
@@ -125,7 +125,7 @@ export function PostForm({ form, onChange, onSubmit, submitting, gated = false }
           type="button"
           disabled={submitting}
           onClick={post}
-          className={`h-[54px] w-full rounded-xl text-[15.5px] font-extrabold text-white ${
+          className={`h-11 w-full rounded-xl text-[14.5px] font-extrabold text-white ${
             !submitting ? 'bg-ec-blue shadow-ec-blue' : 'bg-ec-disabled shadow-none'
           }`}
         >

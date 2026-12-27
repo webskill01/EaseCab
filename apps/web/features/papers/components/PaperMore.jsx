@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { VEHICLE_REMINDER } from '@easecab/shared'
-import { Check } from '@/components/ui/icons'
+import { Clock } from '@/components/ui/icons'
 import { agoLabel } from '../lib/papersView'
 
 const DAY_BASE = 'inline-flex h-8 items-center gap-1 rounded-full border-[1.5px] px-2.5 text-[12px] font-extrabold'
@@ -19,7 +19,7 @@ function DayChips({ days, on, onToggle }) {
           const pressed = on && days.includes(d)
           return (
             <button key={d} type="button" aria-pressed={pressed} onClick={() => onToggle(d)} className={`${DAY_BASE} ${pressed ? DAY_ON : DAY_OFF}`}>
-              {pressed && <Check size={12} />}
+              <Clock size={14} />
               {t('days', { count: d })}
             </button>
           )

@@ -6,7 +6,7 @@ import {
   IconSearch, IconPlus, IconDotsVertical, IconPhoto, IconListDetails, IconCar, IconCarSuv, IconBus,
   IconAlertTriangle, IconArrowForwardUp, IconLayoutGrid, IconRoad, IconReceipt, IconShieldCheck,
   IconReceiptTax, IconMinus, IconExternalLink, IconLoader2, IconCircleX, IconCalendarCheck,
-  IconBuildingBank, IconCalendarEvent, IconRosetteDiscountCheckFilled, IconArrowRight, IconChevronDown, IconStopwatch, IconGift,
+  IconBuildingBank, IconCalendarEvent, IconRosetteDiscountCheckFilled, IconArrowRight, IconChevronDown, IconStopwatch, IconClock, IconGift,
   IconBell, IconBellOff, IconArrowsShuffle, IconPinned, IconPinnedFilled,
   IconGasStation, IconCurrentLocation, IconCopy, IconShare2, IconDots, IconSquarePlus, IconDeviceMobileDown,
 } from '@tabler/icons-react'
@@ -82,6 +82,7 @@ export const Calendar = ic(IconCalendarEvent, 18)
 export const Verified = ic(IconRosetteDiscountCheckFilled, 22)
 export const ArrowR = ic(IconArrowRight, 18)
 export const Timer = ic(IconStopwatch, 26)
+export const Clock = ic(IconClock, 14)
 export const Gift = ic(IconGift, 26)
 export const Copy = ic(IconCopy, 18)
 export const Bell = ic(IconBell, 18)

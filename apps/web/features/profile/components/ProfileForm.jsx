@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { VehicleIcon, Bolt, Lock, Pin, Plus, Check } from '@/components/ui/icons'
 import { CityPicker } from '@/features/rides/components/CityPicker'
 import { DpUploader } from './DpUploader'
-import { BAD, showField } from '@/components/ui/fieldIssue'
+import { BAD, BadChip, showField } from '@/components/ui/fieldIssue'
 import {
   PROFILE_VEHICLES, PROFILE_LANGUAGES, vehIconKeyOf,
   profileIssues, toUpdateBody,
@@ -52,7 +52,7 @@ export function ProfileForm({ initial, onSubmit, submitting, errorKey = null, he
 
       <label data-field="name" className="flex flex-col gap-1.5">
         <span className="text-[13px] font-bold text-ec-ink60">{t('fields.name')}</span>
-        <input className={`${field} ${bad('name') ? BAD : ''}`} aria-invalid={bad('name')} value={f.name} onChange={(e) => set({ name: e.target.value })} aria-label={t('fields.name')} />
+        <span className="relative block"><input className={`${field} w-full ${bad('name') ? BAD : ''}`} aria-invalid={bad('name')} value={f.name} onChange={(e) => set({ name: e.target.value })} aria-label={t('fields.name')} /><BadChip bad={bad('name')} wrong={Boolean(f.name.trim())} /></span>
       </label>
 
       {/* Base city — Aadhaar-sourced. Locked on the hub edit screen; editable only in
@@ -103,7 +103,8 @@ export function ProfileForm({ initial, onSubmit, submitting, errorKey = null, he
 
       <div data-field="vehicle" className="flex flex-col gap-1.5">
         <span className="text-[13px] font-bold text-ec-ink60">{t('fields.vehicle')}</span>
-        <div role="radiogroup" aria-label={t('fields.vehicle')} aria-invalid={bad('vehicle')} className={`flex flex-wrap gap-2 ${bad('vehicle') ? `rounded-xl border p-2 ${BAD}` : ''}`}>
+        <div role="radiogroup" aria-label={t('fields.vehicle')} aria-invalid={bad('vehicle')} className={`relative flex flex-wrap gap-2 ${bad('vehicle') ? `rounded-xl border p-2 pt-3 ${BAD}` : ''}`}>
+          <BadChip bad={bad('vehicle')} />
           {PROFILE_VEHICLES.map((v) => {
             const on = f.vehicle === v
             return (

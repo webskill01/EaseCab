@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { BottomSheet } from '@/components/ui/BottomSheet'
@@ -10,7 +10,6 @@ import { Crown, Whatsapp, Phone, Swap, Ban, Shield, Warning } from '@/components
 import { contactRide, contactVerifiedRide, logContactRide, logContactVerifiedRide } from '../services/ridesApi'
 import { MEMBERSHIP_STATE } from '@/features/subscription/lib/membership'
 import { RIDE_KIND } from '../lib/rideView'
-import { useVehicleLabel } from '@/features/rides/hooks/useLocalNames'
 import { ANALYTICS_EVENT } from '@easecab/shared'
 import { track } from '@/features/analytics/lib/analytics'
 
@@ -34,18 +33,23 @@ function contactErrorKey(err) {
   }
 }
 
-/** Route summary line (sheets.jsx RouteLine) — pickup → drop · vehicle. Always renders
- * with "—" fallbacks so every ride's sheet looks consistent (missing pickup no longer
- * collapses the line to nothing). */
-function RouteLine({ ride }) {
+/** The duty: pickup ⇄ drop, centred. `children` sit under it in the same card. */
+function RouteCard({ ride, children }) {
   const t = useTranslations('rides')
-  const veh = useVehicleLabel()
+  const end = (label, city) => (
+    <div className="min-w-0 flex-1 text-center">
+      <p className="text-[11.5px] font-bold text-ec-blueInk">{label}</p>
+      <p className="mt-0.5 break-words text-[17px] font-extrabold leading-tight tracking-tight text-ec-ink">{city || t('card.unknownCity')}</p>
+    </div>
+  )
   return (
-    <div className="flex items-center gap-2 rounded-ec-card bg-ec-bg px-3.5 py-3">
-      <span className={`text-[15px] font-extrabold ${ride.from ? 'text-ec-ink' : 'text-ec-ink40'}`}>{ride.from || t('card.unknownCity')}</span>
-      <span className="inline-flex text-ec-blue"><Swap size={18} /></span>
-      <span className={`min-w-0 flex-1 truncate text-[15px] font-extrabold ${ride.to ? 'text-ec-ink' : 'text-ec-ink40'}`}>{ride.to || t('card.unknownCity')}</span>
-      <span className="shrink-0 text-[12.5px] font-bold text-ec-ink60">{veh(ride.vehicleType) || t('card.unknownCity')}</span>
+    <div className="overflow-hidden rounded-ec-card border border-ec-skyDeep bg-white">
+      <div className="flex items-center gap-2 bg-ec-sky px-3 py-3.5">
+        {end(t('card.pickup'), ride.from)}
+        <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-ec-blue text-white shadow-ec-blue"><Swap size={17} /></span>
+        {end(t('card.drop'), ride.to)}
+      </div>
+      {children}
     </div>
   )
 }
@@ -103,6 +107,22 @@ export function ContactSheet({ ride, membershipState, membershipLoading = false,
     if (!membershipLoading && gatedOut) track(ANALYTICS_EVENT.PAYWALL_SHOWN, { source: 'contact', state: membershipState })
   }, [membershipLoading, gatedOut, membershipState])
 
+  // Group Mode taps a specific number in the text (`dialPhone`); still shown only after the gated reveal.
+  const phone = reveal.data?.phoneNumber ? (ride.dialPhone || reveal.data.phoneNumber) : null
+  const [waiting, setWaiting] = useState(null) // channel tapped before the number arrived
+  const tap = (e, channel) => {
+    if (phone) { logContact(channel); return }
+    e.preventDefault()
+    setWaiting(channel)
+  }
+  useEffect(() => {
+    if (!phone || !waiting) return
+    setWaiting(null)
+    logContact(waiting)
+    window.open(waiting === 'call' ? `tel:${phone}` : waLink(phone), '_self')
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the number's arrival opens it
+  }, [phone, waiting])
+
   if (membershipLoading) return null
 
   if (gatedOut) {
@@ -113,7 +133,7 @@ export function ContactSheet({ ride, membershipState, membershipLoading = false,
     return (
       <StatusSheet tone="brand" icon={<Crown size={24} />} title={g.title} body={g.sub} onClose={onClose}>
         <div data-tour={membershipState === MEMBERSHIP_STATE.EXPIRED ? 'paygate-renew' : 'paygate-join'} className="flex flex-col gap-3 text-left">
-          <RouteLine ride={ride} />
+          <RouteCard ride={ride} />
           <Button type="button" size="lg" onClick={onUpgrade} className="w-full">
             {g.cta}
           </Button>
@@ -131,7 +151,7 @@ export function ContactSheet({ ride, membershipState, membershipLoading = false,
     return (
       <StatusSheet tone="info" icon={<Shield size={24} />} title={t('gate.verifyTitle')} body={t('gate.verifyBody')} onClose={onClose}>
         <div className="flex flex-col gap-2.5 text-left">
-          <RouteLine ride={ride} />
+          <RouteCard ride={ride} />
           <Button type="button" size="lg" onClick={onVerify} className="w-full">
             {t('gate.verifyCta')}
           </Button>
@@ -149,7 +169,7 @@ export function ContactSheet({ ride, membershipState, membershipLoading = false,
     return (
       <StatusSheet tone="danger" icon={<Ban size={24} />} title={t('reveal.failTitle')} body={t(`reveal.${contactErrorKey(reveal.error)}`)} onClose={onClose}>
         <div className="flex flex-col gap-3 text-left">
-          <RouteLine ride={ride} />
+          <RouteCard ride={ride} />
           <Button type="button" size="lg" onClick={() => reveal.mutate()} disabled={reveal.isPending} className="w-full">
             {reveal.isPending ? '…' : t('reveal.retry')}
           </Button>
@@ -158,46 +178,39 @@ export function ContactSheet({ ride, membershipState, membershipLoading = false,
     )
   }
 
-  // Group Mode taps a specific number in the text (`dialPhone`); still shown only after the gated reveal.
-  const phone = reveal.data?.phoneNumber ? (ride.dialPhone || reveal.data.phoneNumber) : null
   return (
     <BottomSheet centered closeLabel={tc('actions.close')} onClose={onClose} label={t('reveal.title')}>
-      <h2 className="pr-9 text-[18px] font-extrabold leading-tight tracking-tight text-ec-ink">{t('reveal.title')}</h2>
+      <h2 className="px-9 text-center text-[18px] font-extrabold leading-tight tracking-tight text-ec-ink">{t('reveal.title')}</h2>
       <div className="mt-3.5 flex flex-col gap-3">
-        <RouteLine ride={ride} />
-
-        <div className="flex items-center gap-3 rounded-ec-card border border-ec-line px-3.5 py-2.5">
-          <span className="inline-flex text-ec-ink40"><Phone size={18} /></span>
-          <div className="min-w-0 flex-1">
-            <p className="text-[11.5px] font-semibold text-ec-ink40">{t('reveal.numberLabel')}</p>
-            <p className="text-[15.5px] font-bold tracking-wide text-ec-ink">{phone || '…'}</p>
+        <RouteCard ride={ride}>
+          <div className="px-3 py-3 text-center">
+            <p className="text-[11.5px] font-semibold text-ec-ink60">{t('reveal.numberLabel')}</p>
+            {/* Same height with and without the number, so nothing moves when it arrives. */}
+            <p className="mt-0.5 flex h-7 items-center justify-center text-[21px] font-extrabold tracking-wide text-ec-ink">
+              {phone || <span aria-hidden="true" className="h-4 w-[168px] animate-pulse rounded-lg bg-ec-line" />}
+            </p>
           </div>
+        </RouteCard>
+
+        {/* Fraud warning — red, shown every time before Call/WhatsApp, and ALWAYS English +
+            Hindi together (Punjabi locale: English + Punjabi — the pa file carries Punjabi
+            under advanceWarningHi, user request 2026-10-05): the people most at risk read one
+            or the other, and we no longer vet anyone. */}
+        <div role="alert" data-tour="contact-warning" className="rounded-ec-card border border-ec-danger/40 bg-ec-dangerBg px-3.5 py-3 text-center text-ec-dangerTx">
+          <p className="flex items-center justify-center gap-1.5 text-[13.5px] font-extrabold"><span className="shrink-0 text-ec-danger"><Warning size={18} /></span>{t('reveal.warningTitle')}</p>
+          <p className="mt-1 text-[12.5px] font-semibold leading-snug">{t('reveal.advanceWarningEn')}</p>
+          <p className="mt-1 text-[12.5px] font-semibold leading-snug">{t('reveal.advanceWarningHi')}</p>
         </div>
 
-        {/* Fraud warning — red, shown every time before Call/WhatsApp are usable, and
-            ALWAYS English + Hindi together (Punjabi locale: English + Punjabi — the pa
-            file carries Punjabi under advanceWarningHi, user request 2026-10-05): the
-            people most at risk read one or the other, and we no longer vet anyone. */}
-        <div role="alert" data-tour="contact-warning" className="rounded-ec-card border border-ec-danger/40 bg-ec-dangerBg px-3.5 py-3">
-          <div className="flex items-start gap-2.5">
-            <span className="mt-0.5 shrink-0 text-ec-danger"><Warning size={20} /></span>
-            <div>
-              <p className="text-[13.5px] font-extrabold text-ec-danger">{t('reveal.warningTitle')}</p>
-              <p className="mt-0.5 text-[12.5px] font-bold leading-snug text-ec-danger">{t('reveal.advanceWarningEn')}</p>
-              <p className="mt-1 text-[12.5px] font-bold leading-snug text-ec-danger">{t('reveal.advanceWarningHi')}</p>
-            </div>
-          </div>
-          <p className="mt-2 text-[12.5px] font-semibold leading-snug text-ec-ink60">{t('reveal.fareNote')}</p>
-        </div>
-
+        {/* Live from the first moment: a tap before the number is here waits for it. */}
         <div data-tour="contact-buttons" className="flex gap-2">
-          <Button asChild size="lg" variant="wa" className={`flex-1 ${phone ? '' : 'pointer-events-none bg-ec-disabled'}`}>
-            <a href={phone ? waLink(phone) : undefined} onClick={() => logContact('whatsapp')} target="_blank" rel="noopener noreferrer" aria-disabled={!phone}>
+          <Button asChild size="lg" variant="wa" className="flex-1">
+            <a href={phone ? waLink(phone) : '#'} onClick={(e) => tap(e, 'whatsapp')} target={phone ? '_blank' : undefined} rel="noopener noreferrer">
               <Whatsapp size={18} />{t('reveal.waBtn')}
             </a>
           </Button>
-          <Button asChild size="lg" variant="primary" className={`flex-1 ${phone ? '' : 'pointer-events-none bg-ec-disabled shadow-none'}`}>
-            <a href={phone ? `tel:${phone}` : undefined} onClick={() => logContact('call')} aria-disabled={!phone}>
+          <Button asChild size="lg" variant="primary" className="flex-1">
+            <a href={phone ? `tel:${phone}` : '#'} onClick={(e) => tap(e, 'call')}>
               <Phone size={17} />{t('reveal.callBtn')}
             </a>
           </Button>

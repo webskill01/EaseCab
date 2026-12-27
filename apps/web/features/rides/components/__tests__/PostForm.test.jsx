@@ -27,6 +27,7 @@ describe('PostForm', () => {
     expect(seen).toEqual(['from'])
     expect(screen.getByLabelText(/contact number/i)).toHaveAttribute('aria-invalid', 'true')
     expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getAllByText('Required')).toHaveLength(6) // a chip on every missing field
   })
 
   it('a gated (ineligible) user can tap Post on an empty form so the gate opens', () => {

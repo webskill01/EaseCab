@@ -52,6 +52,22 @@ describe('ContactSheet', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(/advance/i)
   })
 
+  it('a tap before the number arrives waits for it, then opens the call once', async () => {
+    let arrive
+    contactRide.mockReturnValue(new Promise((r) => { arrive = r }))
+    logContactRide.mockResolvedValue({})
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const user = userEvent.setup()
+    renderSheet(<ContactSheet ride={ride} membershipState={MEMBERSHIP_STATE.ACTIVE} onClose={vi.fn()} onUpgrade={vi.fn()} />)
+    await user.click(screen.getByRole('link', { name: /call/i }))
+    expect(open).not.toHaveBeenCalled()
+    arrive({ phoneNumber: '+919876543210' })
+    await waitFor(() => expect(open).toHaveBeenCalledWith('tel:+919876543210', '_self'))
+    expect(open).toHaveBeenCalledTimes(1)
+    expect(logContactRide).toHaveBeenCalledTimes(1)
+    open.mockRestore()
+  })
+
   it('driver-posted ride: an ineligible picker sees the profile gate (VERIFICATION_REQUIRED)', async () => {
     contactVerifiedRide.mockRejectedValue({ code: 'VERIFICATION_REQUIRED' })
     const onVerify = vi.fn()

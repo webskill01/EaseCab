@@ -11,6 +11,7 @@ const nowIso = () => new Date().toISOString()
 
 async function mockFeed(page) {
   await page.route('**/api/v1/auth/refresh', (r) => r.fulfill(ok({ refreshed: true })))
+  await page.route('**/api/v1/group-mode**', (r) => r.fulfill(ok({ enabled: false, groups: [], pinned: [] })))
   await page.route('**/api/v1/subscriptions/me', (r) =>
     r.fulfill(ok({ status: 'active', isActive: true, expiresAt: new Date(Date.now() + 30 * 86400000).toISOString() })),
   )
@@ -53,7 +54,7 @@ test('locking a city via the filter persists and refetches', async ({ page }) =>
   await page.goto('/feed')
   await expect(page.getByText('Amritsar')).toBeVisible()
 
-  await page.getByRole('button', { name: /filter by city/i }).click()
+  await page.getByRole('button', { name: /^filter/i }).click()
   await page.getByLabel(/search cities/i).fill('moh')
   await page.getByRole('button', { name: 'Mohali', exact: true }).click()
   // the overlay is multi-select and stays open — close it with Back

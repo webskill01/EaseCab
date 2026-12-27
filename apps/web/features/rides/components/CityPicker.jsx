@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Pin, Search, Check, ChevR } from '@/components/ui/icons'
-import { BAD } from '@/components/ui/fieldIssue'
+import { BAD, BadChip } from '@/components/ui/fieldIssue'
 import { searchCities } from '../services/citiesApi'
 import { useLocalCityName } from '../hooks/useLocalNames'
 
@@ -48,6 +48,7 @@ export function CityPicker({ label, value, onPick, inline = false, bad = false }
 
   return (
     <div className="relative">
+      <BadChip bad={bad} />
       {!inline && <button
         type="button"
         onClick={() => setOpen((o) => !o)}

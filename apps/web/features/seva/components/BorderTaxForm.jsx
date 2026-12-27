@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ui/button'
 import { Plus, Minus, Verified, ChevD } from '@/components/ui/icons'
-import { BAD, FieldNote, showField } from '@/components/ui/fieldIssue'
+import { BAD, BadChip, FieldNote, showField } from '@/components/ui/fieldIssue'
 import { SavedVehicleOptions, SAVED_RC_LIST } from '@/features/profile/components/SavedVehicleOptions'
 import { BT_STATES, BT_SEATS, BT_MAX_DAYS, BT_MAX_AHEAD_DAYS, BT_DAYS_MODE, isDaysMode, btIssues, isStarted, validUpto, fmtWhen, titleCase, toLocalInput, ownFee, rupees, fmtClock, siteDown } from '../lib/borderTax'
 import { useFilings, useSecondsLeft, useLiveStates, useDownSites, useEstimate } from '../hooks/useBorderTax'
@@ -18,6 +18,7 @@ const DAY_MS = 86_400_000
 function Select({ bad, className = '', children, ...props }) {
   return (
     <div className="relative">
+      <BadChip bad={bad} />
       <select {...props} className={`${FIELD} appearance-none truncate pr-9 disabled:bg-ec-bg disabled:text-ec-ink40 ${bad ? BAD : ''} ${className}`}>{children}</select>
       <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ec-ink40"><ChevD size={18} /></span>
     </div>
@@ -122,8 +123,8 @@ export function BorderTaxForm({ form, onChange, onSubmit, submitting, error, bus
       <div className="flex flex-col gap-3.5">
         <div data-tour="bt-vehicle" className="flex gap-3">
           <Field name="vehicle" label={t('bt.vehicle')} className="flex-1">
-            <input className={`${FIELD} uppercase tracking-wide ${bad('vehicle') || bad('sameState') ? BAD : ''}`} value={form.vehicleNo} maxLength={13} autoCapitalize="characters" autoComplete="off" list={SAVED_RC_LIST}
-              onChange={(e) => onChange({ vehicleNo: e.target.value })} />
+            <span className="relative block"><input className={`${FIELD} uppercase tracking-wide ${bad('vehicle') || bad('sameState') ? BAD : ''}`} value={form.vehicleNo} maxLength={13} autoCapitalize="characters" autoComplete="off" list={SAVED_RC_LIST}
+              onChange={(e) => onChange({ vehicleNo: e.target.value })} /><BadChip bad={bad('vehicle') || bad('sameState')} wrong={Boolean(form.vehicleNo)} /></span>
           </Field>
           <Field label={t('bt.seats')} className="w-[96px]">
             <Select bad={bad('seats')} value={form.seats} onChange={(e) => onChange({ seats: e.target.value })}>
@@ -153,9 +154,9 @@ export function BorderTaxForm({ form, onChange, onSubmit, submitting, error, bus
           {st?.taxModes.length > 1 && <ModePicker modes={st.taxModes} value={form.taxMode} onChange={(taxMode) => onChange({ taxMode })} />}
           <div data-tour="bt-dates" className="flex flex-col gap-3.5">
           <Field name="start" label={t('bt.start')}>
-            <input type="datetime-local" className={`${FIELD} ${bad('start') ? BAD : ''}`} value={form.startAt}
+            <span className="relative block"><input type="datetime-local" className={`${FIELD} ${bad('start') ? BAD : ''}`} value={form.startAt}
               min={toLocalInput(now)} max={toLocalInput(new Date(now.getTime() + BT_MAX_AHEAD_DAYS * DAY_MS))}
-              onChange={(e) => onChange({ startAt: e.target.value })} />
+              onChange={(e) => onChange({ startAt: e.target.value })} /><BadChip bad={bad('start')} wrong={Boolean(form.startAt)} /></span>
             {bad('start') && <FieldNote>{t('bt.issues.start')}</FieldNote>}
           </Field>
           {daysMode && <DaysStepper days={form.days} label={t('bt.days')} onChange={(days) => onChange({ days })} />}
@@ -163,8 +164,8 @@ export function BorderTaxForm({ form, onChange, onSubmit, submitting, error, bus
           {st?.needsDistance && (
             <div data-tour="bt-distance">
               <Field name="distance" label={t('bt.distance')}>
-                <input type="number" inputMode="numeric" className={`${FIELD} ${bad('distance') ? BAD : ''}`} value={form.distanceKm}
-                  onChange={(e) => onChange({ distanceKm: e.target.value.replace(/\D/g, '').slice(0, 4) })} />
+                <span className="relative block"><input type="number" inputMode="numeric" className={`${FIELD} ${bad('distance') ? BAD : ''}`} value={form.distanceKm}
+                  onChange={(e) => onChange({ distanceKm: e.target.value.replace(/\D/g, '').slice(0, 4) })} /><BadChip bad={bad('distance')} wrong={Boolean(form.distanceKm)} /></span>
               </Field>
             </div>
           )}
@@ -177,7 +178,8 @@ export function BorderTaxForm({ form, onChange, onSubmit, submitting, error, bus
               </p>
             </div>
           </div>
-          <label data-tour="bt-declare" data-field="declare" className={`flex items-start gap-2.5 rounded-lg ${bad('declare') ? 'bg-ec-dangerBg p-2 ring-1 ring-ec-danger' : ''}`}>
+          <label data-tour="bt-declare" data-field="declare" className={`relative flex items-start gap-2.5 rounded-lg ${bad('declare') ? 'bg-ec-dangerBg p-2 pt-3 ring-1 ring-ec-danger' : ''}`}>
+            <BadChip bad={bad('declare')} />
             <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-ec-blue" checked={form.declare} onChange={(e) => onChange({ declare: e.target.checked })} />
             <span className="text-[12.5px] font-medium leading-snug text-ec-ink60">{t('bt.declare')}</span>
           </label>

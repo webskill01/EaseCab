@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef } from 'react'
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRideStream } from '@/features/rides/hooks/useRideStream'
 import { RIDES_STREAM_URL } from '@/features/rides/services/ridesApi'
 import { getMembership } from '@/features/subscription/services/subscriptionApi'
@@ -59,6 +59,7 @@ export function useGroupSummary(groups) {
       }
     },
     refetchInterval: POLL_MS,
+    placeholderData: keepPreviousData, // adding a group keeps the list on screen
     // App default staleTime is 5min: Back from a chat would replay the old preview text until
     // the next 20s poll (the list's live stream is off while a chat is open). Refetch on return.
     staleTime: 0,

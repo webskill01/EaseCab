@@ -10,7 +10,7 @@ import { GROUP_KEY } from '../lib/groupView'
  * a city group = that city is in notificationCities (the same list as the app-mode Filter).
  */
 export function useGroupAlerts(groupIds) {
-  const { prefs, update } = usePushPreferences()
+  const { prefs, isLoading, update } = usePushPreferences()
   const ids = (prefs?.cities ?? []).map((c) => c.id)
   const bot = prefs?.notifyBotRides !== false
   const isOn = (key) => {
@@ -29,5 +29,5 @@ export function useGroupAlerts(groupIds) {
     if (base.length >= PUSH.NOTIFICATION_CITIES_MAX) return undefined // server cap
     return update({ notifyBotRides: true, notificationCities: [...base, key] })
   }
-  return { ready: Boolean(prefs), isOn, toggle }
+  return { ready: Boolean(prefs), loading: isLoading, isOn, toggle }
 }

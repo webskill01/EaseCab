@@ -14,6 +14,10 @@ import { batteryRestricted, openAppSettings, alertSoundOff, openSoundSettings } 
 import { IosInstallAlertHint } from '@/features/pwa/components/IosInstall'
 import { ListSkeleton } from '@/components/ui/Skeleton'
 
+// Set while alerts are on only because of the location switch: turning it off then turns alerts
+// off again, instead of sending every ride.
+const GEO_ALONE = 'ec_geo_alone'
+
 function Toggle({ on, onChange, label, hint, disabled, tour }) {
   return (
     <button type="button" role="switch" data-tour={tour} aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)} className="flex w-full items-center justify-between gap-3 py-3 text-left disabled:opacity-50">
@@ -21,8 +25,8 @@ function Toggle({ on, onChange, label, hint, disabled, tour }) {
         <span className="block text-[14px] font-bold text-ec-ink">{label}</span>
         <span className="block text-[12px] font-medium text-ec-ink60">{hint}</span>
       </span>
-      <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${on ? 'bg-ec-blue' : 'bg-ec-line'}`}>
-        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${on ? 'left-[22px]' : 'left-0.5'}`} />
+      <span className={`relative h-[23px] w-10 shrink-0 rounded-full transition-colors ${on ? 'bg-ec-blue' : 'bg-ec-line'}`}>
+        <span className={`absolute top-[2.5px] h-[18px] w-[18px] rounded-full bg-white transition-all ${on ? 'left-[19.5px]' : 'left-[2.5px]'}`} />
       </span>
     </button>
   )
@@ -52,6 +56,7 @@ export function NotificationSettings() {
   const mode = filterNames ? t('notifications.modeFilter', { cities: filterNames }) : prefs.geoCity ? t('notifications.modeGeo') : t('notifications.modeAll')
 
   const setMaster = async (next) => {
+    localStorage.removeItem(GEO_ALONE)
     if (!next) return update({ notifyBotRides: false, notifyPostedRides: false })
     if (permissionState() === 'denied') return setHelp(BLOCKED_PERM.NOTIFICATIONS)
     const res = await alerts.enable()
@@ -60,9 +65,22 @@ export function NotificationSettings() {
   }
 
   const setGeo = async (next) => {
-    if (!next) return update({ notifyGeoCityId: null })
+    if (!next) {
+      const alone = localStorage.getItem(GEO_ALONE)
+      localStorage.removeItem(GEO_ALONE)
+      return update({ notifyGeoCityId: null, ...(alone && { notifyBotRides: false, notifyPostedRides: false }) })
+    }
+    // Ride alerts are off: this switch turns them on itself, for this city only.
+    if (!masterOn) {
+      const res = permissionState() === 'denied' ? { permission: 'denied' } : await alerts.enable()
+      if (res.permission === 'denied') return setHelp(BLOCKED_PERM.NOTIFICATIONS)
+      if (res.permission !== 'granted') return undefined
+    }
     const city = await nearest.locate()
-    if (city) update({ notifyGeoCityId: city.id })
+    if (city) {
+      if (!masterOn) localStorage.setItem(GEO_ALONE, '1')
+      update({ notifyGeoCityId: city.id, ...(!masterOn && { notifyBotRides: true, notifyPostedRides: true }) })
+    }
     else if (await geoDenied()) setHelp(BLOCKED_PERM.LOCATION)
   }
 
@@ -72,10 +90,10 @@ export function NotificationSettings() {
       <div className="mt-1 divide-y divide-ec-line">
         <Toggle on={masterOn} onChange={setMaster} disabled={alerts.isEnabling} tour="alerts-master" label={t('notifications.master')} hint={mode} />
         <Toggle
-          on={!!prefs.geoCity}
+          on={masterOn && !!prefs.geoCity}
           onChange={setGeo}
           tour="alerts-geo"
-          disabled={!masterOn || nearest.isLocating}
+          disabled={alerts.isEnabling || nearest.isLocating}
           label={t('notifications.geo')}
           hint={prefs.geoCity ? t('notifications.geoCity', { city: prefs.geoCity.name }) : t('notifications.geoHint')}
         />

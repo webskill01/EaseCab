@@ -66,10 +66,20 @@ describe('NotificationSettings', () => {
     expect(on.update).toHaveBeenCalledWith({ notifyGeoCityId: null })
   })
 
-  it('geo toggle is disabled while alerts are off', () => {
-    usePushPreferences.mockReturnValue(stub({ notifyBotRides: false, notifyPostedRides: false }))
+  it('geo works alone: it turns alerts on for this city, and turning it off leaves them off', async () => {
+    const OFF = { notifyBotRides: false, notifyPostedRides: false }
+    enable.mockResolvedValue({ permission: 'granted' })
+    const s = stub(OFF)
+    usePushPreferences.mockReturnValue(s)
+    const { unmount } = renderWithIntl(<NotificationSettings />)
+    fireEvent.click(geo())
+    await vi.waitFor(() => expect(s.update).toHaveBeenCalledWith({ notifyGeoCityId: 'c9', notifyBotRides: true, notifyPostedRides: true }))
+    unmount()
+    const on = stub({ notifyGeoCityId: 'c9', geoCity: { id: 'c9', name: 'Mohali' } })
+    usePushPreferences.mockReturnValue(on)
     renderWithIntl(<NotificationSettings />)
-    expect(geo()).toBeDisabled()
+    fireEvent.click(geo())
+    expect(on.update).toHaveBeenCalledWith({ notifyGeoCityId: null, ...OFF }) // not every ride
   })
 
   it('shows the floating-button toggle only inside the v10+ Play app', () => {
