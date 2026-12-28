@@ -93,6 +93,13 @@ function createBorderTaxService({ repo, logger, r2 = null, fees = null }) {
     return null;
   }
 
+  /** Seconds left of this vehicle's hold after an insurance refusal, from any account (0 = none). */
+  async function insuranceHold(vehicleNo, stateCd) {
+    const holdMs = BORDER_TAX.INSURANCE_HOLD_SEC * 1000;
+    const at = await repo.insuranceRefusedAt(vehicleNo, stateCd, new Date(Date.now() - holdMs));
+    return at ? Math.max(Math.ceil((at.getTime() + holdMs - Date.now()) / 1000), 0) : 0;
+  }
+
   return {
     move,
     busyFor,
@@ -106,7 +113,7 @@ function createBorderTaxService({ repo, logger, r2 = null, fees = null }) {
      * (b5e3ae, 2026-12-23). The app calls this first and opens the fee checkout on the 402.
      * Govt portal busy (lanes full / lookup gap) → 429 with meta.retryAfter (sec): nothing is queued, so the
      * driver's timer never runs while the bot is not filing.
-     * @throws {AppError} 402 (meta.feeRequired), 422 state not live yet, 503 site down (meta.portalDown), RATE_LIMITED (busy: meta.retryAfter), or 409 when the vehicle already has a live filing (meta.lockedUntil: our unpaid attempt's lock)
+     * @throws {AppError} 402 (meta.feeRequired), 422 state not live yet, 503 site down (meta.portalDown), RATE_LIMITED (busy or insurance hold: meta.retryAfter, meta.insuranceHold), or 409 when the vehicle already has a live filing (meta.lockedUntil: our unpaid attempt's lock)
      */
     async create(userId, input) {
       if (!(await liveStates()).includes(input.stateCd)) throw new AppError(ERROR_CODES.VALIDATION_ERROR, 'This state is not available yet', 422);
@@ -118,6 +125,8 @@ function createBorderTaxService({ repo, logger, r2 = null, fees = null }) {
       }
       const locked = await lockedUntil(input.vehicleNo, input.stateCd); // refused before the portal; the driver is pushed when free
       if (locked) throw Object.assign(new AppError(ERROR_CODES.VALIDATION_ERROR, 'This vehicle is locked on the govt site for now', 409), { meta: { lockedUntil: locked } });
+      const hold = await insuranceHold(input.vehicleNo, input.stateCd); // a quick retry gets the same answer and uses up Vahan lookups
+      if (hold) throw Object.assign(new AppError(ERROR_CODES.RATE_LIMITED, 'The govt portal could not confirm the insurance, try again shortly', 429), { meta: { retryAfter: hold, insuranceHold: true } });
       const wait = await busyFor(); // before the create counter: a busy retry must not use up the driver's attempts
       if (wait) throw Object.assign(new AppError(ERROR_CODES.RATE_LIMITED, 'The govt portal is busy, try again shortly', 429), { meta: { retryAfter: wait } });
       const credit = await feeGate.takeCredit(userId);

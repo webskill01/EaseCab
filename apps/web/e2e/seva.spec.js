@@ -226,3 +226,27 @@ test('non-member: busy site → countdown and no ₹15 checkout; a saved ₹15 s
   await page.waitForTimeout(400) // sheet slide-in, for the screenshot
   await shot(page, 'fee-3-confirm')
 })
+
+test('insurance not confirmed: countdown with the renew advice, no ₹15; another vehicle can file at once', async ({ page }) => {
+  await mockSeva(page, { member: false })
+  let orders = 0
+  await page.route('**/api/v1/border-tax/fee', (r) => {
+    if (r.request().method() === 'POST') orders += 1
+    return r.fulfill(ok({ feePaise: 1500, credit: false }))
+  })
+  await page.route('**/api/v1/border-tax', (r) => r.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'RATE_LIMITED', message: 'hold' }, meta: { retryAfter: 570, insuranceHold: true } }) }))
+  await page.goto('/seva/border-tax')
+  await fillForm(page)
+  const pay = page.locator('[data-tour=bt-pay]')
+  await pay.click()
+  await page.getByRole('button', { name: 'Pay ₹15' }).click()
+  const note = page.getByText(/isn't showing this vehicle's insurance right now\. Try again in 9:\d\d\. If it has expired, renew it first/)
+  await expect(note).toBeVisible()
+  await expect(pay).toBeDisabled()
+  expect(orders).toBe(0)
+  await note.scrollIntoViewIfNeeded()
+  await shot(page, '14-insurance-hold')
+  await page.getByLabel(/vehicle number/i).fill('PB01E7801')
+  await expect(note).toHaveCount(0)
+  await expect(pay).toBeEnabled()
+})

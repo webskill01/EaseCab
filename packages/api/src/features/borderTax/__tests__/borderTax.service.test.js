@@ -22,6 +22,7 @@ function fakeRepo(rows = {}, { sub = MEMBER, slotMs = 0, paused = [], sites = {}
     async setUnlock(id, f) { unlocks[id] = { ...unlocks[id], ...f }; },
     async getUnlock(id) { return unlocks[id] || {}; },
     async recentForVehicle(v, st) { return Object.values(rows).filter((r) => r.vehicleNo === v && r.stateCd === st).map((r) => r.id); },
+    async insuranceRefusedAt(v, st, since) { return Object.values(rows).find((r) => r.vehicleNo === v && r.stateCd === st && r.failureCode === 'insurance_unverified' && r.updatedAt > since)?.updatedAt ?? null; },
     async scheduleUnlock(id, at) { due[id] = at; },
     async transition(id, from, to, fields) {
       const r = rows[id];
@@ -337,6 +338,20 @@ test('create: our unpaid attempt still locks the vehicle → 409 with lockedUnti
   repo.unlocks.a0.status = 'cleared';
   await svc.create('u1', input());
   assert.strictEqual(repo.queue.length, 1, 'free once the clear ran');
+});
+
+test('create: insurance refused → that vehicle + state waits 10 min on any account, before the ₹15; others file (PB01E7444 28 Dec)', async () => {
+  const noCredit = { takeCredit: async () => null, useCredit: async () => true };
+  const repo = fakeRepo({ a0: { id: 'a0', userId: 'u2', vehicleNo: 'PB01E9454', stateCd: 'HR', status: 'failed', failureCode: 'insurance_unverified', updatedAt: new Date(Date.now() - 4 * 60_000) } });
+  await assert.rejects(createBorderTaxService({ repo, logger, fees: noCredit }).create('u1', input()),
+    (e) => e.statusCode === 429 && e.meta.insuranceHold === true && e.meta.retryAfter > 355 && e.meta.retryAfter <= 360);
+  const svc = createBorderTaxService({ repo, logger });
+  assert.strictEqual((await svc.create('u1', { ...input(), vehicleNo: 'PB01E7801' })).status, 'queued');
+  repo.rows.b2.status = 'failed'; // off the queue, else the next one waits for its lookup slot
+  assert.strictEqual((await svc.create('u1', { ...input(), stateCd: 'HP', checkpost: 'BADDI' })).status, 'queued');
+  repo.rows.b3.status = 'failed';
+  repo.rows.a0.updatedAt = new Date(Date.now() - 601_000);
+  assert.strictEqual((await svc.create('u1', input())).status, 'queued');
 });
 
 test('create: site busy / vehicle already filing is refused before the ₹15 is asked for (b5e3ae paid, then was told to wait)', async () => {

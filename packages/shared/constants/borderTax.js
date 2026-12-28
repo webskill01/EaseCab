@@ -228,6 +228,8 @@ const BORDER_TAX = Object.freeze({
   // (was 720 here). 7 over 16.1 min passed (25 Dec).
   LOOKUP_MAX: 6,
   LOOKUP_WINDOW_SEC: 960,
+  // Vahan drops valid insurance dates for minutes at a time (10 am–5 pm, 22–28 Dec 2026): retries within 4 min all failed, passes came 6+ min later
+  INSURANCE_HOLD_SEC: 600,
   LOCKOUT_SEC: 900, // Vahan's own "try after 15 minutes": no filing starts, the app counts down
   NUDGE_AFTER_SEC: 10, // QR / amount / captcha waiting this long and the app not polling the filing → push (a98a4e2e 2026-11-23: driver backed out 27s before the QR)
   NUDGE_EVERY_SEC: 3, // then re-checked this often while the step waits: one push as soon as the app stops polling

@@ -115,10 +115,10 @@ function calcBody(slabs, v, ctx) {
 }
 
 /** Vahan details behind the captcha: OCR, a short read or a refusal → fresh captcha (the portal's own retry). */
-async function vahan(call, job, readCaptcha, lookup, tries = CAPTCHA_TRIES) {
+async function vahan(call, job, readCaptcha, lookup) {
   const q = { regnNo: job.vehicleNo, stateCd: job.stateCd, urlInsurance: '', checkpostModule: MODULE };
   let last = '';
-  for (let tryNo = 1; tryNo <= tries; tryNo += 1) {
+  for (let tryNo = 1; tryNo <= CAPTCHA_TRIES; tryNo += 1) {
     const g = await call(API.REPORT, 'report/gencode', { regnNo: job.vehicleNo });
     if (!g?.imageData) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, 'captcha did not load');
     const image = `data:image/png;base64,${g.imageData}`;
@@ -241,16 +241,10 @@ async function quoteVia(job, { readCaptcha, lookup, log = () => {} }, fetch) {
   const district = pickDistrict(setup.districts, j);
   let v = await vahan(call, j, readCaptcha, lookup);
   log(`http vahan: class ${v.vhClass} ${v.vchCatg} seats ${v.seatCap}`);
-  let lapsed = lapsedValidity(v, setup.form);
-  // Vahan's insurer feed sometimes answers no insUpto, then a date seconds later (HP d9a072fe/4c44c161 4 Dec: the
-  // browser's own lookup got one) → one more lookup, one captcha try. Missing twice is final: a third lookup in the
-  // browser was refused 6 of 6 times (Dec) and brings Vahan's lockout closer for every driver
-  if (lapsed?.key === 'insUpto' && !v.insUpto) {
-    log('http quote: Vahan sent no insurance date — one more lookup');
-    v = await vahan(call, j, readCaptcha, lookup, 1);
-    lapsed = lapsedValidity(v, setup.form);
-    if (lapsed?.key === 'insUpto' && !v.insUpto) throw portalError(BORDER_TAX_FAILURE.INSURANCE_UNVERIFIED, 'http quote: Vahan insUpto missing twice');
-  }
+  const lapsed = lapsedValidity(v, setup.form);
+  // no date = Vahan's insurer feed is down for minutes, valid policy or not. Final: asking again at once worked 10 of 10
+  // times until 22 Dec, 0 of 12 since, and every lookup brings the lockout closer → INSURANCE_HOLD_SEC holds the vehicle
+  if (lapsed?.key === 'insUpto' && !v.insUpto) throw portalError(BORDER_TAX_FAILURE.INSURANCE_UNVERIFIED, 'http quote: Vahan sent no insurance date');
   // only the portal's refusal of a real date is final; another missing one (or lapsed insurance / road tax) → the browser
   if (lapsed?.code && v[lapsed.key]) throw portalError(lapsed.code, lapsed.msg);
   if (lapsed) throw portalError(BORDER_TAX_FAILURE.PORTAL_ERROR, `http quote: Vahan ${lapsed.key} ${v[lapsed.key] ? 'lapsed' : 'missing'}`);

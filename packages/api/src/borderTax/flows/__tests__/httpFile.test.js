@@ -65,35 +65,19 @@ test('HTTP quote: lapsed insurance → plain error (the browser files it: its in
   assert.ok(!('submitTaxPaymentDetails1' in sent));
 });
 
-test('HTTP quote: no insurance date from Vahan → one more lookup; a date then → quote goes on', async (t) => {
-  frozen(t);
-  const { fetch: base } = portal();
-  const { insUpto, ...noIns } = FIX['rpt/VahanDtls'].res;
-  let lookups = 0;
-  const fetch = async (url, init) => {
-    if (!url.endsWith('rpt/VahanDtls')) return base(url, init);
-    lookups += 1;
-    await base(url, init); // keeps the body decryptable as before
-    return { ok: true, text: async () => JSON.stringify({ status: 'Success', ...(lookups === 1 ? noIns : { ...noIns, insUpto }) }) };
-  };
-  const logs = [];
-  const quote = await httpQuote(JOB, { ...deps(fetch), log: (m) => logs.push(m) });
-  assert.strictEqual(quote.taxPaise, 10000);
-  assert.strictEqual(lookups, 2);
-  assert.ok(logs.some((m) => /no insurance date/.test(m)));
-});
-
-test('HTTP quote: still no insurance date after the retry → insurance_unverified, final (no 3rd lookup in the browser); state reads kept 10 min', async (t) => {
+test('HTTP quote: no insurance date → insurance_unverified after ONE lookup, final (no browser re-run); state reads kept 10 min', async (t) => {
   frozen(t);
   const { insUpto, ...noIns } = FIX['rpt/VahanDtls'].res;
   const { fetch, sent } = portal({ 'rpt/VahanDtls': noIns });
   let forms = 0;
-  const counted = async (url, init) => { if (url.endsWith('showFormAllField')) forms += 1; return fetch(url, init); };
+  let lookups = 0;
+  const counted = async (url, init) => { if (url.endsWith('showFormAllField')) forms += 1; if (url.endsWith('rpt/VahanDtls')) lookups += 1; return fetch(url, init); };
   await assert.rejects(httpQuote(JOB, deps(counted)), (e) => FINAL.has(e.failureCode) && e.failureCode === 'insurance_unverified');
-  await assert.rejects(httpQuote(JOB, deps(counted)), /insUpto missing/);
+  assert.strictEqual(lookups, 1);
+  await assert.rejects(httpQuote(JOB, deps(counted)), /no insurance date/);
   assert.strictEqual(forms, 1);
   t.mock.timers.tick(10 * 60_000);
-  await assert.rejects(httpQuote(JOB, deps(counted)), /insUpto missing/);
+  await assert.rejects(httpQuote(JOB, deps(counted)), /no insurance date/);
   assert.strictEqual(forms, 2);
   assert.ok(!('submitTaxPaymentDetails1' in sent));
 });

@@ -57,6 +57,10 @@ export function BorderTaxScreen() {
 
   const retry = (f) => { setOpenId(null); setError(null); setForm(formFrom(f)); scroller.current?.scrollTo({ top: 0, behavior: 'smooth' }) }
   const submit = () => setConfirm(true)
+  const change = (p) => {
+    if (error === 'insuranceHold' && ('vehicleNo' in p || 'stateCd' in p)) setError(null) // the hold is on that vehicle + state only
+    setForm((f) => ({ ...f, ...p }))
+  }
   // non-members pay the ₹15 fee once nothing else blocks the filing; a failed/cancelled one hands it back as a credit (quote 0)
   const start = async () => {
     setConfirm(false)
@@ -85,7 +89,7 @@ export function BorderTaxScreen() {
       </div>
       <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-1">
         {fee.data?.credit && <FeeCredit />}
-        <BorderTaxForm form={form} onChange={(p) => setForm((f) => ({ ...f, ...p }))} onSubmit={submit} submitting={paying} fee={fee.data} error={error} busyUntil={busyUntil} />
+        <BorderTaxForm form={form} onChange={change} onSubmit={submit} submitting={paying} fee={fee.data} error={error} busyUntil={busyUntil} />
         <FilingHistory filings={filings.data ?? []} isLoading={filings.isLoading} onOpen={setOpenId}
           hasMore={filings.hasNextPage} loadingMore={filings.isFetchingNextPage} onMore={() => filings.fetchNextPage()} />
       </div>

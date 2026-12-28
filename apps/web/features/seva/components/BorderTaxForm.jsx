@@ -13,6 +13,7 @@ const CARD = 'rounded-ec-card border border-ec-line bg-white p-4 shadow-ec-card'
 const FIELD = 'h-12 w-full rounded-xl border border-ec-line bg-white px-3 text-[14px] font-semibold text-ec-ink outline-none focus:border-ec-blue'
 const LABEL = 'mb-1.5 block text-[11.5px] font-bold uppercase tracking-wide text-ec-ink40'
 const DAY_MS = 86_400_000
+const COUNTDOWN = ['busy', 'insuranceHold'] // errors that count down to the next try
 
 /** Native select (keeps the phone's own picker) with our chevron instead of the browser arrow. */
 function Select({ bad, className = '', children, ...props }) {
@@ -95,8 +96,8 @@ function ModePicker({ modes, value, onChange }) {
  */
 export function BorderTaxForm({ form, onChange, onSubmit, submitting, error, busyUntil, fee }) {
   const t = useTranslations('seva')
-  const busyLeft = useSecondsLeft(error === 'busy' ? busyUntil : null) // form kept; Submit is the "try again"
-  const errorText = error === 'busy' ? (busyLeft ? t('bt.errors.busy', { time: fmtClock(busyLeft) }) : null)
+  const busyLeft = useSecondsLeft(COUNTDOWN.includes(error) ? busyUntil : null) // form kept; Submit is the "try again"
+  const errorText = COUNTDOWN.includes(error) ? (busyLeft ? t(`bt.errors.${error}`, { time: fmtClock(busyLeft) }) : null)
     : error === 'vehicleLocked' && busyUntil ? t('bt.errors.vehicleLocked', { time: fmtWhen(busyUntil).time })
     : error && t(`bt.errors.${error}`)
   const st = BT_STATES[form.stateCd]

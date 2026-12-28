@@ -1,6 +1,6 @@
 'use strict';
 
-const { redisKey, BORDER_TAX, BORDER_TAX_KEYS: K, BORDER_TAX_FINAL_STATUSES, BORDER_TAX_STATUS: S } = require('@easecab/shared');
+const { redisKey, BORDER_TAX, BORDER_TAX_KEYS: K, BORDER_TAX_FINAL_STATUSES, BORDER_TAX_STATUS: S, BORDER_TAX_FAILURE } = require('@easecab/shared');
 const { fixedWindowIncr } = require('../../lib/rateLimit');
 const { getCachedSub, setCachedSub, SUB_SNAPSHOT_SELECT } = require('../../lib/subscriptionCache');
 
@@ -93,6 +93,14 @@ function createBorderTaxRepository({ prisma, redis }) {
         where: { vehicleNo, stateCd, createdAt: { gte: since } }, orderBy: { createdAt: 'desc' }, take: 5, select: { id: true },
       });
       return rows.map((r) => r.id);
+    },
+
+    /** @returns {Promise<?Date>} when this vehicle+state was last refused for insurance, if after `since` */
+    async insuranceRefusedAt(vehicleNo, stateCd, since) {
+      const row = await prisma.borderTaxRequest.findFirst({
+        where: { vehicleNo, stateCd, failureCode: BORDER_TAX_FAILURE.INSURANCE_UNVERIFIED, updatedAt: { gt: since } }, orderBy: { updatedAt: 'desc' }, select: { updatedAt: true },
+      });
+      return row?.updatedAt ?? null;
     },
 
     /**
