@@ -73,10 +73,11 @@ function useDrag(set, offs, snap, onSnap) {
 
 /**
  * The list drives the sheet like Google Maps: below full, swiping the list moves the sheet
- * (up = open fully) instead of scrolling it; at full, the list scrolls, and pulling down
- * from its top drags the sheet back down. Wheel does the same on desktop.
- * ponytail: a pull that starts mid-list needs a second pull once at the top; browsers won't
- * let a started native scroll be taken over.
+ * (up = open fully, down = back to peek) instead of scrolling it; at full, the list scrolls,
+ * and pulling down from its top drags the sheet back to peek. A pull that starts mid-list
+ * carries on once the list hits its top; if the browser already owns that scroll (not
+ * cancelable), the sheet drops on release instead of following the finger.
+ * Wheel does the same on desktop.
  */
 function useBodyDrag(body, live) {
   useEffect(() => {
@@ -91,9 +92,11 @@ function useBodyDrag(body, live) {
       const { snap, offs, paint } = live.current
       const cy = e.touches[0].clientY
       if (!s.on) {
+        if (snap === SNAPS.FULL && el.scrollTop > 0) { s.y0 = cy; return } // list still scrolling: measure from its top
         const dy = cy - s.y0
         if (Math.abs(dy) < TAP_PX) return
-        if (snap === SNAPS.FULL && !(el.scrollTop <= 0 && dy > 0)) { s = null; return } // plain list scroll
+        if (snap === SNAPS.FULL && dy < 0) { s = null; return } // plain list scroll up
+        if (!e.cancelable) { s.late = cy; return } // browser owns this scroll: judge on release
         Object.assign(s, { on: true, y0: cy })
       }
       e.preventDefault()
@@ -105,15 +108,19 @@ function useBodyDrag(body, live) {
     const end = () => {
       const d = s
       s = null
-      if (!d?.on) return
       const { offs, paint, onSnap } = live.current
-      const target = d.y < d.from ? SNAPS.FULL : pick(offs, d.from, d.y, d.v) // any lift opens the list fully
+      if (!d?.on) {
+        if (d?.late - d?.y0 > DIR_PX) { paint(offs.peek, true); onSnap(SNAPS.PEEK) }
+        return
+      }
+      const down = d.y - d.from > DIR_PX
+      const target = d.y < d.from ? SNAPS.FULL : down ? SNAPS.PEEK : pick(offs, d.from, d.y, d.v) // lift opens fully, pull folds back
       paint(offs[target], true)
       onSnap(target)
     }
     const wheel = (e) => {
       const { snap, onSnap } = live.current
-      if (snap !== SNAPS.FULL && e.deltaY > 0) { e.preventDefault(); onSnap(SNAPS.FULL) } else if (snap === SNAPS.FULL && e.deltaY < 0 && el.scrollTop <= 0) onSnap(SNAPS.HALF)
+      if (snap !== SNAPS.FULL && e.deltaY > 0) { e.preventDefault(); onSnap(SNAPS.FULL) } else if (snap !== SNAPS.PEEK && e.deltaY < 0 && el.scrollTop <= 0) { e.preventDefault(); onSnap(SNAPS.PEEK) }
     }
     const on = [['touchstart', start, { passive: true }], ['touchmove', move, { passive: false }], ['touchend', end], ['touchcancel', end], ['wheel', wheel, { passive: false }]]
     on.forEach(([n, f, o]) => el.addEventListener(n, f, o))

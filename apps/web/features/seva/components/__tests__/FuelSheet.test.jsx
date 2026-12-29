@@ -37,7 +37,25 @@ describe('FuelSheet list ↔ sheet coupling', () => {
     expect(onSnap).not.toHaveBeenCalled()
     body.scrollTop = 0
     swipe(body, 300, 700)
-    expect(onSnap).toHaveBeenCalledWith(expect.not.stringMatching(SNAPS.FULL))
+    expect(onSnap).toHaveBeenCalledWith(SNAPS.PEEK)
+  })
+
+  it('a pull down from half drops back to peek', () => {
+    const { onSnap, body } = setup(SNAPS.HALF)
+    swipe(body, 400, 480)
+    expect(onSnap).toHaveBeenCalledWith(SNAPS.PEEK)
+  })
+
+  it('at full: a pull that scrolls the list back to its top carries on and folds the sheet', () => {
+    const { onSnap, body } = setup(SNAPS.FULL)
+    body.scrollTop = 120
+    fireEvent.touchStart(body, { touches: [{ clientY: 300 }] })
+    fireEvent.touchMove(body, { touches: [{ clientY: 360 }] }) // list scrolling
+    body.scrollTop = 0
+    fireEvent.touchMove(body, { touches: [{ clientY: 380 }] })
+    fireEvent.touchMove(body, { touches: [{ clientY: 520 }] })
+    fireEvent.touchEnd(body, { touches: [] })
+    expect(onSnap).toHaveBeenCalledWith(SNAPS.PEEK)
   })
 
   it('a tap on a row is not a drag', () => {
