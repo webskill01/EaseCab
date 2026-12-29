@@ -32,8 +32,18 @@ const WA_INVITES = Object.freeze({
   RECHECK_EVERY_MS: 30 * 60 * 1000,
   RECHECK_BATCH: 10,
   // Group names the bot avoids by itself (trading / investment / promo spam). Matched on NFKC
-  // so 𝗯𝗼𝗹𝗱 unicode names match too. Checked 2026-12-04: hits no joined/requested/later group.
-  SPAM_NAME_RE: /invest|trading|\btrade\b|bitcoin|crypto|forex|binary|stock\s*market|nifty|assignment|academic|marketing|development|tatkal|\bsmm\b|kennel/i,
+  // so 𝗯𝗼𝗹𝗱 unicode names match too. Checked 2026-12-04 + 2026-12-29
+  // (all 3,145 live names): no taxi group hit. Only new/later links get avoided; joined groups stay.
+  SPAM_NAME_RE: new RegExp([
+    'invest', 'trading', '\\btrade\\b', 'bitcoin', 'crypto', 'forex', 'binary', 'stock\\s*market',
+    'nifty', 'assignment', 'academic', 'marketing', 'development', 'tatkal', '\\bsmm\\b',
+    'kennel', 'share\\s*market', 'a{1,2}yurved', 'आयुर्वेद', '\\bevents?\\b', '\\bevent\'?s\\b',
+    'इवेंट', 'krishna\\s*consciousness', 'bhagavad', 'bhagwad', '\\biskcon\\b', 'astrolog',
+    'horoscope', 'ज्योतिष', 'राशिभविष्य', 'राशिफल', 'real\\s*estate', '\\bpropert(y|ies)\\b',
+    'प्रॉपर्टी', '\\bgirls?\\b', 'social\\s*media', 'followers', '\\bboosters?\\b', 'advertis',
+    'jaherat', 'જાહેરાત', 'जाहिरात', '\\bdecor\\b', 'engineering', 'पशु\\s*आहार', 'horse\\s*riding',
+    'buyers?\\s*(and|&)?\\s*sellers?',
+  ].join('|'), 'i'),
   PAGE_SIZE: 50,
   MAX_PAGE_SIZE: 200,
 });

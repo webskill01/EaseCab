@@ -2,7 +2,7 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { extractInviteCodes } = require('../waInvites');
+const { extractInviteCodes, isSpamGroupName } = require('../waInvites');
 
 test('extractInviteCodes: dedups codes, ignores non-group links and empty input', () => {
   const a = 'Fa8xYz1234567890ABCDEf';
@@ -26,4 +26,13 @@ test('inviteRegion: northern names first, unclear next, clearly elsewhere last',
   for (const n of ['PB Taxi Rides', 'DELHI_NCR_CABS', '𝗣𝘂𝗻𝗷𝗮𝗯 taxi', 'HR55 drivers', 'Mumbai to Delhi', 'South Delhi cabs', 'North India taxi', 'Sameer travels zirkapur', 'Kangra brother']) assert.equal(inviteRegion(n), 0, n);
   for (const n of ['All India Taxi', 'Taxi 24 HR service', 'Jaipur cabs', 'Bains travel', 'Madan Mohan Tours', '', null]) assert.equal(inviteRegion(n), 1, String(n));
   for (const n of ['VAPI SARTHI TAXI GROUP', 'Gujrat taxi cab', 'Gujarat cabs', 'M.P.Travels', 'टूर्स पुणे', 'North East taxi', 'South India cabs', 'Maharastra duty']) assert.equal(inviteRegion(n), 2, n);
+});
+
+test('isSpamGroupName avoids non-taxi groups, keeps taxi ones', () => {
+  for (const n of ["ALL INDIA EVENT'S", 'Global Krishna Consciousness And Bhagavad Gita Community', 'ONLINE SHARE MARKET', 'Shifa ayurvedic dava khana', '🎯दैनंदिन राशिभविष्य🎯', 'Ahmedabad Free advertisement group']) {
+    assert.equal(isSpamGroupName(n), true, n);
+  }
+  for (const n of ['Punjab Taxi Group', 'Royal wheels', 'Mahadev motor', 'Dharmashala group', null]) {
+    assert.equal(isSpamGroupName(n), false, String(n));
+  }
 });
