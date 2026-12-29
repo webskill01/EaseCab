@@ -9,7 +9,7 @@ export default function TermsAndConditions() {
     <article className="prose prose-gray max-w-none">
       <h1>Terms &amp; Conditions</h1>
       <p className="text-sm text-gray-500">
-        Effective Date: May 30, 2026 &nbsp;·&nbsp; Last Updated: December 4, 2026
+        Effective Date: May 30, 2026 &nbsp;·&nbsp; Last Updated: December 29, 2026
       </p>
 
       <h2>1. Acceptance of Terms</h2>
@@ -161,7 +161,7 @@ export default function TermsAndConditions() {
         </li>
         <li>
           Filing is free for members and 24 Hours Pass holders. Everyone else pays a{' '}
-          <strong>service fee of ₹15 per filing</strong> to EaseCab, before the filing starts. This
+          <strong>service fee of ₹25 per filing</strong> to EaseCab, before the filing starts. This
           fee is for filling the form only; it is separate from the tax. If the filing fails, expires
           or is cancelled, the fee carries over to your next filing at no charge.
         </li>

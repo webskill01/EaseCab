@@ -23,7 +23,7 @@ export function BorderTaxScreen() {
   const [picked, setOpenId] = useState(undefined) // undefined = driver hasn't chosen yet
   const [dismissed, setDismissed] = useState(null) // {id, status} the driver closed a running filing at
   const [seed, setSeed] = useState(null)
-  const [paying, setPaying] = useState(false) // starting a filing, ₹15 checkout included
+  const [paying, setPaying] = useState(false) // starting a filing, ₹25 checkout included
   const [confirm, setConfirm] = useState(false) // validity check before the filing starts
   const [error, setError] = useState(null)
   const [busyUntil, setBusyUntil] = useState(null) // govt portal busy: when to try again
@@ -50,7 +50,7 @@ export function BorderTaxScreen() {
     setForm((f) => (f.vehicleNo ? f : { ...f, vehicleNo: last.vehicleNo, seats: last.seats || f.seats }))
   }, [filings.data])
 
-  // a filing that just ended may have handed its ₹15 back → show it right away
+  // a filing that just ended may have handed its ₹25 back → show it right away
   const statuses = filings.data?.map((f) => f.status).join()
   const refetchFee = fee.refetch
   useEffect(() => { if (statuses) refetchFee() }, [statuses, refetchFee])
@@ -61,7 +61,7 @@ export function BorderTaxScreen() {
     if (error === 'insuranceHold' && ('vehicleNo' in p || 'stateCd' in p)) setError(null) // the hold is on that vehicle + state only
     setForm((f) => ({ ...f, ...p }))
   }
-  // non-members pay the ₹15 fee once nothing else blocks the filing; a failed/cancelled one hands it back as a credit (quote 0)
+  // non-members pay the ₹25 fee once nothing else blocks the filing; a failed/cancelled one hands it back as a credit (quote 0)
   const start = async () => {
     setConfirm(false)
     setError(null)

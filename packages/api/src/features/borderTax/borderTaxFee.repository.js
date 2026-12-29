@@ -3,11 +3,11 @@
 const { redisKey, BORDER_TAX_STATUS: S } = require('@easecab/shared');
 const { fixedWindowIncr } = require('../../lib/rateLimit');
 
-/** Filing outcomes that hand the ₹15 back as a credit (the driver got nothing from us). */
+/** Filing outcomes that hand the fee back as a credit (the driver got nothing from us). */
 const CREDIT_BACK = Object.freeze([S.FAILED, S.EXPIRED, S.CANCELLED]);
 
 /**
- * ₹15 border-tax fee rows (border_tax_fees) — DB + rate-limit counters only.
+ * ₹25 border-tax fee rows (border_tax_fees) — DB + rate-limit counters only.
  * @param {{ prisma: import('@prisma/client').PrismaClient, redis: import('ioredis').Redis }} deps
  */
 function createBorderTaxFeeRepository({ prisma, redis }) {

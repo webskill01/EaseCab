@@ -18,7 +18,7 @@
     "challan": "Challan",
     "waShort": "WhatsApp\nGroups",
     "papersShort": "RC\nDetails",
-    "fee": "Sirf ₹15"
+    "fee": "Sirf ₹25"
   },
   "wa": {
     "title": "Humara WhatsApp Group",
@@ -162,7 +162,7 @@
       "vehicleLocked": "Is gaadi ki pichli payment govt site par abhi khuli hai. {time} par free — hum bata denge.",
       "feePending": "Payment abhi confirm nahi hui. Ek minute baad try karein.",
       "feeFailed": "Payment nahi hui. Dobara try karein.",
-      "feeRequired": "Shuru karne ke liye ₹15 service charge bharein."
+      "feeRequired": "Shuru karne ke liye ₹25 service charge bharein."
     },
     "prep": {
       "title": "Aapka border tax payment taiyaar ho raha hai",
@@ -197,7 +197,7 @@
     "qr": {
       "wrong": "Details galat hain? Filing cancel karein",
       "cancelT": "Ye filing cancel karein?",
-      "cancelS": "Tabhi karein jab ye QR pay nahi kiya ho. Aapke ₹15 agli filing mein lag jayenge. Ye gaadi is state mein govt site par lagbhag 30 minute lock rahegi; doosri gaadi ki filing abhi ho sakti hai.",
+      "cancelS": "Tabhi karein jab ye QR pay nahi kiya ho. Aapka service charge agli filing mein lag jayega. Ye gaadi is state mein govt site par lagbhag 30 minute lock rahegi; doosri gaadi ki filing abhi ho sakti hai.",
       "cancelYes": "Filing cancel karein",
       "cancelNo": "Rehne dein",
       "cancelError": "Cancel nahi hui. Pay kar diya hai to receipt ka yahin wait karein.",
@@ -252,8 +252,8 @@
       "declare": "Confirm wale box pe tick karein"
     },
     "confirm": {
-      "runningT": "{vehicle} ke liye ₹15 pehle hi bhare hain",
-      "runningS": "Wo filing abhi khuli hai. Details galat thi? Use kholkar cancel karein, ₹15 is filing mein lag jayenge. Doosri gaadi ki filing hai? Neeche ₹15 pay karein.",
+      "runningT": "{vehicle} ka service charge pehle hi bhara hai",
+      "runningS": "Wo filing abhi khuli hai. Details galat thi? Use kholkar cancel karein, service charge is filing mein lag jayega. Doosri gaadi ki filing hai? Neeche ₹25 pay karein.",
       "runningOpen": "{vehicle} kholein",
       "title": "Tax validity confirm karein",
       "sub": "Is start date se tax sirf neeche wali date tak valid rahega.",
@@ -271,7 +271,7 @@
       "step1": "{fee} service charge bharein",
       "step2": "Phir govt page par {tax} border tax bharein",
       "step2NoTax": "Phir govt page par border tax bharein",
-      "servicePaid": "₹15 pehle hi bhare",
+      "servicePaid": "Pehle hi bhara",
       "payFee": "{fee} bharein"
     },
     "late": {
@@ -293,10 +293,10 @@
       "payment": "Payment nahi mila",
       "error": "Filing poori nahi hui"
     },
-    "feeNote": "₹15 service charge",
-    "creditNote": "Aapke ₹15 safe hain",
+    "feeNote": "₹25 service charge",
+    "creditNote": "Aapke paise safe hain",
     "credit": {
-      "t": "Aapke ₹15 safe hain",
+      "t": "Aapke paise safe hain",
       "s": "Service charge pehle hi bhara ja chuka hai. Agli filing par dobara nahi lagega."
     },
     "filter": {

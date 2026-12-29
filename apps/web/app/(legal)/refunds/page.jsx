@@ -11,7 +11,7 @@ export default function Refunds() {
   return (
     <article className="prose prose-gray max-w-none">
       <h1>Refund &amp; Cancellation Policy</h1>
-      <p className="text-sm text-gray-500">Last Updated: December 4, 2026</p>
+      <p className="text-sm text-gray-500">Last Updated: December 29, 2026</p>
 
       <p>
         EaseCab sells one digital service: prepaid access that unlocks contact
@@ -37,7 +37,7 @@ export default function Refunds() {
 
       <h2>Refunds on the subscription fee</h2>
       <p>
-        Subscription, 24 Hours Pass and the ₹15 Border Tax service fee are <strong>non-refundable</strong>, except where a refund is required
+        Subscription, 24 Hours Pass and the ₹25 Border Tax service fee are <strong>non-refundable</strong>, except where a refund is required
         under applicable Indian law. Because access is granted in full the moment payment succeeds,
         we do not refund or pro-rate unused days if you stop using the service, delete your
         account, or are suspended for breaching our <a href="/terms">Terms &amp; Conditions</a>,
@@ -49,7 +49,7 @@ export default function Refunds() {
         bought while one is running: its 24 hours start when the first one ends.
       </p>
       <p>
-        If a Border Tax filing you paid the ₹15 service fee for fails, expires or is cancelled, the
+        If a Border Tax filing you paid the ₹25 service fee for fails, expires or is cancelled, the
         fee is not lost: your next filing is free. It is not paid back to your bank account.
       </p>
 

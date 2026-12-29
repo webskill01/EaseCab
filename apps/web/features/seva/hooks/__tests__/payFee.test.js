@@ -33,22 +33,22 @@ describe('fileWithFee', () => {
 
   it('busy site → countdown error, checkout never opens', async () => {
     const create = vi.fn().mockRejectedValue(err(429, { retryAfter: 95 }))
-    await expect(fileWithFee(create, 1500)).rejects.toMatchObject({ meta: { retryAfter: 95 } })
+    await expect(fileWithFee(create, 2500)).rejects.toMatchObject({ meta: { retryAfter: 95 } })
     expect(api.opened).toBe(0)
   })
 
   it('402 → pays once, then files', async () => {
     const create = vi.fn().mockRejectedValueOnce(err(402)).mockResolvedValue({ id: 'f1' })
-    expect(await fileWithFee(create, 1500)).toEqual({ id: 'f1' })
+    expect(await fileWithFee(create, 2500)).toEqual({ id: 'f1' })
     expect([api.opened, create.mock.calls.length]).toEqual([1, 2])
   })
 
   it('checkout closed → null, not filed; pending → fee error; no fee agreed → never opens', async () => {
     const create = vi.fn().mockRejectedValue(err(402))
     api.verify = { paid: false, reason: 'not_paid' }
-    expect(await fileWithFee(create, 1500)).toBe(null)
+    expect(await fileWithFee(create, 2500)).toBe(null)
     api.verify = { paid: false, reason: 'pending' }
-    await expect(fileWithFee(create, 1500)).rejects.toMatchObject({ fee: 'pending' })
+    await expect(fileWithFee(create, 2500)).rejects.toMatchObject({ fee: 'pending' })
     api.opened = 0
     await expect(fileWithFee(create, 0)).rejects.toMatchObject({ status: 402 })
     expect(api.opened).toBe(0)

@@ -10,8 +10,8 @@ import { useFilings, useEstimate } from '../hooks/useBorderTax'
 /**
  * "Confirm your pass validity" (CabsWale): start → valid upto, plan, amount; Change date / Continue.
  * Tax = this cab's own last quote for the same days (ownFee), else our usual quote for the combo
- * (useEstimate), else "shown on the govt page". feePaise > 0 adds the ₹15 line + the 2 steps; credit = that ₹15 is already paid.
- * A fee due while another filing still runs: its ₹15 is already paid, so say how to move it (59deec paid twice, 2026-12-21).
+ * (useEstimate), else "shown on the govt page". feePaise > 0 adds the ₹25 line + the 2 steps; credit = that ₹25 is already paid.
+ * A fee due while another filing still runs: its ₹25 is already paid, so say how to move it (59deec paid twice, 2026-12-21).
  * @param {{ form: object, feePaise?: number, credit?: boolean, onChange: () => void, onContinue: () => void, onOpenFiling: (id: string) => void }} props
  */
 export function ConfirmValiditySheet({ form, feePaise = 0, credit = false, onChange, onContinue, onOpenFiling }) {

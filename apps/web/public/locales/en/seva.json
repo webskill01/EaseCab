@@ -18,7 +18,7 @@
     "challan": "Challan",
     "waShort": "WhatsApp\nGroups",
     "papersShort": "RC\nDetails",
-    "fee": "Only ₹15"
+    "fee": "Only ₹25"
   },
   "wa": {
     "title": "Our WhatsApp Group",
@@ -162,7 +162,7 @@
       "vehicleLocked": "Your last payment for this vehicle is still open on the govt site. Free at {time} — we'll notify you.",
       "feePending": "Payment not confirmed yet. Try again in a minute.",
       "feeFailed": "Payment didn't go through. Try again.",
-      "feeRequired": "Pay the ₹15 service charge to start."
+      "feeRequired": "Pay the ₹25 service charge to start."
     },
     "prep": {
       "title": "Preparing your border tax payment",
@@ -197,7 +197,7 @@
     "qr": {
       "wrong": "Wrong details? Cancel this filing",
       "cancelT": "Cancel this filing?",
-      "cancelS": "Only if you haven't paid this QR. Your ₹15 moves to your next filing. This vehicle stays locked on the govt site for about 30 minutes in this state; other vehicles can be filed now.",
+      "cancelS": "Only if you haven't paid this QR. Your service charge moves to your next filing. This vehicle stays locked on the govt site for about 30 minutes in this state; other vehicles can be filed now.",
       "cancelYes": "Cancel filing",
       "cancelNo": "Keep it",
       "cancelError": "Couldn't cancel. If you've paid, wait here for the receipt.",
@@ -252,8 +252,8 @@
       "declare": "Tick the confirmation box"
     },
     "confirm": {
-      "runningT": "₹15 is already paid for {vehicle}",
-      "runningS": "That filing is still open. Wrong details? Open it and cancel, and the ₹15 moves to this one. Filing for a second vehicle? Pay ₹15 below.",
+      "runningT": "The service charge for {vehicle} is already paid",
+      "runningS": "That filing is still open. Wrong details? Open it and cancel, and the service charge moves to this one. Filing for a second vehicle? Pay ₹25 below.",
       "runningOpen": "Open {vehicle}",
       "title": "Confirm your tax validity",
       "sub": "With this start date, the tax is valid only until the date below.",
@@ -271,7 +271,7 @@
       "step1": "Pay {fee} service charge",
       "step2": "Then pay {tax} border tax on the govt page",
       "step2NoTax": "Then pay the border tax on the govt page",
-      "servicePaid": "₹15 already paid",
+      "servicePaid": "Already paid",
       "payFee": "Pay {fee}"
     },
     "late": {
@@ -293,10 +293,10 @@
       "payment": "Payment not received",
       "error": "Filing didn't finish"
     },
-    "feeNote": "₹15 service charge",
-    "creditNote": "Your ₹15 is safe",
+    "feeNote": "₹25 service charge",
+    "creditNote": "Your money is safe",
     "credit": {
-      "t": "Your ₹15 is safe",
+      "t": "Your money is safe",
       "s": "You've already paid the service charge. Your next filing won't be charged again."
     },
     "filter": {

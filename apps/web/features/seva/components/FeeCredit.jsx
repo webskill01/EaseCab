@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl'
 import { Verified } from '@/components/ui/icons'
 
-/** Top of the Border Tax page while a paid ₹15 is unspent (filing refused, failed or cancelled): the money is safe. */
+/** Top of the Border Tax page while a paid service charge is unspent (filing refused, failed or cancelled): the money is safe. */
 export function FeeCredit() {
   const t = useTranslations('seva')
   return (

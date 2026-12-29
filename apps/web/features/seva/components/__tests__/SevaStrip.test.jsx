@@ -30,10 +30,10 @@ describe('SevaStrip', () => {
     papers.due = 0
   })
 
-  it('Border Tax shows a green Only ₹15 to non-members, nothing while membership loads', () => {
+  it('Border Tax shows a green Only ₹25 to non-members, nothing while membership loads', () => {
     seva.borderTaxTag = 'fee'
     const { unmount } = renderWithIntl(<SevaStrip />)
-    expect(screen.getAllByRole('button')[0].textContent).toBe('Only ₹15Border Tax')
+    expect(screen.getAllByRole('button')[0].textContent).toBe('Only ₹25Border Tax')
     unmount()
     seva.borderTaxTag = null
     renderWithIntl(<SevaStrip />)

@@ -57,13 +57,13 @@ export function useEstimate({ stateCd, seats, taxMode, days }) {
   return useQuery({ queryKey: [...LIST_KEY, 'estimate', q], queryFn: () => getEstimate(q), enabled: Boolean(stateCd && seats), staleTime: 3_600_000 })
 }
 
-/** ₹15 fee quote ({ feePaise, credit }); under LIST_KEY so a new filing refreshes it. */
+/** ₹25 fee quote ({ feePaise, credit }); under LIST_KEY so a new filing refreshes it. */
 export function useFee() {
   return useQuery({ queryKey: [...LIST_KEY, 'fee'], queryFn: getFee, staleTime: 30000 })
 }
 
 /**
- * Pays the ₹15 fee: order → Cashfree modal → the API asks Cashfree. Never trusts the modal.
+ * Pays the ₹25 fee: order → Cashfree modal → the API asks Cashfree. Never trusts the modal.
  * @returns {Promise<'paid'|'pending'|'closed'>} closed = modal shut unpaid; throws on anything else
  */
 export async function payFee() {
@@ -79,7 +79,7 @@ export async function payFee() {
 }
 
 /**
- * Starts a filing, taking the ₹15 only when the API says it is all that's missing (402): a busy site,
+ * Starts a filing, taking the ₹25 only when the API says it is all that's missing (402): a busy site,
  * locked vehicle or down portal is refused before any money moves.
  * @param {() => Promise<object>} create
  * @param {number} feePaise - fee the driver agreed to on the confirm sheet; 0 = never open a checkout

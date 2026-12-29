@@ -198,48 +198,48 @@ test('in-app QR: amount → QR → pay button; once the QR time is over it is hi
   await shot(page, '11-qr-expired')
 })
 
-test('non-member: busy site → countdown and no ₹15 checkout; a saved ₹15 shows on the page and the confirm sheet', async ({ page }) => {
+test('non-member: busy site → countdown and no ₹25 checkout; a saved ₹25 shows on the page and the confirm sheet', async ({ page }) => {
   await mockSeva(page, { member: false })
   let credit = false
   let orders = 0
   await page.route('**/api/v1/border-tax/fee', (r) => {
     if (r.request().method() === 'POST') orders += 1
-    return r.fulfill(ok(credit ? { feePaise: 0, credit: true } : { feePaise: 1500, credit: false }))
+    return r.fulfill(ok(credit ? { feePaise: 0, credit: true } : { feePaise: 2500, credit: false }))
   })
   await page.route('**/api/v1/border-tax', (r) => r.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'RATE_LIMITED', message: 'busy' }, meta: { retryAfter: 95 } }) }))
   await page.goto('/seva/border-tax')
   await fillForm(page)
-  await expect(page.getByText('Your ₹15 is safe')).toHaveCount(0)
+  await expect(page.getByText('Your money is safe')).toHaveCount(0)
   await page.locator('[data-tour=bt-pay]').click()
-  await page.getByRole('button', { name: 'Pay ₹15' }).click()
+  await page.getByRole('button', { name: 'Pay ₹25' }).click()
   await expect(page.getByText(/Govt site is busy\. Try again in 1:/)).toBeVisible()
   expect(orders).toBe(0)
   await shot(page, 'fee-1-busy')
 
   credit = true
   await page.reload()
-  await expect(page.getByText('Your ₹15 is safe').first()).toBeVisible()
+  await expect(page.getByText('Your money is safe').first()).toBeVisible()
   await shot(page, 'fee-2-credit')
   await fillForm(page)
   await page.locator('[data-tour=bt-pay]').click()
-  await expect(page.getByText('₹15 already paid')).toBeVisible()
+  await expect(page.getByText('Already paid', { exact: true })).toBeVisible()
   await page.waitForTimeout(400) // sheet slide-in, for the screenshot
   await shot(page, 'fee-3-confirm')
 })
 
-test('insurance not confirmed: countdown with the renew advice, no ₹15; another vehicle can file at once', async ({ page }) => {
+test('insurance not confirmed: countdown with the renew advice, no ₹25; another vehicle can file at once', async ({ page }) => {
   await mockSeva(page, { member: false })
   let orders = 0
   await page.route('**/api/v1/border-tax/fee', (r) => {
     if (r.request().method() === 'POST') orders += 1
-    return r.fulfill(ok({ feePaise: 1500, credit: false }))
+    return r.fulfill(ok({ feePaise: 2500, credit: false }))
   })
   await page.route('**/api/v1/border-tax', (r) => r.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify({ success: false, error: { code: 'RATE_LIMITED', message: 'hold' }, meta: { retryAfter: 570, insuranceHold: true } }) }))
   await page.goto('/seva/border-tax')
   await fillForm(page)
   const pay = page.locator('[data-tour=bt-pay]')
   await pay.click()
-  await page.getByRole('button', { name: 'Pay ₹15' }).click()
+  await page.getByRole('button', { name: 'Pay ₹25' }).click()
   const note = page.getByText(/isn't showing this vehicle's insurance right now\. Try again in 9:\d\d\. If it has expired, renew it first/)
   await expect(note).toBeVisible()
   await expect(pay).toBeDisabled()

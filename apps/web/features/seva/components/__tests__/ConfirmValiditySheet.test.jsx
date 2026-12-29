@@ -9,19 +9,19 @@ import { ConfirmValiditySheet } from '../ConfirmValiditySheet'
 const form = { stateCd: 'HP', seats: '4+1', taxMode: '1', days: 1, startAt: new Date('2026-12-05T03:00:00Z').toISOString(), vehicleNo: 'PB01E9454' }
 
 describe('ConfirmValiditySheet', () => {
-  it('non-member: tax + ₹15 + big total, two steps, Pay ₹15', () => {
-    renderWithIntl(<ConfirmValiditySheet form={form} feePaise={1500} onChange={() => {}} onContinue={() => {}} />)
+  it('non-member: tax + ₹25 + big total, two steps, Pay ₹25', () => {
+    renderWithIntl(<ConfirmValiditySheet form={form} feePaise={2500} onChange={() => {}} onContinue={() => {}} />)
     expect(screen.getByText('₹230')).toBeInTheDocument()
-    expect(screen.getByText('₹245')).toBeInTheDocument()
-    expect(screen.getByText('Pay ₹15 service charge')).toBeInTheDocument()
+    expect(screen.getByText('₹255')).toBeInTheDocument()
+    expect(screen.getByText('Pay ₹25 service charge')).toBeInTheDocument()
     expect(screen.getByText('Then pay ₹230 border tax on the govt page')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Pay ₹15' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pay ₹25' })).toBeInTheDocument()
   })
 
-  it('₹15 due while another filing is at its QR: says it is already paid there and opens it', () => {
+  it('₹25 due while another filing is at its QR: says it is already paid there and opens it', () => {
     filings = [{ id: 'f0', status: 'awaiting_payment', vehicleNo: 'PB01G7307', stateCd: 'HR' }]
     const onOpen = vi.fn()
-    renderWithIntl(<ConfirmValiditySheet form={form} feePaise={1500} onChange={() => {}} onContinue={() => {}} onOpenFiling={onOpen} />)
+    renderWithIntl(<ConfirmValiditySheet form={form} feePaise={2500} onChange={() => {}} onContinue={() => {}} onOpenFiling={onOpen} />)
     fireEvent.click(screen.getByRole('button', { name: 'Open PB01G7307' }))
     expect(onOpen).toHaveBeenCalledWith('f0')
     filings = []
@@ -34,9 +34,9 @@ describe('ConfirmValiditySheet', () => {
     expect(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument()
   })
 
-  it('₹15 credit: shown as already paid, not in the total, Continue', () => {
+  it('₹25 credit: shown as already paid, not in the total, Continue', () => {
     renderWithIntl(<ConfirmValiditySheet form={form} credit onChange={() => {}} onContinue={() => {}} />)
-    expect(screen.getByText('₹15 already paid')).toBeInTheDocument()
+    expect(screen.getByText('Already paid')).toBeInTheDocument()
     expect(screen.getAllByText('₹230').length).toBe(2)
     expect(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument()
   })
