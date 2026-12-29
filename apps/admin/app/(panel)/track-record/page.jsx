@@ -34,10 +34,6 @@ const METRICS = [
     hint: 'Out of 100 sign-ups, how many have ever paid',
     explain: 'Everyone who has ever paid ÷ everyone who signed up since launch. Shows how well the app turns free users into paying users.',
     good: '10% or more is good at this stage.' },
-  { key: 'liquidity', label: 'Liquidity', fmt: pct, unit: 'pct', card: true, color: 'bg-rose-500',
-    hint: 'Out of 100 rides, how many got a call within 30 min',
-    explain: 'Share of rides (WhatsApp + app-posted) that a driver contacted within 30 minutes. Low = more rides than paying drivers to take them (we need more payers). High = rides get picked up fast.',
-    good: '60% or more means the marketplace is busy on both sides.' },
   { key: 'activeDrivers', label: 'Active drivers', fmt: num, card: true, color: 'bg-blue-500',
     hint: 'Drivers who actually used the app this week',
     explain: 'Drivers who contacted a ride or posted a ride this week. Sign-ups who never use the app are not counted.',
@@ -56,7 +52,7 @@ const METRICS = [
   { key: 'contacts', label: 'Contacts', fmt: num, explain: 'How many times drivers revealed a ride’s phone number this week.' },
   { key: 'rides', label: 'Rides', fmt: num, explain: 'Rides that came into the feed this week (WhatsApp groups + posted in the app).' },
 ]
-const CHART_KEYS = ['mrr', 'activePaid', 'revenue', 'renewalRate', 'liquidity', 'activeDrivers']
+const CHART_KEYS = ['mrr', 'activePaid', 'revenue', 'renewalRate', 'activeDrivers']
 const CHART_OPTIONS = METRICS.filter((m) => CHART_KEYS.includes(m.key)).map((m) => ({ id: m.key, label: m.label }))
 
 function Cell({ m, value, target }) {
@@ -140,7 +136,7 @@ export default function TrackRecordPage() {
           </div>
 
           <p className="mt-3 text-xs text-ec-ink40">
-            Green = on target, amber = below (renewal {data.targets.renewalRate}%, free → paid {data.targets.conversion}%, liquidity {data.targets.liquidity}%).
+            Green = on target, amber = below (renewal {data.targets.renewalRate}%, free → paid {data.targets.conversion}%).
             Renewal fills in once the first 30-day plans end. WhatsApp ride history is kept from the day this tab went live.
           </p>
         </>

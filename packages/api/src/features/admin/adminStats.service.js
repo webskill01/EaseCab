@@ -1,6 +1,6 @@
 'use strict';
 
-const { ADMIN_STATISTICS, SUBSCRIPTION_PLAN, SUBSCRIPTION_PLANS } = require('@easecab/shared');
+const { ADMIN_STATISTICS, SUBSCRIPTION_PLAN, SUBSCRIPTION_PLANS, ADMIN_RENEWALS } = require('@easecab/shared');
 const { summarizeRenewals } = require('./renewalSummary');
 
 const PLAN_DAYS = Object.freeze(Object.fromEntries(SUBSCRIPTION_PLANS.map((pl) => [pl.pricePaise, pl.days])));
@@ -97,8 +97,8 @@ function createAdminStatsService({ repo }) {
      * @param {{ page: number, limit: number }} q
      * @returns {Promise<{ items: object[], page: number, limit: number, total: number }>}
      */
-    async renewals({ page, limit }) {
-      const rows = await repo.renewals({ offset: (page - 1) * limit, limit });
+    async renewals({ page, limit, q = '', nth = ADMIN_RENEWALS.NTH.ALL, sort = ADMIN_RENEWALS.SORT.NEWEST }) {
+      const rows = await repo.renewals({ offset: (page - 1) * limit, limit, q, nth, sort });
       const items = rows.map((r) => ({
         id: r.id, paidAt: r.paidAt, amount: r.amount, nth: r.nth,
         months: SUBSCRIPTION_PLANS.find((pl) => pl.pricePaise === r.amount)?.months ?? null, // null = off-plan amount

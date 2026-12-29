@@ -2,8 +2,9 @@
 
 const {
   VERIFICATION_STATUS, ADMIN_VERIFICATIONS, ADMIN_STATISTICS, PAYMENT_STATUS, SUBSCRIPTION_STATUS,
-  SUBSCRIPTION_PLAN, SUBSCRIPTION_PLANS, DAY_PASS,
+  SUBSCRIPTION_PLAN, SUBSCRIPTION_PLANS, DAY_PASS, ADMIN_RENEWALS,
 } = require('@easecab/shared');
+const { Prisma } = require('@prisma/client');
 const { cashRows } = require('./cashRows');
 
 // ₹49 day passes are app access, not membership: every member metric below skips them.
@@ -234,9 +235,18 @@ function createAdminStatsRepository({ prisma }) {
      * @param {{ offset: number, limit: number }} page
      * @returns {Promise<{ id: string, paidAt: Date, amount: number, nth: number, userId: string, name: ?string, phone: string, total: number }[]>}
      */
-    async renewals({ offset, limit }) {
+    async renewals({ offset, limit, q = '', nth = ADMIN_RENEWALS.NTH.ALL, sort = ADMIN_RENEWALS.SORT.NEWEST }) {
       const { LAUNCH_DATE, TIMEZONE, EXCLUDED_PHONES } = ADMIN_STATISTICS;
       const phones = [...EXCLUDED_PHONES];
+      const { NTH, SORT } = ADMIN_RENEWALS;
+      const nthSql = { [NTH.SECOND]: Prisma.sql`AND p.nth = 2`, [NTH.THIRD]: Prisma.sql`AND p.nth = 3`, [NTH.FOURTH_PLUS]: Prisma.sql`AND p.nth >= 4` }[nth] ?? Prisma.empty;
+      const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
+      const digits = `%${q.replace(/\D/g, '')}%`; // "98765 43210" still finds +919876543210
+      const qSql = q ? Prisma.sql`AND (u.name ILIKE ${like} OR (${digits} <> '%%' AND u.phone LIKE ${digits}))` : Prisma.empty;
+      const order = {
+        [SORT.OLDEST]: Prisma.sql`p.updated_at ASC`, [SORT.AMOUNT]: Prisma.sql`p.amount DESC, p.updated_at DESC`,
+        [SORT.NTH]: Prisma.sql`p.nth DESC, p.updated_at DESC`,
+      }[sort] ?? Prisma.sql`p.updated_at DESC`;
       // ponytail: window over every captured payment, fine at thousands; index (status, updated_at) past ~1M
       return prisma.$queryRaw`
         WITH p AS (
@@ -250,7 +260,8 @@ function createAdminStatsRepository({ prisma }) {
         WHERE p.nth > 1 AND (p.updated_at AT TIME ZONE ${TIMEZONE})::date >= ${LAUNCH_DATE}::date
           AND u.phone <> ALL(${phones})
           AND NOT EXISTS (SELECT 1 FROM complimentary_members cm WHERE cm.user_id = u.id)
-        ORDER BY p.updated_at DESC
+          ${nthSql} ${qSql}
+        ORDER BY ${order}
         LIMIT ${limit} OFFSET ${offset}`;
     },
 

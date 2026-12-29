@@ -199,6 +199,9 @@ const adminFounderPaymentsQuerySchema = z.object({
 const adminRenewalsQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(ADMIN_RENEWALS.MAX_PAGE_SIZE).default(ADMIN_RENEWALS.PAGE_SIZE),
+  q: z.string().trim().max(ADMIN_RENEWALS.SEARCH_MAX).default(''),
+  nth: z.enum(Object.values(ADMIN_RENEWALS.NTH)).default(ADMIN_RENEWALS.NTH.ALL),
+  sort: z.enum(Object.values(ADMIN_RENEWALS.SORT)).default(ADMIN_RENEWALS.SORT.NEWEST),
 });
 
 const adminFounderPaymentIdParamSchema = z.object({ paymentId: z.string().uuid() });

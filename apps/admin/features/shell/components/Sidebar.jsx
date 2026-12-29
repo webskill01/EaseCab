@@ -3,11 +3,12 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
-  LayoutDashboard, BarChart3, TrendingUp, BadgeCheck, Flag, UserX, Users, MapPin, Route, Filter, MessagesSquare, Link2, X, HandCoins, Gift, HeartHandshake, Smartphone, Landmark, RefreshCw, Fuel, Car,
+  LayoutDashboard, BarChart3, TrendingUp, Flag, UserX, Users, Filter, MessagesSquare, Link2, X, Gift, HeartHandshake, Smartphone, Landmark, RefreshCw, Fuel, Car,
 } from 'lucide-react'
 import { useStats } from '@/features/dashboard/hooks/useStats'
 import { cn } from '@/lib/utils'
 import { LogoutButton } from './LogoutButton'
+import { ThemeToggle } from './ThemeToggle'
 
 // `count` = key in /admin/stats; shown as a live badge so open queues stand out.
 const NAV = [
@@ -18,17 +19,13 @@ const NAV = [
     { href: '/renewals', label: 'Renewals', icon: RefreshCw },
   ] },
   { group: 'Queues', items: [
-    { href: '/verifications', label: 'Verifications', icon: BadgeCheck, count: 'pendingVerifications' },
     { href: '/reports', label: 'Reports', icon: Flag, count: 'openReports' },
     { href: '/user-reports', label: 'User Reports', icon: UserX },
-    { href: '/city-strings', label: 'City Strings', icon: MapPin, count: 'unresolvedCities' },
-    { href: '/unresolved-rides', label: 'Unresolved Rides', icon: Route },
     { href: '/fuel', label: 'Fuel Pumps', icon: Fuel },
   ] },
   { group: 'Manage', items: [
     { href: '/users', label: 'Users', icon: Users },
     { href: '/border-tax', label: 'Border Tax', icon: Landmark },
-    { href: '/founder-payments', label: 'Founder Payments', icon: HandCoins },
     { href: '/free-members', label: 'Free Members', icon: HeartHandshake },
     { href: '/referrals', label: 'Referrals', icon: Gift },
     { href: '/vehicles', label: 'Vehicles', icon: Car },
@@ -117,6 +114,7 @@ export function Sidebar({ open = false, onClose = () => {} }) {
         </div>
 
         <div className="border-t border-ec-line p-3">
+          <ThemeToggle />
           <LogoutButton />
         </div>
       </nav>

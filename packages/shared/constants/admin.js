@@ -88,7 +88,12 @@ const ADMIN_STATISTICS = Object.freeze({
  * member in the admin panel (payments.on_behalf_of_user_id). Stats credit the member.
  */
 /** Renewals list: captured payments that were not the member's first (Statistics → Renewals). */
-const ADMIN_RENEWALS = Object.freeze({ PAGE_SIZE: 30, MAX_PAGE_SIZE: 100 });
+const ADMIN_RENEWALS = Object.freeze({
+  PAGE_SIZE: 30, MAX_PAGE_SIZE: 100, SEARCH_MAX: 60,
+  // Which payment of the driver's: 2nd, 3rd, or 4th and later.
+  NTH: Object.freeze({ ALL: 'all', SECOND: '2', THIRD: '3', FOURTH_PLUS: '4plus' }),
+  SORT: Object.freeze({ NEWEST: 'newest', OLDEST: 'oldest', AMOUNT: 'amount', NTH: 'nth' }),
+});
 
 const ADMIN_FOUNDER_PAYMENTS = Object.freeze({
   COLLECTION_PHONES: Object.freeze(['+916283380110']),

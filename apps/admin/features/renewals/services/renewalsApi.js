@@ -1,8 +1,9 @@
 import { apiFetch } from '@/lib/api/client'
 
 /** GET /admin/stats/renewals → { renewals[], meta } — payments after a member's first, newest first. */
-export async function fetchRenewals({ page }) {
-  const { data, meta } = await apiFetch(`/admin/stats/renewals?page=${page}`)
+export async function fetchRenewals({ page, q = '', nth = 'all', sort = 'newest' }) {
+  const qs = new URLSearchParams({ page: String(page), nth, sort, ...(q ? { q } : {}) })
+  const { data, meta } = await apiFetch(`/admin/stats/renewals?${qs}`)
   return { renewals: data.renewals, meta }
 }
 

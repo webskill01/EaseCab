@@ -79,7 +79,9 @@ test('renewals pages rows, maps plan months and the member', async () => {
     },
   });
   const r = await svc.renewals({ page: 2, limit: 30 });
-  assert.deepStrictEqual(asked, { offset: 30, limit: 30 });
+  assert.deepStrictEqual(asked, { offset: 30, limit: 30, q: '', nth: 'all', sort: 'newest' });
+  await svc.renewals({ page: 1, limit: 30, q: 'ravi', nth: '4plus', sort: 'amount' });
+  assert.deepStrictEqual(asked, { offset: 0, limit: 30, q: 'ravi', nth: '4plus', sort: 'amount' });
   assert.strictEqual(r.total, 41);
   assert.deepStrictEqual(r.items[0], { id: 'p1', paidAt: at, amount: 14900, nth: 2, months: 1, member: { id: 'u1', name: 'Ravi', phone: '+911111111111' } });
   assert.strictEqual(r.items[1].months, null);

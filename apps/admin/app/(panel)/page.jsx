@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { BadgeCheck, Flag, UserPlus, Crown, IndianRupee, Percent, Receipt, LayoutDashboard, ArrowRight, Ticket } from 'lucide-react'
+import { Flag, UserPlus, Crown, IndianRupee, Percent, Receipt, LayoutDashboard, ArrowRight, Ticket } from 'lucide-react'
 import { useStats } from '@/features/dashboard/hooks/useStats'
 import { StatCard } from '@/features/dashboard/components/StatCard'
 import { useGrowth } from '@/features/statistics/hooks/useGrowth'
@@ -12,7 +12,6 @@ import { card } from '@/lib/ui'
 
 /** Open queues (clickable). */
 const QUEUES = [
-  { key: 'pendingVerifications', label: 'Pending verifications', href: '/verifications', icon: BadgeCheck, tone: 'amber' },
   { key: 'openReports', label: 'Open reports', href: '/reports', icon: Flag, tone: 'red' },
 ]
 
@@ -30,7 +29,7 @@ export default function DashboardPage() {
   const growth = useGrowth()
   const today = growth.data?.days[0]
   const totals = growth.data?.totals
-  const last14 = (growth.data?.days ?? []).slice(0, 14).reverse().map((d) => ({ label: d.day, value: d.signups }))
+  const last14 = (growth.data?.days ?? []).slice(0, 14).reverse().map((d) => ({ label: d.day, value: d.payments }))
   const wait = '…'
 
   return (
@@ -72,7 +71,7 @@ export default function DashboardPage() {
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
         <div className={`${card} lg:col-span-2`}>
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-semibold text-ec-ink">Signups — last 14 days</h2>
+            <h2 className="font-semibold text-ec-ink">Paid — last 14 days <span className="text-sm font-normal text-ec-ink60">(new payers + renewals)</span></h2>
             <Link href="/statistics" className="flex items-center gap-1 text-sm font-medium text-ec-blue hover:underline">
               Statistics <ArrowRight size={14} />
             </Link>
