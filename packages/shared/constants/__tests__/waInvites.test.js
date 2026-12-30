@@ -29,10 +29,11 @@ test('inviteRegion: northern names first, unclear next, clearly elsewhere last',
 });
 
 test('isSpamGroupName avoids non-taxi groups, keeps taxi ones', () => {
-  for (const n of ["ALL INDIA EVENT'S", 'Global Krishna Consciousness And Bhagavad Gita Community', 'ONLINE SHARE MARKET', 'Shifa ayurvedic dava khana', '🎯दैनंदिन राशिभविष्य🎯', 'Ahmedabad Free advertisement group']) {
+  for (const n of ["ALL INDIA EVENT'S", 'Global Krishna Consciousness And Bhagavad Gita Community', 'ONLINE SHARE MARKET', 'Shifa ayurvedic dava khana', '🎯दैनंदिन राशिभविष्य🎯', 'Ahmedabad Free advertisement group',
+    "Women's online shopping", 'Nandi auto deal ujjain 2', 'Pune Prime News ~ 25', 'Strong OTP Hub', 'PAYTM DOUBLE MONEY Return', '🇬🇧 UK Students', 'GP1/B.Des/B.sc sem2', '🛒 ગુજરાતી ઓનલાઈન લે-વેચ ગ્રુપ']) {
     assert.equal(isSpamGroupName(n), true, n);
   }
-  for (const n of ['Punjab Taxi Group', 'Royal wheels', 'Mahadev motor', 'Dharmashala group', null]) {
+  for (const n of ['Punjab Taxi Group', 'Royal wheels', 'Mahadev motor', 'Dharmashala group', 'Driver Job Group Delhi /Chandigarh', 'Chennai B2B', null]) {
     assert.equal(isSpamGroupName(n), false, String(n));
   }
 });

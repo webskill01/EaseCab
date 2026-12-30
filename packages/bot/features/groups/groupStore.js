@@ -1,5 +1,7 @@
 'use strict';
 
+const { isSpamGroupName } = require('@easecab/shared');
+
 const GROUP_JID_SUFFIX = '@g.us';
 
 /**
@@ -68,8 +70,9 @@ function createGroupStore({ prisma, logger }) {
     namelessJids: () => [...known].filter((jid) => !names.has(jid) && !disabled.has(jid)),
 
     /**
-     * Upsert groups the bot sees (connect / join). Never touches `enabled`, so an
-     * admin's switch survives reconnects, and never blanks a stored name: WhatsApp
+     * Upsert groups the bot sees (connect / join). A group whose first known name is on the
+     * avoid list starts OFF (e.g. a Join request accepted late); after that `enabled` is never
+     * touched, so an admin's switch survives reconnects. Never blanks a stored name: WhatsApp
      * often returns an empty subject for large accounts. One failing row doesn't stop the rest.
      * ponytail: one upsert per group (~300 on connect); batch if groups reach thousands.
      */
@@ -78,17 +81,20 @@ function createGroupStore({ prisma, logger }) {
         // Postgres text can't hold NUL (22021); some group subjects carry one.
         const name = rawName ? rawName.replaceAll('\u0000', '') || null : rawName;
         known.add(jid);
+        const off = !names.has(jid) && isSpamGroupName(name) ? { enabled: false } : {};
         if (name) names.set(jid, name);
         try {
           await prisma.waGroup.upsert({
             where: { jid },
-            create: { jid, name, participants },
+            create: { jid, name, participants, ...off },
             update: {
               lastSeenAt: new Date(),
               ...(name ? { name } : {}),
+              ...off,
               ...(participants === null || participants === undefined ? {} : { participants }),
             },
           });
+          if (off.enabled === false) disabled.add(jid);
         } catch (err) {
           logger.warn({ err: err.message }, 'wa group upsert failed');
         }

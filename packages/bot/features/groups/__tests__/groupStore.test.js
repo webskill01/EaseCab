@@ -129,3 +129,27 @@ test('isDirectDuty follows the admin direct-duty switch', async () => {
   assert.strictEqual(store.isDirectDuty('pt@g.us'), true);
   assert.strictEqual(store.isDirectDuty('on@g.us'), false);
 });
+
+test('a group first named like the avoid list starts OFF; admin switches and taxi groups are untouched', async () => {
+  const prisma = fakePrisma([
+    { jid: 'on-spam@g.us', name: 'DELHI GIRLS EVENTS', enabled: true }, // admin keeps it on
+    { jid: 'nameless@g.us', name: null, enabled: true },
+  ]);
+  const store = createGroupStore({ prisma, logger });
+  await store.start();
+  await store.record([
+    { jid: 'new-spam@g.us', name: 'Only girls. Events', participants: 5 },
+    { jid: 'nameless@g.us', name: 'Pune Prime News', participants: 5 },
+    { jid: 'on-spam@g.us', name: 'DELHI GIRLS EVENTS', participants: 5 },
+    { jid: 'taxi@g.us', name: 'Punjab Taxi', participants: 5 },
+  ]);
+  const [spam, named, kept, taxi] = prisma.upserts;
+  assert.strictEqual(spam.create.enabled, false);
+  assert.strictEqual(named.update.enabled, false);
+  assert.ok(!('enabled' in kept.update));
+  assert.ok(!('enabled' in taxi.create));
+  assert.deepStrictEqual(
+    ['new-spam@g.us', 'nameless@g.us', 'on-spam@g.us', 'taxi@g.us'].map((j) => store.shouldIngest(j)),
+    [false, false, true, true],
+  );
+});

@@ -32,8 +32,10 @@ const WA_INVITES = Object.freeze({
   RECHECK_EVERY_MS: 30 * 60 * 1000,
   RECHECK_BATCH: 10,
   // Group names the bot avoids by itself (trading / investment / promo spam). Matched on NFKC
-  // so 𝗯𝗼𝗹𝗱 unicode names match too. Checked 2026-12-04 + 2026-12-29
-  // (all 3,145 live names): no taxi group hit. Only new/later links get avoided; joined groups stay.
+  // so 𝗯𝗼𝗹𝗱 unicode names match too. Checked 2026-12-30 against
+  // all 3,230 live names: no taxi group hit. New/later links get avoided; a group joined later with
+  // such a name starts switched off (groupStore); groups already on stay. Left out on purpose:
+  // job (driver job groups), school, diamond.
   SPAM_NAME_RE: new RegExp([
     'invest', 'trading', '\\btrade\\b', 'bitcoin', 'crypto', 'forex', 'binary', 'stock\\s*market',
     'nifty', 'assignment', 'academic', 'marketing', 'development', 'tatkal', '\\bsmm\\b',
@@ -41,8 +43,12 @@ const WA_INVITES = Object.freeze({
     'इवेंट', 'krishna\\s*consciousness', 'bhagavad', 'bhagwad', '\\biskcon\\b', 'astrolog',
     'horoscope', 'ज्योतिष', 'राशिभविष्य', 'राशिफल', 'real\\s*estate', '\\bpropert(y|ies)\\b',
     'प्रॉपर्टी', '\\bgirls?\\b', 'social\\s*media', 'followers', '\\bboosters?\\b', 'advertis',
-    'jaherat', 'જાહેરાત', 'जाहिरात', '\\bdecor\\b', 'engineering', 'पशु\\s*आहार', 'horse\\s*riding',
-    'buyers?\\s*(and|&)?\\s*sellers?',
+    'jaherat', 'જાહેરાત', 'जाहिरात', '\\bdecor\\b', 'engineering', 'पशु\\s*आहार', 'horse\\W*riding',
+    'buyers?\\s*(and|&)?\\s*sellers?', 'shopping', 'business\\s*(group|grup|online)', 'entrepreneur',
+    'international\\s*business', 'grow\\s*your\\s*business', 'growth\\s*partner', 'digital\\s*(india|world)',
+    'financial', 'manpower', 'wedding\\s*collection', 'sell\\s*anything', 'લે-?\\s*વેચ', 'auto\\s*deals?\\b',
+    'ऑटो\\s*डील', '\\bnews\\b', 'न्यूज', '\\botp\\b', 'lottery', 'लॉटरी', 'double\\s*money', 'netflix',
+    '\\bcollege\\b', 'कॉलेज', 'universit', '\\bstudents?\\b', 'classmates?', '\\bb\\.?des\\b',
   ].join('|'), 'i'),
   PAGE_SIZE: 50,
   MAX_PAGE_SIZE: 200,
