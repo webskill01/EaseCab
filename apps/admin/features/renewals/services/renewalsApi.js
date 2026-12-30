@@ -12,3 +12,15 @@ export async function fetchRenewalSummary() {
   const { data } = await apiFetch('/admin/stats/renewals/summary')
   return data.summary
 }
+
+/** GET /admin/stats/renewals/calendar → { month, today, days: [{ day, due, renewed }] }. */
+export async function fetchRenewalCalendar(month) {
+  const { data } = await apiFetch(`/admin/stats/renewals/calendar?month=${month}`)
+  return data.calendar
+}
+
+/** GET /admin/stats/renewals/calendar/day → [{ member, endsAt, renewedAt }], not renewed first. */
+export async function fetchRenewalDay(date) {
+  const { data } = await apiFetch(`/admin/stats/renewals/calendar/day?date=${date}`)
+  return data.day.drivers
+}

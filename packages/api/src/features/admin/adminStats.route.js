@@ -1,7 +1,7 @@
 'use strict';
 
 const express = require('express');
-const { adminRenewalsQuerySchema } = require('@easecab/shared');
+const { adminRenewalsQuerySchema, adminRenewalCalendarQuerySchema, adminRenewalDayQuerySchema } = require('@easecab/shared');
 const { validate } = require('../../middleware/validate');
 const { sendSuccess } = require('../../http/respond');
 
@@ -31,6 +31,16 @@ function createAdminStatsRouter({ service, requireAdmin }) {
   router.get('/renewals/summary', async (_req, res) => {
     const summary = await service.renewalSummary();
     sendSuccess(res, { data: { summary } });
+  });
+
+  router.get('/renewals/calendar', validate(adminRenewalCalendarQuerySchema, 'query'), async (req, res) => {
+    const calendar = await service.renewalCalendar(req.valid.query);
+    sendSuccess(res, { data: { calendar } });
+  });
+
+  router.get('/renewals/calendar/day', validate(adminRenewalDayQuerySchema, 'query'), async (req, res) => {
+    const day = await service.renewalDay(req.valid.query);
+    sendSuccess(res, { data: { day } });
   });
 
   router.get('/renewals', validate(adminRenewalsQuerySchema, 'query'), async (req, res) => {

@@ -103,3 +103,19 @@ test('monthly derives renewed and churn % from settled plans', async () => {
   });
   assert.strictEqual(b.churnRate, null); // nothing settled yet
 });
+
+test('renewalCalendar + renewalDay count a due day and list who has not renewed first', async () => {
+  const pay = (uid, at) => ({ uid, amount: 14900, at: new Date(at), expiresAt: null });
+  let asked;
+  const svc = createAdminStatsService({ repo: {
+    async capturedPayments() {
+      return [pay('u1', '2026-11-10T06:00:00Z'), pay('u2', '2026-11-10T07:00:00Z'), pay('u1', '2026-12-08T06:00:00Z')];
+    },
+    async membersByIds(ids) { asked = ids; return ids.map((id) => ({ id, name: id, phone: '+911111111111' })); },
+  } });
+  const cal = await svc.renewalCalendar({ month: '2026-12' });
+  assert.deepStrictEqual(cal.days.filter((d) => d.due), [{ day: '2026-12-10', due: 2, renewed: 1 }]);
+  const day = await svc.renewalDay({ date: '2026-12-10' });
+  assert.deepStrictEqual(day.drivers.map((d) => [d.member.id, Boolean(d.renewedAt)]), [['u2', false], ['u1', true]]);
+  assert.strictEqual(asked.length, 2);
+});

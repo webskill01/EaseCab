@@ -204,6 +204,9 @@ const adminRenewalsQuerySchema = z.object({
   sort: z.enum(Object.values(ADMIN_RENEWALS.SORT)).default(ADMIN_RENEWALS.SORT.NEWEST),
 });
 
+const adminRenewalCalendarQuerySchema = z.object({ month: z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])$/) });
+const adminRenewalDayQuerySchema = z.object({ date: z.string().regex(/^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/) });
+
 const adminFounderPaymentIdParamSchema = z.object({ paymentId: z.string().uuid() });
 
 /** Link a founder payment to a member. Accepts "98765 43210", "919876543210", "+91 98765-43210". */
@@ -233,6 +236,8 @@ module.exports = {
   adminComplimentaryUserParamSchema,
   adminFounderPaymentsQuerySchema,
   adminRenewalsQuerySchema,
+  adminRenewalCalendarQuerySchema,
+  adminRenewalDayQuerySchema,
   adminFounderPaymentIdParamSchema,
   adminFounderPaymentLinkSchema,
   adminBotFiltersQuerySchema,

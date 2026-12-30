@@ -2,9 +2,11 @@
 
 const { ADMIN_STATISTICS, SUBSCRIPTION_PLAN, SUBSCRIPTION_PLANS, ADMIN_RENEWALS } = require('@easecab/shared');
 const { summarizeRenewals } = require('./renewalSummary');
+const { paidWindows, monthDays, dayFormatter } = require('./renewalCalendar');
 
 const PLAN_DAYS = Object.freeze(Object.fromEntries(SUBSCRIPTION_PLANS.map((pl) => [pl.pricePaise, pl.days])));
 
+const dayOf = dayFormatter(ADMIN_STATISTICS.TIMEZONE);
 const PRICE = SUBSCRIPTION_PLAN.PRICE_PAISE / 100;
 /** Percent rounded to 1 decimal; null when there is nothing to divide by. */
 const pct = (n, d) => (d > 0 ? Math.round((n / d) * 1000) / 10 : null);
@@ -116,6 +118,28 @@ function createAdminStatsService({ repo }) {
         now: new Date(), graceDays: ADMIN_STATISTICS.RENEWAL_GRACE_DAYS,
         planDays: PLAN_DAYS, fallbackDays: SUBSCRIPTION_PLAN.PERIOD_DAYS,
       });
+    },
+
+    /**
+     * Renewal calendar: every day of the month with plans due that day and how many were paid again.
+     * @param {{ month: string }} q - 'YYYY-MM' (IST)
+     */
+    async renewalCalendar({ month }) {
+      const windows = paidWindows(await repo.capturedPayments(), { planDays: PLAN_DAYS, fallbackDays: SUBSCRIPTION_PLAN.PERIOD_DAYS });
+      return { month, today: dayOf(new Date()), days: monthDays(windows, { month, dayOf }) };
+    },
+
+    /**
+     * Drivers whose plan runs out on one day: not renewed first, then renewed (latest first).
+     * ponytail: whole day in one response (tens of drivers); page it if a day passes a few hundred.
+     * @param {{ date: string }} q - 'YYYY-MM-DD' (IST)
+     */
+    async renewalDay({ date }) {
+      const windows = paidWindows(await repo.capturedPayments(), { planDays: PLAN_DAYS, fallbackDays: SUBSCRIPTION_PLAN.PERIOD_DAYS });
+      const due = windows.filter((w) => dayOf(w.endsAt) === date)
+        .sort((a, b) => (b.renewedAt ?? Infinity) - (a.renewedAt ?? Infinity) || a.endsAt - b.endsAt);
+      const members = new Map((await repo.membersByIds([...new Set(due.map((w) => w.uid))])).map((u) => [u.id, u]));
+      return { date, drivers: due.map((w) => ({ member: members.get(w.uid), endsAt: w.endsAt, renewedAt: w.renewedAt })) };
     },
 
     /**

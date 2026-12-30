@@ -268,19 +268,26 @@ function createAdminStatsRepository({ prisma }) {
     /**
      * Every captured payment since launch, oldest first, credited to the member it paid for
      * (same member rules as growthDaily: excluded phones + free members left out).
-     * @returns {Promise<{ uid: string, amount: number, at: Date }[]>}
+     * `expiresAt` = the member's expiry in the app right now.
+     * @returns {Promise<{ uid: string, amount: number, at: Date, expiresAt: ?Date }[]>}
      */
     async capturedPayments() {
       const { LAUNCH_DATE, TIMEZONE, EXCLUDED_PHONES } = ADMIN_STATISTICS;
       const phones = [...EXCLUDED_PHONES];
       return prisma.$queryRaw`
-        SELECT COALESCE(pm.on_behalf_of_user_id, pm.user_id) AS uid, pm.amount, pm.updated_at AS at
+        SELECT COALESCE(pm.on_behalf_of_user_id, pm.user_id) AS uid, pm.amount, pm.updated_at AS at, s.expires_at AS "expiresAt"
         FROM payments pm JOIN users u ON u.id = COALESCE(pm.on_behalf_of_user_id, pm.user_id)
+        LEFT JOIN subscriptions s ON s.user_id = u.id
         WHERE pm.status::text = ${PAYMENT_STATUS.CAPTURED} AND pm.amount <> ${PASS}
           AND (pm.updated_at AT TIME ZONE ${TIMEZONE})::date >= ${LAUNCH_DATE}::date
           AND u.phone <> ALL(${phones})
           AND NOT EXISTS (SELECT 1 FROM complimentary_members cm WHERE cm.user_id = u.id)
         ORDER BY pm.updated_at, pm.id`;
+    },
+
+    /** @param {string[]} ids @returns {Promise<{ id: string, name: ?string, phone: string }[]>} */
+    async membersByIds(ids) {
+      return prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true, phone: true } });
     },
 
     /**

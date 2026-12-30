@@ -11,6 +11,7 @@ import { UserLink } from '@/features/shell/components/UserLink'
 import { pill } from '@/lib/ui'
 import { MonthlyTable } from '@/features/trackRecord/components/MonthlyTable'
 import { RenewalSummary } from '@/features/renewals/components/RenewalSummary'
+import { RenewalCalendar } from '@/features/renewals/components/RenewalCalendar'
 import { ListFilters } from '@/features/shell/components/ListFilters'
 
 const NTHS = [
@@ -46,6 +47,8 @@ export default function RenewalsPage() {
         description="Who renewed, who left and who is still deciding, from app payments since launch. Test accounts and free members are left out. The list at the bottom shows every renewal payment, newest first."
         actions={<span className={pill({ tone: 'blue' })}>{r.total} renewals</span>}
       />
+
+      <RenewalCalendar />
 
       <RenewalSummary />
 
