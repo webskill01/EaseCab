@@ -23,15 +23,21 @@ beforeEach(() => { vi.useFakeTimers({ now: new Date('2026-12-30T10:00:00Z') }) }
 afterEach(() => { vi.useRealTimers() })
 
 describe('RenewalCalendar', () => {
-  it('opens on today with its drivers, then moves to next month', () => {
+  it('opens a day only when tapped, closes on a second tap or a month change', () => {
     render(<RenewalCalendar />)
-    expect(screen.getByLabelText('30 December (today): 3 due, 1 renewed').getAttribute('aria-pressed')).toBe('true')
+    const today = screen.getByLabelText('30 December (today): 3 due, 1 renewed')
+    expect(screen.queryByText('Not yet')).toBeNull()
+    fireEvent.click(today)
+    expect(today.getAttribute('aria-expanded')).toBe('true')
     expect(calls.days.at(-1)).toBe('2026-12-30')
     expect(screen.getByText('Not yet')).toBeTruthy()
     expect(screen.getByText(/2 days early/)).toBeTruthy()
+    fireEvent.click(today)
+    expect(screen.queryByText('Not yet')).toBeNull()
+    fireEvent.click(today)
     fireEvent.click(screen.getByLabelText('Next month'))
     expect(calls.months.at(-1)).toBe('2027-01')
-    expect(screen.getByText('Tap a day to see its drivers.')).toBeTruthy()
+    expect(screen.getByText(/^Tap a day/)).toBeTruthy()
   })
   it('timing compares IST calendar days', () => {
     expect(timing('2026-12-30T06:00:00Z', '2026-12-30T17:00:00Z')).toBe('same day')

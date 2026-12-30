@@ -48,11 +48,11 @@ export default function RenewalsPage() {
         actions={<span className={pill({ tone: 'blue' })}>{r.total} renewals</span>}
       />
 
-      <RenewalCalendar />
-
       <RenewalSummary />
 
       <MonthlyTable />
+
+      <RenewalCalendar />
 
       <ListFilters
         q={r.filters.q}

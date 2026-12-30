@@ -23,7 +23,7 @@ function DayCell({ d, isToday, selected, onSelect }) {
     <button
       type="button"
       onClick={() => onSelect(d.day)}
-      aria-pressed={selected}
+      aria-expanded={selected}
       aria-label={`${dayName(d.day)}${isToday ? ' (today)' : ''}: ${d.due} due, ${d.renewed} renewed`}
       className={cn(
         'flex min-h-16 min-w-0 flex-col justify-between rounded-lg border px-1 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ec-blue/50 sm:p-2',
@@ -46,7 +46,7 @@ function DayCell({ d, isToday, selected, onSelect }) {
 /** Month calendar: renewed / due per day. A day belongs to the plan's end date, so a late payer still fills it in. */
 export function RenewalCalendar() {
   const [month, setMonth] = useState(() => todayIST().slice(0, 7))
-  const [selected, setSelected] = useState(todayIST)
+  const [selected, setSelected] = useState(null) // no list until a day is tapped
   const { data, isLoading, isError } = useRenewalCalendar(month)
   if (isLoading) return <ListSkeleton />
   if (isError || !data) return <ErrorState message="Failed to load the renewal calendar." />
@@ -56,9 +56,8 @@ export function RenewalCalendar() {
   const renewed = days.reduce((a, d) => a + d.renewed, 0)
   const lead = (new Date(`${days[0].day}T00:00:00Z`).getUTCDay() + 6) % 7 // blanks before the 1st, week starts Monday
   const go = (by) => {
-    const next = shiftMonth(month, by)
-    setMonth(next)
-    setSelected(today.startsWith(next) ? today : null)
+    setMonth(shiftMonth(month, by))
+    setSelected(null)
   }
 
   return (
@@ -81,12 +80,12 @@ export function RenewalCalendar() {
       <div className="mt-3 grid grid-cols-7 gap-1 sm:gap-2">
         {WEEKDAYS.map((w) => <span key={w} className="text-center text-xs text-ec-ink60">{w}</span>)}
         {Array.from({ length: lead }, (_, i) => <span key={`blank-${i}`} />)}
-        {days.map((d) => <DayCell key={d.day} d={d} isToday={d.day === today} selected={d.day === selected} onSelect={setSelected} />)}
+        {days.map((d) => <DayCell key={d.day} d={d} isToday={d.day === today} selected={d.day === selected} onSelect={(day) => setSelected(day === selected ? null : day)} />)}
       </div>
 
       {selected
         ? <RenewalDayList date={selected} title={selected === today ? `Today, ${dayName(selected)}` : dayName(selected)} />
-        : <p className="mt-4 text-sm text-ec-ink60">Tap a day to see its drivers.</p>}
+        : <p className="mt-4 text-sm text-ec-ink60">Tap a day to see its drivers, tap it again to close.</p>}
     </section>
   )
 }
