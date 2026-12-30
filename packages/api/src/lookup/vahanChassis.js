@@ -77,9 +77,25 @@ function session(fetch) {
   return { S, get, post, ajax };
 }
 
+/**
+ * Open the home page. The first connection after ~25+ quiet minutes often drops at once ("fetch failed", 2026-12-28..30),
+ * so open it once more. Only this page is repeated: no vehicle has been sent yet, so it adds no lookup.
+ */
+async function openHome(s, { logger, retryMs }) {
+  const home = '/vahanservice/vahan/ui/statevalidation/homepage.xhtml';
+  try {
+    return await s.get(home);
+  } catch (err) {
+    if (err.message !== 'fetch failed') throw err; // timeouts are not repeated
+    logger.warn({ cause: err.cause?.code || err.cause?.message }, 'vahan home dropped, opening once more');
+    await new Promise((r) => { setTimeout(r, retryMs); });
+    return s.get(home);
+  }
+}
+
 /** Home page, terms box, info dialog, then the services page HTML. Ids are read off each page (j_idtNNN differ per node). */
-async function openServices(s, regnNo) {
-  let h = await s.get('/vahanservice/vahan/ui/statevalidation/homepage.xhtml');
+async function openServices(s, regnNo, opts) {
+  let h = await openHome(s, opts);
   const cb = (h.match(/id="(j_idt\d+)_input" name="\1_input" type="checkbox"/) || [])[1];
   if (!cb) throw new Error('vahan: no terms box');
   const base = () => ({ ...fieldsOf(h, 'homepageformid'), regnid: regnNo, [`${cb}_input`]: 'on', pmtchk_input: '-1', nocregnno: '' });
@@ -98,13 +114,13 @@ async function openServices(s, regnNo) {
 
 /**
  * Chassis last-5 check via VAHAN Pay Your Tax (no captcha).
- * @param {{ fetch?: typeof fetch }} deps
+ * @param {{ fetch?: typeof fetch, logger?: object, retryMs?: number }} deps
  */
-function createVahanChassis({ fetch = globalThis.fetch } = {}) {
+function createVahanChassis({ fetch = globalThis.fetch, logger = console, retryMs = 1000 } = {}) {
   /** @returns {Promise<{ match: boolean, taxUpto: string|null, fitUpto: string|null, regnDate: string|null }>} notFound = VAHAN has no such regn. Throws on portal flow break. */
   async function check(regnNo, chassis5) {
     const s = session(fetch);
-    let h = await openServices(s, regnNo);
+    let h = await openServices(s, regnNo, { logger, retryMs });
     const act = unescape((h.match(/<form id="loginForm"[^>]*action="([^"]+)"/) || [])[1] || '');
     if (!act) throw new Error('vahan: no services form');
     h = await s.post(act, { ...fieldsOf(h, 'loginForm'), loginForm: 'loginForm', tax: 'tax', pur_cd: '58', 'javax.faces.ViewState': s.S.vs });

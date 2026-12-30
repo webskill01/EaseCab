@@ -49,7 +49,7 @@ function buildLookupApp({ secret, gapMs, checkpost, vahan, chassis, echallan, ch
     try {
       return res.json(await work(body.data));
     } catch (err) {
-      logger.error({ msg: err.message, path: req.path }, 'lookup portal error'); // message only: never regn/chassis
+      logger.error({ msg: err.message, cause: err.cause?.code, path: req.path }, 'lookup portal error'); // message + network code only: never regn/chassis
       return res.status(502).json({ error: 'portal_error' });
     }
   };
