@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { httpQuote, httpPay, pickDistrict, lapsedValidity, clearSetupCache } = require('../httpQuote');
 const { API, CIPHERS, decryptBody } = require('../checkpostApi');
-const { FINAL } = require('../httpFile');
+const { FINAL, fileHttp } = require('../httpFile');
 
 // HR 1 day ₹100 capture on the owner's car (30 Nov), dummies for owner/vehicle — same fixture as payBody.test
 const FIX = require('./fixtures/payBody-HR.json');
@@ -154,4 +154,14 @@ test('openPgi: Vahan bad cert once (HR 585c0598) → posted again and lands; a t
   const slow = fake(['page.waitForURL: Timeout 30000ms exceeded.']);
   await assert.rejects(openPgi(slow, PG, io), /Timeout/);
   assert.strictEqual(slow.gotos, 1);
+});
+
+test('fileHttp: rate list never came → the filing stops, no browser re-run and no Vahan lookup (HP, 31 Dec)', async (t) => {
+  const { fetch, sent } = portal();
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    if (url.endsWith('taxSlab/getStateWise')) throw Object.assign(new Error('timeout'), { name: 'TimeoutError' });
+    return fetch(url, init);
+  });
+  await assert.rejects(fileHttp({}, JOB, { log: () => {} }), /getStateWise no answer in 90s/);
+  assert.ok(!('rpt/VahanDtls' in sent));
 });

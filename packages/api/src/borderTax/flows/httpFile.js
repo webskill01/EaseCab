@@ -68,7 +68,8 @@ async function fileHttp(page, job, io, probed) {
   try {
     quote = await httpQuote(job, { readCaptcha, log: io.log, lookup: io.lookup });
   } catch (e) {
-    if (FINAL.has(e.failureCode)) throw e;
+    // no rate list in 90s: the browser needs the same one within 30s, and would spend a Vahan lookup finding out
+    if (FINAL.has(e.failureCode) || e.slabsHung) throw e;
     io.log(`http quote failed (${e.failureCode || 'error'}: ${e.message.slice(0, 100)}) — filing in the browser`);
     return null;
   }

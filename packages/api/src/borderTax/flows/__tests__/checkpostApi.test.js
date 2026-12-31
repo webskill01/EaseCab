@@ -14,6 +14,8 @@ test('a hung quote call fails after 12s naming the call; Pay Online keeps 30s', 
   await assert.rejects(call(API.ADMIN, 'urlConfigDetails'), /urlConfigDetails no answer in 12s/);
   await assert.rejects(call(API.PAYMENT, 'submitTaxPaymentDetails1', {}), /submitTaxPaymentDetails1 no answer in 30s/);
   assert.strictEqual(seen.length, 3); // urlConfigDetails asked twice, Pay Online once
+  await assert.rejects(call(API.ADMIN, 'taxSlab/getStateWise', {}), (e) => e.slabsHung && /no answer in 90s/.test(e.message)); // HP 31 Dec: 23-48s
+  assert.strictEqual(seen.length, 4); // the slow list is waited for, not asked twice
 });
 
 test('a hung read-only call is asked once more and its answer used; VahanDtls never twice', async () => {
