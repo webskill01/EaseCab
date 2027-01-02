@@ -11,11 +11,15 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const { setTimeout: sleep } = require('node:timers/promises');
-const { BORDER_TAX } = require('@easecab/shared');
+const { BORDER_TAX, BORDER_TAX_FAILURE } = require('@easecab/shared');
+const { portalError } = require('./portal');
 
 const CHECKPOST = 'https://services.parivahan.gov.in/checkpostv4/';
 const HASHED = /^[\w-]+\.[0-9a-f]{16}\.(js|css)$/; // Angular build output name; [\w-] also keeps paths out
 const TYPES = Object.freeze({ js: 'application/javascript', css: 'text/css' });
+const PGI = 'https://vahan.parivahan.gov.in/eTransPgi/'; // Vahan's payment page: every state pays through it
+const PGI_MS = 10_000;
+const PGI_GAP_MS = 2000;
 const DOWNLOAD_MS = 15 * 60_000; // whole-file limit for the slow background download, not the filing's wait
 
 /**
@@ -85,4 +89,24 @@ function createBundleCache({
 
 const cache = createBundleCache();
 
-module.exports = { createBundleCache, checkpostUp: cache.ready, serveBundles: cache.serve };
+/**
+ * Is Vahan's payment page answering us? It 503'd from 7:14 am on 2 Jan while checkpostv4 stayed up: 5 filings got a
+ * payment id, no payment page, and a locked vehicle. Only a 5xx twice = down; a network/TLS error is left to Chromium.
+ * @returns {Promise<boolean>}
+ */
+async function pgiUp(url = PGI, gapMs = PGI_GAP_MS) {
+  const bad = () => fetch(url, { signal: AbortSignal.timeout(PGI_MS) }).then(async (r) => { await r.body?.cancel(); return r.status >= 500; }, () => false);
+  if (!(await bad())) return true;
+  await sleep(gapMs);
+  return !(await bad());
+}
+
+/** Last check before Pay Online, which locks the vehicle ~30 min. @throws portal_down */
+async function assertPgiUp(up = pgiUp) {
+  if (!(await up())) throw portalError(BORDER_TAX_FAILURE.PORTAL_DOWN, 'Vahan payment page eTransPgi answers 5xx');
+}
+
+/** Both sites every filing needs. The watcher reads this too, so new filings are refused while either is down. */
+const checkpostUp = async () => (await Promise.all([cache.ready(), pgiUp()])).every(Boolean);
+
+module.exports = { createBundleCache, checkpostUp, pgiUp, assertPgiUp, serveBundles: cache.serve };

@@ -23,6 +23,9 @@ const FAIL_RE = /transaction is fail|initiate transaction again/i;
 const BANK_PENDING_RE = /pending at the bank side|\(PENDING\)/i;
 // Vahan got the bank's answer but could not store it (HR f2d95a07, 18 Dec): the page itself asks for another check
 const SAVE_FAILED_RE = /problem in saving data/i;
+// eTransPgi's load balancer has no server (2 Jan): the check never reached Vahan, so asking again later is not a 2nd one
+const SITE_DOWN_RE = /503 Service Unavailable/i;
+const SITE_DOWN_SEC = 900;
 const MISMATCH_RE = /captcha|mismatch|does not match|invalid/i;
 const MONTHS = Object.freeze({ jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 });
 
@@ -66,6 +69,7 @@ function verdictOf(text) {
   if (FAIL_RE.test(text)) return { result: 'cleared' }; // "Your transaction is fail. Please initiate transaction again."
   if (BANK_PENDING_RE.test(text)) return { result: 'bank_pending' };
   if (SAVE_FAILED_RE.test(text)) return { result: 'save_failed' };
+  if (SITE_DOWN_RE.test(text)) return { result: 'site_down', waitSec: SITE_DOWN_SEC };
   return null;
 }
 
@@ -114,7 +118,7 @@ async function clearPending(context, { stateCd, vehicleNo }, log, now = new Date
     done.add(due.paymentId);
     const verdict = await checkRow(page, due.paymentId, log);
     log(`pending ${due.paymentId}: ${verdict.result}${verdict.note ? ` (${verdict.note})` : ''}`);
-    if (verdict.result === 'wait') later(new Date(Date.now() + (verdict.waitSec + 60) * 1000));
+    if (verdict.waitSec) later(new Date(Date.now() + (verdict.waitSec + 60) * 1000));
     out.push({ paymentId: due.paymentId, amount: due.amount, ...verdict });
     await page.close();
   }

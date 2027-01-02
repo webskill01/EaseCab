@@ -24,8 +24,8 @@ function createTreasuryWatch({ alert, load, save, onUp = async () => {}, check =
       down: `${st} payment site ${cfg.ping} is DOWN — new ${st} filings are refused with a "site down" note until it's back.`,
     })),
     { st: CHECKPOST, read: portal,
-      up: 'Checkpost portal services.parivahan.gov.in/checkpostv4 is back UP — border tax filings work again, drivers who tried are pushed.',
-      down: 'Checkpost portal services.parivahan.gov.in/checkpostv4 is DOWN (app bundle not loading, none cached) — new filings in every state are refused with a "site down" note.' },
+      up: 'Checkpost portal (checkpostv4 + Vahan payment page eTransPgi) is back UP — border tax filings work again, drivers who tried are pushed.',
+      down: 'Checkpost portal is DOWN (checkpostv4 not loading, or Vahan payment page eTransPgi answers 5xx) — new filings in every state are refused with a "site down" note.' },
   ];
   let state = null; // key → { up: boolean, streak: number }; unknown = assumed up
   return async function tick() {

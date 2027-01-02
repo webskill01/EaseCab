@@ -13,6 +13,7 @@ const { bankHandoff } = require('./bank');
 const { httpQuote, httpPay } = require('./httpQuote');
 const { istInput } = require('./checkpostv4');
 const { aesPass } = require('./checkpostApi');
+const { assertPgiUp } = require('./bundleCache');
 const { readCaptcha } = require('../ocr');
 
 const HTTP_STATES = Object.freeze(['HR', 'HP', 'UP']);
@@ -77,6 +78,7 @@ async function fileHttp(page, job, io, probed) {
   io.log(`http quote ₹${quote.taxPaise / 100} ${istInput(quote.from)} → ${istInput(quote.upto)}`);
   await io.confirmFare?.(quote);
   await probed; // treasury unreachable → bank_down before a payment id locks the car (HR 9d05073a/2a1e2b84, 15 Dec)
+  await assertPgiUp(); // the same for Vahan's payment page (HP d15f283e, 2 Jan)
   try {
     // from here the portal holds a payment id → any failure must clear the pending row (atBank)
     const pgi = await httpPay(quote);

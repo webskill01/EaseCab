@@ -18,7 +18,7 @@ const { borderTaxWindow, BORDER_TAX_FAILURE, BORDER_TAX_STATES, TAX_MODE } = req
 const { portalError, visibleBtn, alertText, solveCaptcha, VERDICT_MS } = require('./portal');
 const { bankHandoff } = require('./bank');
 const { TREASURY, treasuryUp, pickSession, stopProbe } = require('./treasury');
-const { checkpostUp } = require('./bundleCache');
+const { checkpostUp, assertPgiUp } = require('./bundleCache');
 const { watchApi } = require('./apiShapes');
 
 const CHECKPOST = 'https://services.parivahan.gov.in/checkpostv4/';
@@ -289,7 +289,7 @@ async function fileCheckpost(page, job, io) {
   const host = TREASURY[job.stateCd]?.ping;
   // asked twice: himkosh dropped for a minute or two and was back (PB01G2453, 16 Dec)
   if (host && !(await treasuryUp(host)) && !(await treasuryUp(host))) throw portalError(BORDER_TAX_FAILURE.BANK_DOWN, `${host} unreachable`);
-  if (!(await checkpostUp())) throw portalError(BORDER_TAX_FAILURE.PORTAL_DOWN, 'checkpost app bundle not cached and not downloading in time');
+  if (!(await checkpostUp())) throw portalError(BORDER_TAX_FAILURE.PORTAL_DOWN, 'checkpost app bundle not loading, or Vahan payment page answers 5xx');
   // HR: find a proxy session that reaches eGRAS now, while Vahan runs, not after the declaration (~10 s saved,
   // 2026-11-23). Awaited before Pay Online → a dead proxy still fails with no lock (bank_down).
   const cfg = TREASURY[job.stateCd];
@@ -316,6 +316,7 @@ async function fileWithProbe(page, job, io, probed) {
   // filings timed out unpaid at the QR, each leaving a lock; replaces the 2026-11-06 "no stop here")
   await io.confirmFare?.(quote);
   await probed; // same as httpFile: no Pay Online while the treasury is unreachable
+  await assertPgiUp(); // or Vahan's own payment page
   const pay = { clicked: false };
   await disclaimerStep(page, io, pay).catch((e) => { throw pay.clicked ? Object.assign(e, { atBank: true }) : e; });
   // past Pay Online: any failure must clear the pending row (HR ed9c8959 had no clear, no push)

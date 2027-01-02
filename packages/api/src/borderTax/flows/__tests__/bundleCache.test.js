@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
-const { createBundleCache } = require('../bundleCache');
+const { createBundleCache, pgiUp } = require('../bundleCache');
 
 const MAIN = 'main.94a07c50a31c00f0.js';
 const INDEX = `<link rel="stylesheet" href="styles.f33f77ece5c33eff.css"><script src="assets/js/main.js"></script>
@@ -87,4 +87,14 @@ test('bundle cache: browser context gets the cached main bundle from disk, not t
   await page.goto(`${srv.base}page.html`);
   assert.strictEqual(await page.evaluate("window.ok"), 1);
   assert.strictEqual(srv.mainHits, 1, 'served from disk');
+});
+
+test('pgiUp: 503 twice = down; one blip, a 4xx or no connection = up', async (t) => {
+  const codes = [];
+  const server = http.createServer((req, res) => { res.writeHead(codes.shift()); res.end('x'); }).listen(0, '127.0.0.1');
+  await new Promise((r) => server.once('listening', r));
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const ask = (...list) => { codes.splice(0, codes.length, ...list); return pgiUp(url, 1); };
+  assert.deepStrictEqual([await ask(503, 503), await ask(503, 200), await ask(405), await pgiUp('http://127.0.0.1:1/', 1)], [false, true, true, true]);
 });

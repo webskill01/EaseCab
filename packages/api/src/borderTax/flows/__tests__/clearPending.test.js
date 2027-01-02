@@ -19,5 +19,7 @@ test('verdictOf reads the Check Status page', () => {
   assert.deepStrictEqual(verdictOf('Please try after 12 Minutes 30 Seconds'), { result: 'wait', waitSec: 750 });
   // HR f2d95a07, 18 Dec: Vahan could not save the bank's answer and asks for another check
   assert.deepStrictEqual(verdictOf('amount will not be refunded or adjusted. Payment process Problem in saving data. Please check transaction again. Back'), { result: 'save_failed' });
+  // HP d15f283e, 2 Jan: load balancer answer, never reached Vahan → asked again later, not given up on
+  assert.deepStrictEqual(verdictOf('503 Service Unavailable No server is available to handle this request.'), { result: 'site_down', waitSec: 900 });
   assert.strictEqual(verdictOf('Loading...'), null);
 });
